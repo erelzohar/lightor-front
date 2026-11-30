@@ -50,6 +50,8 @@ function hexToInt(hex: string): number {
 const SOFT_VANTA = new Set(['clouds', 'clouds2', 'fog']);
 // LT-531: the heroes that run edge to edge and draw their own backdrop.
 const FULL_HEROES = new Set(['parallax', 'expand', 'aero', 'slant', 'mesh']);
+// The heroes drawn by a component of their own (LT-531, LT-667), even inside the padded container.
+const OWN_HEROES = new Set(['parallax', 'expand', 'slant', 'mesh', 'aero', 'fan', 'collage']);
 
 function buildVantaOptions(type: string, isDark: boolean, palette: Palette | undefined): Record<string, any> {
   const primary = palette?.colorPrimary ?? '#2563eb';
@@ -213,6 +215,8 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
   // Its own backdrop: no Vanta under it, and no three.js to fetch for it.
   const ownBackdrop = full || heroLayout === 'collage' || heroLayout === 'fan' || decor === 'sonar' || decor === 'metal';
   const stampText = stampTextFor(config, businessName);
+  // LT-733: on a phone a short hero stands in the middle of the screen, not at its top with an empty band under the buttons.
+  const phoneCentred = !full && !OWN_HEROES.has(heroLayout);
   const animD = (base: number) => animLevel === 'none' ? 0 : animLevel === 'minimal' ? base * 0.25 : base;
 
   // The ticker band reads as a shop sign: the service list, rolling past
@@ -948,7 +952,7 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
         ref={vantaRef}
         id="home"
         // LT-531: the expand hero's stage is sticky, so this box must not clip it.
-        className={`min-h-screen relative ${heroLayout === 'expand' ? '' : 'overflow-hidden'} bg-light-bg dark:bg-dark-bg transition-colors duration-300`}
+        className={`min-h-screen relative ${phoneCentred ? 'max-md:flex max-md:flex-col max-md:justify-center ' : ''}${heroLayout === 'expand' ? '' : 'overflow-hidden'} bg-light-bg dark:bg-dark-bg transition-colors duration-300`}
         // The business's own name (it announced "Welcome to StyleTime", the
         // product's old name, on every site).
         aria-label={businessName ? t('hero.welcome_label', { name: businessName }) : undefined}
