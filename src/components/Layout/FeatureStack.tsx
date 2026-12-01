@@ -10,12 +10,13 @@ export interface StackFeature { title: string; description: string; image?: stri
 type Tile = [number, number, number, number, string];
 
 /**
- * The three masks of Erel's reference (its SVG clip paths, measured in % of
- * its 500 square): stacked bars, a bento of panes, a grid of nine squares.
- * Each highlight shows its picture through the next one in turn.
+ * Two masks of Erel's reference (its SVG clip paths, measured in % of its 500
+ * square): a bento of panes and a grid of nine squares. Each highlight shows
+ * its picture through the next one in turn. The reference's third mask, the
+ * stacked bars, went in LT-740 (Erel 2026-12-02): they read as a hamburger on
+ * sites it has nothing to do with.
  */
 export const MASKS: Tile[][] = [
-  [[8.2, 15, 83.7, 24.2, '40% 40% 6px 6px'], [1.7, 40.9, 96.6, 6.1, '6px'], [1.7, 48.5, 96.6, 18.7, '14px'], [1.7, 68.8, 96.6, 3.7, '6px'], [8.2, 74, 83.7, 11, '6px 6px 18px 18px']],
   [[4, 4, 40, 56, '12px'], [4, 64, 40, 32, '12px'], [48, 4, 48, 28, '12px'], [48, 36, 22, 32, '12px'], [74, 36, 22, 32, '12px'], [48, 72, 48, 24, '12px']],
   Array.from({ length: 9 }, (_, i): Tile => [(i % 3) * 32 + 4, Math.floor(i / 3) * 32 + 4, 28, 28, '4px']),
 ];
@@ -43,7 +44,9 @@ const AUTOPLAY_MS = 4500;
  * transforms, then nothing moves. It moves to the next highlight by itself
  * every few seconds while in view (a paid design), until a visitor touches
  * it, then never again; still and editing stop it. A highlight's own picture
- * if it has one, else the site's pictures in turn.
+ * if it has one, else the site's pictures in turn. Since LT-740 the previous
+ * picture is gone the moment the highlight changes (it used to stay faded
+ * under the new pieces for about a second); only the new pieces show.
  */
 const FeatureStack: React.FC<{ features: StackFeature[]; pictures: string[]; tone?: 'bg' | 'surface' }> = ({ features, pictures }) => {
   const { language } = useLanguage();
@@ -53,7 +56,6 @@ const FeatureStack: React.FC<{ features: StackFeature[]; pictures: string[]; ton
   const rtl = language === 'he' || language === 'ar';
   const n = features.length;
   const [active, setActive] = useState(0);
-  const [leaving, setLeaving] = useState<number | null>(null);
   const [inView, setInView] = useState(false);
   const touched = useRef(false);
   const [stopped, setStopped] = useState(false);
@@ -81,19 +83,17 @@ const FeatureStack: React.FC<{ features: StackFeature[]; pictures: string[]; ton
     return () => window.clearInterval(id);
   }, [still, editing, inView, stopped, n]);
 
-  // The change: the new shapes pop in, scattered; the old picture leaves under them.
+  // The change: the old shapes are gone at once, the new ones pop in, scattered.
   useLayoutEffect(() => {
     const from = shownRef.current;
     shownRef.current = active;
-    if (from === active || still) { setLeaving(null); return; }
-    setLeaving(from);
+    if (from === active || still) return;
     const tiles = Array.from(tilesRef.current?.querySelectorAll<HTMLElement>('[data-tile]') ?? []);
     const order = scatter(tiles.length, active + 1);
     const running = tiles.flatMap((tile, i) => (typeof tile.animate === 'function'
       ? [tile.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 800, delay: 80 + order[i] * 70, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' })]
       : []));
-    const done = window.setTimeout(() => setLeaving(null), 80 + tiles.length * 70 + 800);
-    return () => { window.clearTimeout(done); running.forEach((a) => a.cancel()); };
+    return () => running.forEach((a) => a.cancel());
   }, [active, still]);
 
   if (!n) return null;
@@ -102,7 +102,6 @@ const FeatureStack: React.FC<{ features: StackFeature[]; pictures: string[]; ton
   const pick = (i: number) => { touch(); setActive(i); };
   const mask = MASKS[at % MASKS.length];
   const picture = pictureOf(at);
-  const old = leaving !== null ? pictureOf(leaving) : undefined;
 
   return (
     <div ref={rootRef} className="mb-20 grid items-center gap-12 md:grid-cols-2 md:gap-16" data-testid="features-stack" onPointerDown={touch} onFocusCapture={touch}>
@@ -133,7 +132,6 @@ const FeatureStack: React.FC<{ features: StackFeature[]; pictures: string[]; ton
       </ol>
       <div className="relative mx-auto aspect-square w-full max-w-[500px]">
         <span aria-hidden="true" className="absolute -inset-[10%] rounded-full" style={{ background: 'radial-gradient(circle, rgb(var(--color-primary) / .16), transparent 65%)' }} />
-        {old && <img src={old} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full rounded-3xl object-cover opacity-30" />}
         <div ref={tilesRef} key={at} className="absolute inset-0" {...ed(`components.about.features.${at}.image`, 'image')} role="img" aria-label={features[at].title}>
           {mask.map(([x, y, w, h, r], i) => (
             <div key={i} data-tile className="absolute overflow-hidden bg-primary/15 shadow-xl dark:bg-primary-dark/20" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, borderRadius: r, transformOrigin: '50% 50%' }}>

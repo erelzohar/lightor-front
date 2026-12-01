@@ -197,7 +197,7 @@ describe('the highlights that switch pictures (LT-588)', () => {
     expect(tiles().length).toBe(MASKS[0].length);
     expect(tiles()[0].src).toContain('g1.webp');
     fireEvent.click(screen.getByRole('button', { name: /Fast/ }));
-    expect(tiles().length).toBe(MASKS[2].length);
+    expect(tiles().length).toBe(MASKS[2 % MASKS.length].length);
     expect(tiles()[0].src).toContain('own.webp');
   });
 
