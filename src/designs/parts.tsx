@@ -71,6 +71,8 @@ export const PARTS = {
   // LT-744: the highlights dealt like cards as the page scrolls (Erel's card deal).
   featureDeal: () => import('../components/Layout/FeatureDeal'),
   editorialQuotes: () => import('../components/Layout/EditorialQuotes'),
+  // LT-744: the footer the page slides up off (Erel's cinematic footer).
+  footerCurtain: () => import('../components/Layout/FooterCurtain'),
   // The composer's blocks (LT-136).
   ticker: () => import('../components/blocks/TickerBlock'),
   announcement: () => import('../components/blocks/Announcement'),
@@ -310,9 +312,13 @@ export const partsFor = (config: WebsiteConfig | null | undefined, pathname = '/
 
   // Features as a stack of pictures (LT-588) or dealt cards (LT-744), quotes as an editorial spread.
   if (design.aboutLayout === 'stack' || shown.some((b) => b.type === 'features' && b.variant === 'stack')) now.add('featureStack');
+  if (design.aboutLayout === 'deal' || shown.some((b) => b.type === 'features' && b.variant === 'deal')) now.add('featureDeal');
   if (variantsOf('quote', design.testimonialsLayout).has('editorial')) now.add('editorialQuotes');
 
-  if (design.aboutLayout === 'deal' || shown.some((b) => b.type === 'features' && b.variant === 'deal')) now.add('featureDeal');
+  // LT-744: the curtain footer, drawn under every page of the site (its own look, else the design's).
+  const footerLook = blocks?.find((b) => b.type === 'footer')?.variant ?? design.footerLayout;
+  if (footerLook === 'curtain' && (blocks ? has('footer') : true)) now.add('footerCurtain');
+
   // The booking flow, on a site that takes bookings.
   if (takesBookings(config.conversion, config.appointmentTypes) && (blocks ? has('schedule') : !!config.components?.schedule)) now.add('schedule');
 

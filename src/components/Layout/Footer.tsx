@@ -1,13 +1,13 @@
 import { followLink, linkFrom, useSiteNav } from '../../services/siteNav';
 import React, { useState } from 'react';
-import { Instagram, Facebook } from 'lucide-react';
+import { Instagram, Facebook, Calendar, MessageSquare, ShoppingBag, Phone } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { ContactModal } from '../ContactModal';
 import { useContactHandler } from '../../hooks/useContactHandler';
 import { LegalModal } from '../LegalModal';
 import { AppointmentType, hasNamedServices } from '../../models/AppointmentType';
-import { Conversion, takesBookings } from '../../services/siteMode';
+import { Conversion, mainCta, takesBookings } from '../../services/siteMode';
 import { FooterLayout } from '../../models/DesignConfig';
 import { Social } from '../../models/Social';
 import globals from '../../services/globals';
@@ -22,10 +22,18 @@ import { telHref, whatsAppHref } from '../../utils/phone';
 import { safeHttpUrl, openExternal } from '../../utils/safeUrl';
 import { STATEMENT_HASH, onStatementLinkClick } from '../../services/a11yStatement';
 import { wizardLink } from '../../services/lightorLinks';
+import { part } from '../../designs/parts';
+import { marqueeOf } from './curtain';
+import type { CurtainAction, CurtainLink } from './FooterCurtain';
+
+// LT-744: the footer the page slides up off (Erel's cinematic footer), in its own part.
+const FooterCurtain = part('footerCurtain', (m) => m.default);
 
 interface WebsiteConfig {
   // LT-168: section titles double as the quick-link labels.
-  about?: { visible?: boolean; title?: string };
+  // LT-744: the curtain's strip falls back to the highlights' titles, its big line is the main button's words.
+  about?: { visible?: boolean; title?: string; features?: { title?: string }[] };
+  hero?: { cta?: string };
   portfolio?: { visible?: boolean; title?: string; items?: unknown[] };
   contact?: { visible?: boolean; phone?: string; title?: string };
   schedule?: { title?: string };
@@ -53,9 +61,20 @@ interface FooterProps {
   blocks?: { type: string; id: string; mod?: { hidden?: boolean } }[];
   /** LT-540: the menu's products link leads to their own page. */
   productsPage?: boolean;
+  /** LT-744: the business's phone (the curtain's WhatsApp and call pills). */
+  phone?: string | null;
+  /** LT-744: the products the site shows (a leads site's main action, the curtain's strip without services). */
+  products?: { count: number; names: string[] };
 }
 
-const Footer: React.FC<FooterProps> = ({ config, social, businessName, logoImageName, appointmentsType, conversion, websiteConfig, layout = 'columns', city, blocks, productsPage = false }) => {
+/** WhatsApp's glyph (as the hero's). */
+const WhatsAppIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 shrink-0" aria-hidden="true">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+  </svg>
+);
+
+const Footer: React.FC<FooterProps> = ({ config, social, businessName, logoImageName, appointmentsType, conversion, websiteConfig, layout = 'columns', city, blocks, productsPage = false, phone, products }) => {
   const siteNav = useSiteNav();
   const { editing } = useEdit();
   const { t, language } = useLanguage();
@@ -203,8 +222,8 @@ const Footer: React.FC<FooterProps> = ({ config, social, businessName, logoImage
       <ContactModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        contactLink={(modalType === 'whatsapp' && whatsAppHref(websiteConfig.contact?.phone))
-          || telHref(websiteConfig.contact?.phone)}
+        contactLink={(modalType === 'whatsapp' && whatsAppHref(phone ?? websiteConfig.contact?.phone))
+          || telHref(phone ?? websiteConfig.contact?.phone)}
         type={modalType}
       />
 
@@ -255,6 +274,62 @@ const Footer: React.FC<FooterProps> = ({ config, social, businessName, logoImage
             {compactLegal}
           </div>
         </footer>
+        {modals}
+      </>
+    );
+  }
+
+  if (layout === 'curtain') {
+    // LT-744: the site's own actions as the curtain's pills, the main one first: book, ask or see the products,
+    // then contact (unless that is the main one), WhatsApp on a mobile number, a call on any.
+    const cta = mainCta({ conversion, types: appointmentsType, own: websiteConfig.hero?.cta, products: products?.count }, t);
+    const kind = cta?.target === 'schedule' ? 'book' : cta?.target === 'products' ? 'products' : cta ? 'lead' : 'visit';
+    const MainIcon = cta?.target === 'schedule' ? Calendar : cta?.target === 'products' ? ShoppingBag : MessageSquare;
+    const go = (href: string) => (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
+      if (href.startsWith('/')) followLink(e, href, siteNav.go);
+    };
+    const contactShown = blocks?.length
+      ? blocks.some((b) => b.type === 'contact' && !b.mod?.hidden)
+      : websiteConfig.contact?.visible !== false;
+    const icon = (C: React.ComponentType<{ className?: string }>) => <C className="h-5 w-5 shrink-0" aria-hidden="true" />;
+    const actions: CurtainAction[] = [];
+    if (cta) {
+      const href = linkFrom(cta.href, siteNav.atHome);
+      actions.push({ key: 'main', label: t(kind === 'book' ? 'hero.book' : kind === 'products' ? 'hero.products' : 'hero.contact'), icon: icon(MainIcon), href, onClick: go(href) });
+    }
+    if (contactShown && cta?.target !== 'contact') {
+      const href = linkFrom('#contact', siteNav.atHome);
+      actions.push({ key: 'contact', label: t('hero.contact'), icon: icon(MessageSquare), href, onClick: go(href) });
+    }
+    const wa = whatsAppHref(phone);
+    if (wa) actions.push({ key: 'whatsapp', label: t('contact.option.whatsapp'), icon: <WhatsAppIcon />, onClick: () => handleContactClick('whatsapp', wa) });
+    if (phone && phone.trim()) actions.push({ key: 'phone', label: t('contact.option.call'), icon: icon(Phone), onClick: () => handleContactClick('phone', telHref(phone)) });
+    const links: CurtainLink[] = [
+      { key: 'privacy', label: t('footer.policy.privacy'), onClick: () => openLegalModal('privacy') },
+      { key: 'terms', label: t('footer.policy.terms'), onClick: () => openLegalModal('terms') },
+      { key: 'security', label: t('footer.policy.security'), onClick: () => openLegalModal('security') },
+      { key: 'statement', label: t('a11y.menu.statement'), href: STATEMENT_HASH, onClick: onStatementLinkClick as CurtainLink['onClick'] },
+    ];
+    const own = websiteConfig.hero?.cta?.trim();
+    return (
+      <>
+        <FooterCurtain
+          businessName={businessName}
+          marquee={marqueeOf(appointmentsType.map((a) => a?.name), products?.names ?? [], (websiteConfig.about?.features ?? []).map((f) => f?.title))}
+          line={own || t(`footer.curtain_${kind}`)}
+          linePath="components.hero.cta"
+          actions={actions}
+          links={links}
+          social={socialLinks.map((s, i) => {
+            // Lucide's icons take a class; the drawn ones (TikTok, X) size themselves.
+            const Icon = s.icon as React.ComponentType<{ className?: string }>;
+            return { key: `s${i}`, label: s.label, href: s.href as string, icon: <Icon className="h-5 w-5" aria-hidden="true" /> };
+          })}
+          rights={`© ${year} ${businessName}. ${t('footer.rights')}`}
+          credit={{ label: t('footer.business_link'), href: wizardLink(language) }}
+          backLabel={t('footer.back_to_top')}
+          onTop={handleScrollToTop}
+        />
         {modals}
       </>
     );

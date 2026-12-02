@@ -120,6 +120,18 @@ describe('the design parts (LT-603)', () => {
     expect(partsFor(configOf([{ type: 'features' }]), '/').now).not.toContain('featureDeal');
   });
 
+  it('LT-744: the curtain footer waits for nothing, comes on every page of the site, and only with its look', async () => {
+    const config = configOf([{ type: 'footer', variant: 'curtain' }]);
+    expect(partsFor(config, '/').now).toContain('footerCurtain');
+    expect(partsFor(config, '/products').now).toContain('footerCurtain');
+    expect(await drawsAtOnce(config)).toBe(0);
+    expect(partsFor(configOf([{ type: 'footer' }]), '/').now).not.toContain('footerCurtain');
+    // A footer drawn by the design's own look.
+    const byToken = configOf([{ type: 'footer' }]);
+    byToken.design.footerLayout = 'curtain';
+    expect(partsFor(byToken, '/').now).toContain('footerCurtain');
+  });
+
   it("LT-605: the hero's splash button waits for nothing, and comes only with its style", async () => {
     const config = configOf([{ type: 'hero', variant: 'split' }]);
     config.design.buttonStyle = 'splash';

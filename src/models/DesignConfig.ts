@@ -89,7 +89,8 @@ export type BlogSectionLayout = 'latest' | 'article' | 'carousel';
 // LT-591: 'bubbles' (festive's own, paid): the form in a card over a picture with floating bubbles.
 export type ContactLayout = 'split' | 'stacked' | 'poster' | 'editorial' | 'statement' | 'band' | 'cards' | 'bubbles';
 // LT-124: 'line' (one light ruled row) and 'ticker' (repeating strip) from the canvas.
-export type FooterLayout = 'columns' | 'minimal' | 'line' | 'ticker';
+// LT-744: 'curtain' (paid): the page slides up off a footer waiting under it, the business's name huge behind its actions.
+export type FooterLayout = 'columns' | 'minimal' | 'line' | 'ticker' | 'curtain';
 // LT-093 axes. First value = the pre-LT-093 rendering, picked by
 // DEFAULT_TOKENS and by every pre-existing preset, so live sites don't move.
 // LT-126: 'marquee' (auto-scrolling row) and 'spotlight' (one rotating quote).

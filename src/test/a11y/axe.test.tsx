@@ -269,7 +269,7 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
 
   it('every footer, contact and hero layout', async () => {
     const layouts: [string, string[]][] = [
-      ['footer', ['columns', 'minimal', 'line', 'ticker']],
+      ['footer', ['columns', 'minimal', 'line', 'ticker', 'curtain']],
       ['quote', ['cards', 'quote', 'bubbles', 'spotlight', 'editorial']],
       ['ledger', ['ledger', 'roman', 'menu', 'board', 'table', 'tags', 'soft', 'arch', 'index']],
       ['bookingBand', ['poster', 'slant', 'quiet', 'card', 'ticket', 'split']],

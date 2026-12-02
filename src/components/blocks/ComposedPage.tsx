@@ -270,6 +270,8 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
             city={config.address?.city}
             blocks={blocks}
             productsPage={productsHavePage(config.products)}
+            phone={config.contact?.phone}
+            products={config.products?.total ? { count: config.products.total, names: (config.products.items ?? []).map((item) => item.name) } : undefined}
           />
         ) : null;
       default:

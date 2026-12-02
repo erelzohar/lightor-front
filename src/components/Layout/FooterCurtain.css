@@ -1,0 +1,98 @@
+/* LT-744 'curtain' footer (FooterCurtain.tsx), in the site's dark colours.
+   No colour mixing (the tokens' channels with an alpha), no blur at all: the
+   glow is a soft gradient. What loops (the glow, the strip) is a transform or an
+   opacity and sleeps off screen; the rise is set by the scroll. */
+
+.lt-curtain { min-height: min(100vh, 46rem); }
+
+.lt-curtain-glow {
+  left: 10%;
+  top: 20%;
+  width: 80%;
+  height: 60%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--color-primary-dark) / 0.24) 0%, rgb(var(--color-primary-dark) / 0.1) 45%, rgb(var(--color-primary-dark) / 0) 100%);
+  animation: lt-curtain-breathe 8s ease-in-out infinite alternate;
+}
+@keyframes lt-curtain-breathe {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(1.1); opacity: 1; }
+}
+
+.lt-curtain-grid {
+  background-size: 60px 60px;
+  background-image:
+    linear-gradient(to right, rgb(var(--color-dark-text) / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--color-dark-text) / 0.035) 1px, transparent 1px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+}
+
+.lt-curtain-word {
+  transform-origin: 50% 100%;
+  line-height: 0.85;
+}
+.lt-curtain-word > span:first-child {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(var(--color-dark-text) / 0.07);
+  background-image: linear-gradient(180deg, rgb(var(--color-dark-text) / 0.13) 0%, rgb(var(--color-dark-text) / 0) 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  letter-spacing: -0.04em;
+  padding-bottom: 0.08em;
+}
+[lang="ar"] .lt-curtain-word > span:first-child { letter-spacing: 0; }
+
+/* The strip, slanted across the footer's top: an opaque band (no blur over what moves). */
+.lt-curtain-band {
+  background: rgb(var(--color-dark-surface) / 0.92);
+  border-top: 1px solid rgb(var(--color-dark-text) / 0.08);
+  border-bottom: 1px solid rgb(var(--color-dark-text) / 0.08);
+  color: rgb(var(--color-dark-text) / 0.62);
+  transform: rotate(-2deg) scale(1.1);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+[dir="rtl"] .lt-curtain-band { transform: rotate(2deg) scale(1.1); }
+.lt-curtain-star { background: rgb(var(--color-primary-dark) / 0.75); }
+
+/* The big line: the site's light text fading down, as the reference's metal. */
+.lt-curtain-line {
+  background-image: linear-gradient(180deg, rgb(var(--color-dark-text)) 0%, rgb(var(--color-dark-text) / 0.55) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.06em;
+}
+.lt-curtain-still .lt-curtain-line { color: rgb(var(--color-dark-text)); background-image: none; }
+
+/* Glass pills, without the blur. */
+.lt-curtain-pill {
+  color: rgb(var(--color-dark-text));
+  background: linear-gradient(145deg, rgb(var(--color-dark-text) / 0.07) 0%, rgb(var(--color-dark-text) / 0.02) 100%);
+  border: 1px solid rgb(var(--color-dark-text) / 0.12);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgb(var(--color-dark-text) / 0.12);
+}
+.lt-curtain-quiet { color: rgb(var(--color-dark-text) / 0.75); }
+.lt-curtain-main {
+  color: rgb(var(--color-on-primary-dark));
+  background: rgb(var(--color-primary-dark));
+  border-color: rgb(var(--color-primary-dark));
+}
+.lt-curtain-pill:focus-visible { outline: 2px solid rgb(var(--color-primary-dark-readable)); outline-offset: 3px; }
+
+/* The magnetic pull, only under a mouse. */
+@media (hover: hover) {
+  .lt-curtain-pill { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s, border-color 0.3s; }
+  .lt-curtain-pill:hover { border-color: rgb(var(--color-dark-text) / 0.28); color: rgb(var(--color-dark-text)); }
+  .lt-curtain-main:hover { border-color: rgb(var(--color-primary-dark)); color: rgb(var(--color-on-primary-dark)); }
+  .lt-curtain-top:hover svg { transform: translateY(-4px); }
+  .lt-curtain-top svg { transition: transform 0.3s; }
+}
+
+.lt-curtain[data-asleep] .lt-curtain-glow,
+.lt-curtain[data-asleep] .lt-marquee { animation-play-state: paused; }
+.lt-curtain-still .lt-curtain-glow,
+.lt-curtain-still .lt-marquee { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lt-curtain-glow { animation: none; }
+}

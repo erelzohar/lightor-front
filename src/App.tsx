@@ -804,6 +804,8 @@ function MainContent() {
               city={config.address?.city}
               blocks={withBlogBlock(config.blocks ?? [], !!config.blog)}
               productsPage={productsHavePage(config.products)}
+              phone={config.contact?.phone}
+              products={config.products?.total ? { count: config.products.total, names: (config.products.items ?? []).map((item) => item.name) } : undefined}
             />
           </ErrorBoundary>
         )}
@@ -1003,6 +1005,8 @@ function MainContent() {
             websiteConfig={config.components}
             layout={config.design?.footerLayout}
             city={config.address?.city}
+            phone={config.contact?.phone}
+            products={config.products?.total ? { count: config.products.total, names: (config.products.items ?? []).map((item) => item.name) } : undefined}
           />
         </ErrorBoundary>
         </EditSection>
