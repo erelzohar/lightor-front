@@ -28,7 +28,8 @@
     "products": "See the products",
     "book": "Book Appointment",
     "contact": "Contact Us",
-    "welcome_label": "Welcome to {{name}}"
+    "welcome_label": "Welcome to {{name}}",
+    "pendulum_swing": "Swing the pendant to turn the page"
   },
   "about": {
     "title": "About StyleTime Studio",

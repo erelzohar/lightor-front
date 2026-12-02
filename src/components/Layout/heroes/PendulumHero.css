@@ -1,0 +1,65 @@
+/* LT-744 'pendulum' hero (PendulumHero.tsx). The swing itself is drawn by its
+   frame loop (transforms, and the clip of the front face); everything here is
+   still, or an entrance that runs once. */
+
+/* The reference's soft light from above and shade from below, on both faces. */
+.lt-pd-wash {
+  background:
+    radial-gradient(120% 80% at 50% -12%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(90% 60% at 50% 115%, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 70%);
+}
+
+/* The cord: the site's colour, a lit edge and a hairline of shade, so it reads on either face. */
+.lt-pd-rope {
+  width: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.45) 0 30%, rgb(var(--color-primary)) 30% 100%);
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.18);
+  transform-origin: 1px 0;
+}
+.dark .lt-pd-rope {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.45) 0 30%, rgb(var(--color-primary-dark)) 30% 100%);
+}
+
+/* The face behind casts a soft shade along the cord (the reference's). */
+.lt-pd-shade {
+  width: 72px;
+  transform-origin: 0 0;
+  background: linear-gradient(to left, rgb(var(--color-dark-bg) / 0.22), rgb(var(--color-dark-bg) / 0.06) 40%, rgb(var(--color-dark-bg) / 0));
+}
+[dir="rtl"] .lt-pd-shade {
+  background: linear-gradient(to right, rgb(var(--color-dark-bg) / 0.22), rgb(var(--color-dark-bg) / 0.06) 40%, rgb(var(--color-dark-bg) / 0));
+}
+
+.lt-pd-charm {
+  transform-origin: 50% 1%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+button.lt-pd-charm { cursor: grab; }
+button.lt-pd-charm:active { cursor: grabbing; }
+button.lt-pd-charm:focus-visible { outline: 2px solid rgb(var(--color-primary-readable)); outline-offset: 4px; border-radius: 9999px; }
+.dark button.lt-pd-charm:focus-visible { outline-color: rgb(var(--color-primary-dark-readable)); }
+
+/* The medallion's rim and its metal sheen. */
+.lt-pd-disc {
+  box-shadow: inset 0 0 0 3px rgb(var(--color-primary)), 0 10px 18px -6px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.dark .lt-pd-disc {
+  box-shadow: inset 0 0 0 3px rgb(var(--color-primary-dark)), 0 10px 18px -6px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+.lt-pd-sheen {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.18) 100%);
+}
+.lt-pd-ring {
+  border: 3px solid rgb(var(--color-primary));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.dark .lt-pd-ring { border-color: rgb(var(--color-primary-dark)); }
+
+/* The words rise into place once, on arrival. */
+@keyframes lt-pd-rise { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+.lt-pd-in { animation: lt-pd-rise 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) 0.5s both; }
+.lt-pd-still .lt-pd-in { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lt-pd-in { animation: none; }
+}

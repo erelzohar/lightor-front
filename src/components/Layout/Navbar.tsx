@@ -74,8 +74,9 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
   const darkMode = useIsDarkMode();
   const [pastTop, setIsScrolled] = useState(false);
   // LT-531: at the top of a parallax hero the bar stands on a photo: it is painted from the start.
+  // LT-744: so on the pendulum's, whose face under the bar turns from the page's colours to their inverse.
   const heroLayout = websiteConfig.blocks?.find((b) => b.type === 'hero')?.variant ?? websiteConfig.design?.heroLayout;
-  const isScrolled = pastTop || heroLayout === 'parallax';
+  const isScrolled = pastTop || heroLayout === 'parallax' || heroLayout === 'pendulum';
   const [isVisible, setIsVisible] = useState(true);
   const lastScrollY = useRef(0);
   const { t } = useLanguage();

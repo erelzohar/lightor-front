@@ -28,7 +28,8 @@
     "products": "Voir les produits",
     "book": "Prendre RDV",
     "contact": "Contactez-nous",
-    "welcome_label": "Bienvenue chez {{name}}"
+    "welcome_label": "Bienvenue chez {{name}}",
+    "pendulum_swing": "Balancez le pendentif pour tourner la page"
   },
   "about": {
     "title": "À propos de StyleTime Studio",

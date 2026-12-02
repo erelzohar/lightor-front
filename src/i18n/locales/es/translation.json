@@ -28,7 +28,8 @@
     "products": "Ver los productos",
     "book": "Reservar Cita",
     "contact": "Contáctanos",
-    "welcome_label": "Bienvenidos a {{name}}"
+    "welcome_label": "Bienvenidos a {{name}}",
+    "pendulum_swing": "Balancea el colgante para girar la página"
   },
   "about": {
     "title": "Sobre StyleTime Studio",

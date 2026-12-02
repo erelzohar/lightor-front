@@ -57,6 +57,8 @@ export const PARTS = {
   // LT-667: gallery's three fanned pictures under centred words (Erel's Hero10).
   heroFan: () => import('../components/Layout/heroes/FanHero'),
   heroMesh: () => import('../components/Layout/heroes/MeshHero'),
+  // LT-744: the charm on a cord that wipes between two faces (Erel's pendulum hero).
+  heroPendulum: () => import('../components/Layout/heroes/PendulumHero'),
   heroSonar: () => import('../components/Layout/heroes/SonarField'),
   // LT-605: festive's raised button with the splash (the hero's main button).
   splashButton: () => import('../components/ui/SplashButton'),
@@ -205,7 +207,7 @@ export function optionalPart<K extends PartKey, P extends object>(
 
 // The values a design names, and the part that draws each (the rest are drawn
 // by their section's own file).
-const HERO_PARTS: Record<string, PartKey> = { parallax: 'heroParallax', expand: 'heroExpand', aero: 'heroAero', slant: 'heroSlant', collage: 'heroCollage', mesh: 'heroMesh', fan: 'heroFan' };
+const HERO_PARTS: Record<string, PartKey> = { parallax: 'heroParallax', expand: 'heroExpand', aero: 'heroAero', slant: 'heroSlant', collage: 'heroCollage', mesh: 'heroMesh', fan: 'heroFan', pendulum: 'heroPendulum' };
 const GALLERY_PARTS: Record<string, PartKey> = { clothesline: 'galleryClothesline', curve: 'galleryCurve', cascade: 'galleryCascade' };
 const PRODUCT_PARTS: Record<string, PartKey> = { belt: 'productBelt', hanger: 'productRail', coverflow: 'productCoverflow', orbit: 'productOrbit', drops: 'productShelves', wall: 'productWall' };
 const PAGE_PARTS: Record<string, PartKey> = { rows: 'productShelves', shelves: 'productShelves', wall: 'productWall' };

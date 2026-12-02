@@ -28,7 +28,8 @@
     "products": "شاهد المنتجات",
     "book": "حجز موعد",
     "contact": "اتصل بنا",
-    "welcome_label": "أهلاً بكم في {{name}}"
+    "welcome_label": "أهلاً بكم في {{name}}",
+    "pendulum_swing": "حرّك القلادة لتقلب الصفحة"
   },
   "about": {
     "title": "حول استوديو ستايل تايم",

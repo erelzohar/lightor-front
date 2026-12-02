@@ -10,8 +10,8 @@
  * older payloads) keeps every design: the wizard builds with all of them.
  */
 const PAID: Record<string, { paid: readonly string[]; instead: string }> = {
-  // LT-605: the hero over a live field of the site's colours.
-  heroLayout: { paid: ['parallax', 'expand', 'mesh'], instead: 'fullbleed' },
+  // LT-605: the hero over a live field of the site's colours. LT-744: the charm that swings by itself.
+  heroLayout: { paid: ['parallax', 'expand', 'mesh', 'pendulum'], instead: 'fullbleed' },
   portfolioLayout: { paid: ['clothesline', 'cascade', 'curve'], instead: 'masonry' },
   productsLayout: { paid: ['belt', 'hanger', 'coverflow', 'orbit'], instead: 'well' },
   decor: { paid: ['sonar', 'metal'], instead: 'none' },

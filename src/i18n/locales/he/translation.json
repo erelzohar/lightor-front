@@ -28,7 +28,8 @@
     "products": "לצפייה במוצרים",
     "book": "קביעת תור",
     "contact": "צור קשר",
-    "welcome_label": "ברוכים הבאים ל-{{name}}"
+    "welcome_label": "ברוכים הבאים ל-{{name}}",
+    "pendulum_swing": "להניף את התליון ולהפוך את הדף"
   },
   "about": {
     "title": "אודות סטייל טיים סטודיו",

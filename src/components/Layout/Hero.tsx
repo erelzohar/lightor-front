@@ -36,6 +36,8 @@ const CollageHero = part('heroCollage', (m) => m.default);
 const FanHero = part('heroFan', (m) => m.default);
 // LT-605: festive's live field of colours.
 const MeshHero = part('heroMesh', (m) => m.default);
+// LT-744: a charm on a cord that wipes the hero between two faces.
+const PendulumHero = part('heroPendulum', (m) => m.default);
 // LT-605: festive's raised button with the splash.
 const SplashButton = part('splashButton', (m) => m.default);
 const SonarField = part('heroSonar', (m) => m.default);
@@ -49,9 +51,9 @@ function hexToInt(hex: string): number {
 
 const SOFT_VANTA = new Set(['clouds', 'clouds2', 'fog']);
 // LT-531: the heroes that run edge to edge and draw their own backdrop.
-const FULL_HEROES = new Set(['parallax', 'expand', 'aero', 'slant', 'mesh']);
+const FULL_HEROES = new Set(['parallax', 'expand', 'aero', 'slant', 'mesh', 'pendulum']);
 // The heroes drawn by a component of their own (LT-531, LT-667), even inside the padded container.
-const OWN_HEROES = new Set(['parallax', 'expand', 'slant', 'mesh', 'aero', 'fan', 'collage']);
+const OWN_HEROES = new Set(['parallax', 'expand', 'slant', 'mesh', 'aero', 'fan', 'collage', 'pendulum']);
 
 function buildVantaOptions(type: string, isDark: boolean, palette: Palette | undefined): Record<string, any> {
   const primary = palette?.colorPrimary ?? '#2563eb';
@@ -578,6 +580,11 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
     }
     if (heroLayout === 'mesh') {
       return <MeshHero config={config} businessName={businessName} logo={logo} palette={palette} dark={isDarkMode} still={still || editing} actions={buttons} social={renderSocialRow('')} noTrack={noTrack} />;
+    }
+    if (heroLayout === 'pendulum') {
+      // LT-744: the buttons stand over both faces, so each keeps a fill of its own (an outline or a bare word goes solid).
+      // Its swing is the design (as mesh's field): animLevel does not hold it, only less motion and the editor do.
+      return <PendulumHero config={config} businessName={businessName} logo={logo} actions={photoButtons} still={still || editing} rtl={rtl} noTrack={noTrack} latin={!rtl} label={t('hero.pendulum_swing')} />;
     }
     if (heroLayout === 'aero') {
       // LT-680: the owner's choice of buttons; aero's own two-part button is its solid one.
