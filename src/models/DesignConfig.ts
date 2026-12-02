@@ -44,7 +44,8 @@ export type ImageTreatment = 'rounded' | 'circle' | 'arch' | 'blob';
 // LT-126 structural layouts: 'wall' (typographic feature wall), 'timeline' (numbered rail), 'sticky' (pinned intro beside stacked rows).
 // LT-583: 'orbs' (atelier's own highlights): each one under a round medallion with a ring.
 // LT-588: 'stack' (electric's own, paid): a list of the highlights, each showing its picture through a shaped mask.
-export type AboutLayout = 'cards' | 'split' | 'band' | 'manifesto' | 'wall' | 'timeline' | 'sticky' | 'bento' | 'orbs' | 'stack';
+// LT-744: 'deal' (paid): the highlights dealt like cards into a grid as the page scrolls.
+export type AboutLayout = 'cards' | 'split' | 'band' | 'manifesto' | 'wall' | 'timeline' | 'sticky' | 'bento' | 'orbs' | 'stack' | 'deal';
 // LT-126: 'bento' (mosaic of mixed tile sizes), 'scroller' (auto-scrolling cinematic strip), 'spotlight' (one featured tile + thumbs).
 // LT-169: 'carousel' is the one-frame-at-a-time slideshow (arrows, dots,
 // swipe) — once the legacy `isGrid: false` mode, now a layout like the rest.

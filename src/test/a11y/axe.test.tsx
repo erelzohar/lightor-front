@@ -136,6 +136,28 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
     expect(await violationsIn(container)).toEqual([]);
   });
 
+  it("LT-744's dealt highlights, as they fly and held still", async () => {
+    const config = fullConfig([{ type: 'features', variant: 'deal', props: { title: 'Why us' } }]);
+    config.components.about.features = [
+      { icon: 'Star', title: 'Fast', description: 'Quick' }, { icon: 'Heart', title: 'Kind', description: 'Warm', image: 'kind.webp' },
+      { icon: 'Clock', title: 'On time', description: 'Always' }, { icon: 'MapPin', title: 'Near', description: 'Close by' },
+    ];
+    const moving = render(<ComposedPage config={config} jitter={getSiteJitter('axe')} isPreview />);
+    expect(moving.container.querySelector('[data-card]')).not.toBeNull();
+    expect(['deal', ...(await violationsIn(moving.container))]).toEqual(['deal']);
+    moving.unmount();
+    const matchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia;
+    try {
+      const held = render(<ComposedPage config={config} jitter={getSiteJitter('axe')} isPreview />);
+      expect(held.container.querySelector('[data-still]')).not.toBeNull();
+      expect(['deal still', ...(await violationsIn(held.container))]).toEqual(['deal still']);
+      held.unmount();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  });
+
   it("LT-588's highlights with pictures, the drops card and the two new cards", async () => {
     const product = (i: number) => ({
       id: `p${i}`, slug: `p-${i}`, name: `Product ${i}`, summary: 'Made by hand', price: 12000, category: i % 2 ? 'Rings' : 'Chains',

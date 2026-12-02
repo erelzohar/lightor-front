@@ -29,7 +29,8 @@ const BLOCK_TOKEN: Record<string, string> = { hero: 'heroLayout', gallery: 'port
  * switch pictures by themselves), and the look each gives way to.
  */
 const BLOCK_PAID: Record<string, { paid: readonly string[]; instead: string }> = {
-  features: { paid: ['stack'], instead: 'tiles' },
+  // LT-744: the highlights dealt like cards as the page scrolls.
+  features: { paid: ['stack', 'deal'], instead: 'tiles' },
 };
 
 const freeOf = (token: string, value: unknown): unknown => {

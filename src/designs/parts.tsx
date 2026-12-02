@@ -68,6 +68,8 @@ export const PARTS = {
   bookingBand: () => import('../components/Layout/BookingBand'),
   interlude: () => import('../components/Layout/Interlude'),
   featureStack: () => import('../components/Layout/FeatureStack'),
+  // LT-744: the highlights dealt like cards as the page scrolls (Erel's card deal).
+  featureDeal: () => import('../components/Layout/FeatureDeal'),
   editorialQuotes: () => import('../components/Layout/EditorialQuotes'),
   // The composer's blocks (LT-136).
   ticker: () => import('../components/blocks/TickerBlock'),
@@ -306,10 +308,11 @@ export const partsFor = (config: WebsiteConfig | null | undefined, pathname = '/
     for (const k of pages) (page === 'blog' || page === 'post' ? now : soon).add(k);
   }
 
-  // Features as a stack of pictures (LT-588), quotes as an editorial spread.
+  // Features as a stack of pictures (LT-588) or dealt cards (LT-744), quotes as an editorial spread.
   if (design.aboutLayout === 'stack' || shown.some((b) => b.type === 'features' && b.variant === 'stack')) now.add('featureStack');
   if (variantsOf('quote', design.testimonialsLayout).has('editorial')) now.add('editorialQuotes');
 
+  if (design.aboutLayout === 'deal' || shown.some((b) => b.type === 'features' && b.variant === 'deal')) now.add('featureDeal');
   // The booking flow, on a site that takes bookings.
   if (takesBookings(config.conversion, config.appointmentTypes) && (blocks ? has('schedule') : !!config.components?.schedule)) now.add('schedule');
 

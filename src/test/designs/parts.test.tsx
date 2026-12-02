@@ -111,6 +111,15 @@ describe('the design parts (LT-603)', () => {
     expect(await drawsAtOnce(configOf([{ type: 'hero', variant }]))).toBe(0);
   });
 
+  it('LT-744: the dealt highlights wait for nothing, and come only with their look', async () => {
+    const four = [{ title: 'a', description: 'd' }, { title: 'b', description: 'd' }, { title: 'c', description: 'd' }, { title: 'e', description: 'd' }];
+    const config = configOf([{ type: 'features', variant: 'deal' }]);
+    config.components.about.features = four as typeof config.components.about.features;
+    expect(partsFor(config, '/').now).toContain('featureDeal');
+    expect(await drawsAtOnce(config)).toBe(0);
+    expect(partsFor(configOf([{ type: 'features' }]), '/').now).not.toContain('featureDeal');
+  });
+
   it("LT-605: the hero's splash button waits for nothing, and comes only with its style", async () => {
     const config = configOf([{ type: 'hero', variant: 'split' }]);
     config.design.buttonStyle = 'splash';

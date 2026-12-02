@@ -40,9 +40,12 @@ import { safeHttpUrl, openExternal } from '../../utils/safeUrl';
 import { googleMapsHref } from '../../utils/navigation';
 import WazeLink from '../WazeLink';
 import { part } from '../../designs/parts';
+import { MAX_CARDS, MIN_CARDS } from './deal';
 
 // LT-603: the stack of pictures (LT-588) comes in its own part.
 const FeatureStack = part('featureStack', (m) => m.default);
+// LT-744: the highlights dealt like cards as the page scrolls (Erel's card deal).
+const FeatureDeal = part('featureDeal', (m) => m.default);
 
 // Feature icons are stored in the config by name. LT-670: MapPin, Phone and Mail
 // too - the AI's lists have always offered them, and a highlight about the
@@ -98,6 +101,9 @@ interface AboutProps {
   tone?: 'bg' | 'surface';
   /** LT-588: the site's pictures, for highlights that show one each and have none of their own. */
   pictures?: string[];
+  /** LT-744: the dealt cards' line (the features block's own title) and where the editor finds it. */
+  featuresTitle?: string;
+  featuresTitlePath?: string;
 }
 
 const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
@@ -113,7 +119,7 @@ const ORB_TONE: Record<'bg' | 'surface', string> = {
   surface: 'bg-light-surface dark:bg-dark-surface [--orb-gap:rgb(var(--color-light-surface))] dark:[--orb-gap:rgb(var(--color-dark-surface))] [--orb-ring:rgb(var(--color-light-text)_/_.18)] dark:[--orb-ring:rgb(var(--color-dark-text)_/_.22)] [--orb-glow:var(--color-light-text)] dark:[--orb-glow:var(--color-dark-text)]',
 };
 
-const About: React.FC<AboutProps> = ({ config, websiteConfig, layout = 'cards', flipSplit = false, featureStyle = 'icons', header, headerScale, showVisit = true, tone = 'surface', reveal, parts, sectionId = 'about', pictures = [] }) => {
+const About: React.FC<AboutProps> = ({ config, websiteConfig, layout = 'cards', flipSplit = false, featureStyle = 'icons', header, headerScale, showVisit = true, tone = 'surface', reveal, parts, sectionId = 'about', pictures = [], featuresTitle, featuresTitlePath }) => {
   const ed = useEditAttrs();
   const showPart = (p: AboutPart) => !parts || parts.includes(p);
   const visitOn = showVisit && showPart('visit');
@@ -650,6 +656,19 @@ const About: React.FC<AboutProps> = ({ config, websiteConfig, layout = 'cards', 
             <>
               {paragraphs()}
               {showPart('features') && <FeatureStack features={config.features} pictures={pictures} tone={tone} />}
+              {visitOn && renderVisitCard()}
+            </>
+          ) : layout === 'deal' ? (
+            // LT-744: three highlights or more are dealt (six at most); fewer stand as the tiles.
+            <>
+              {paragraphs()}
+              {showPart('features') && (config.features.length >= MIN_CARDS ? (
+                <FeatureDeal
+                  features={config.features.slice(0, MAX_CARDS).map((f) => ({ title: f.title, description: f.description, image: f.image, Icon: FEATURE_ICONS[f.icon] ?? Star }))}
+                  title={featuresTitle?.trim() || t('about.deal_title')}
+                  titlePath={featuresTitlePath}
+                />
+              ) : featureTiles)}
               {visitOn && renderVisitCard()}
             </>
           ) : layout === 'timeline' ? (

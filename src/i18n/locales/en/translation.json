@@ -38,7 +38,8 @@
     "phone": "Phone",
     "email": "Email",
     "hours": "Work Hours",
-    "visit": "Visit Us"
+    "visit": "Visit Us",
+    "deal_title": "What sets us apart"
   },
   "products": {
     "title": "Our products",
