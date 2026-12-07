@@ -3,7 +3,20 @@ import { WebsiteConfig } from '../models/WebsiteConfig';
 import type { CardStyle, FontFamily } from '../models/DesignConfig';
 import { ensureReadable, bestTextOn, mutedAlphaFloor, MUTED_ALPHAS } from '../services/contrast';
 
-const FONT_STACK: Record<FontFamily, string> = {
+// LT-755: Space Mono is retired. Its Hebrew face (Cousine) drew Hebrew as a
+// typewriter with wide gaps between the letters, and a mono body looked odd in
+// every language. No build draws it any more; a site saved with it shows the
+// sans its style pairs with instead (no data migration).
+type LiveFont = Exclude<FontFamily, 'spacemono'>;
+const RETIRED_HEADING: Record<'spacemono', LiveFont> = { spacemono: 'archivo' };
+const RETIRED_BODY: Record<'spacemono', LiveFont> = { spacemono: 'inter' };
+/** The family a stored font token draws: a retired one maps to its replacement. */
+export const headingFontOf = (font: FontFamily | undefined): LiveFont | undefined =>
+    font === 'spacemono' ? RETIRED_HEADING[font] : font;
+export const bodyFontOf = (font: FontFamily | undefined): LiveFont | undefined =>
+    font === 'spacemono' ? RETIRED_BODY[font] : font;
+
+export const FONT_STACK: Record<LiveFont, string> = {
     inter: "'Inter', sans-serif",
     raleway: "'Raleway', sans-serif",
     playfair: "'Playfair Display', serif",
@@ -16,7 +29,6 @@ const FONT_STACK: Record<FontFamily, string> = {
     secularone: "'Secular One', sans-serif",
     varela: "'Varela Round', sans-serif",
     sora: "'Sora', sans-serif",
-    spacemono: "'Space Mono', monospace",
 };
 
 // Hebrew-capable counterpart per family, so RTL sites keep the preset's
@@ -27,7 +39,7 @@ const FONT_STACK: Record<FontFamily, string> = {
 // Every family draws its own Hebrew face (LT-320): archivo, sora and
 // montserrat used to share Heebo, Assistant and Secular One with inter,
 // raleway and secularone, so picking them in the editor changed nothing.
-export const RTL_HEADING_STACK: Record<FontFamily, string> = {
+export const RTL_HEADING_STACK: Record<LiveFont, string> = {
     inter: "'Heebo', 'Rubik', sans-serif",
     raleway: "'Assistant', 'Rubik', sans-serif",
     playfair: "'Frank Ruhl Libre', 'Rubik', serif",
@@ -40,12 +52,11 @@ export const RTL_HEADING_STACK: Record<FontFamily, string> = {
     secularone: "'Secular One', 'Rubik', sans-serif",
     varela: "'Varela Round', 'Rubik', sans-serif",
     sora: "'Alef', 'Rubik', sans-serif",
-    spacemono: "'Cousine', 'Rubik', monospace",
 };
 
 // Secular One is display-only (single weight), so secularone bodies get Heebo.
 // Same reasoning for anton bodies (Karantina is condensed display).
-export const RTL_BODY_STACK: Record<FontFamily, string> = {
+export const RTL_BODY_STACK: Record<LiveFont, string> = {
     inter: "'Heebo', 'Rubik', sans-serif",
     raleway: "'Assistant', 'Rubik', sans-serif",
     playfair: "'Frank Ruhl Libre', 'Rubik', serif",
@@ -58,7 +69,6 @@ export const RTL_BODY_STACK: Record<FontFamily, string> = {
     secularone: "'Heebo', 'Rubik', sans-serif",
     varela: "'Varela Round', 'Rubik', sans-serif",
     sora: "'Alef', 'Rubik', sans-serif",
-    spacemono: "'Cousine', 'Rubik', monospace",
 };
 
 // Card style → CSS-var bundle. `bgOpacity` < 1 is what makes "glass" read as
@@ -140,10 +150,12 @@ export const useTheme = (config: WebsiteConfig | null, isPreview = false) => {
 
         // Font pairing — heading and body resolved independently, with a
         // parallel RTL pair consumed by the [dir="rtl"] rules in index.css.
-        root.style.setProperty('--font-heading', FONT_STACK[design.headingFont] ?? FONT_STACK.raleway);
-        root.style.setProperty('--font-body', FONT_STACK[design.bodyFont] ?? FONT_STACK.inter);
-        root.style.setProperty('--font-heading-rtl', RTL_HEADING_STACK[design.headingFont] ?? RTL_HEADING_STACK.raleway);
-        root.style.setProperty('--font-body-rtl', RTL_BODY_STACK[design.bodyFont] ?? RTL_BODY_STACK.inter);
+        const headingFont = headingFontOf(design.headingFont);
+        const bodyFont = bodyFontOf(design.bodyFont);
+        root.style.setProperty('--font-heading', (headingFont && FONT_STACK[headingFont]) || FONT_STACK.raleway);
+        root.style.setProperty('--font-body', (bodyFont && FONT_STACK[bodyFont]) || FONT_STACK.inter);
+        root.style.setProperty('--font-heading-rtl', (headingFont && RTL_HEADING_STACK[headingFont]) || RTL_HEADING_STACK.raleway);
+        root.style.setProperty('--font-body-rtl', (bodyFont && RTL_BODY_STACK[bodyFont]) || RTL_BODY_STACK.inter);
 
         // Animation duration
         const animDurationMap: Record<string, string> = { none: '0s', minimal: '0.15s', full: '0.6s' };

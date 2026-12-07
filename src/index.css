@@ -3,10 +3,11 @@
    preset's personality instead of collapsing everything to Rubik. */
 @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700&family=Frank+Ruhl+Libre:wght@400;500;700&family=Secular+One&display=swap');
 /* LT-093 vibe families. Latin-only ones first; Bellefair, Secular One (above)
-   and Varela Round cover Hebrew natively, Karantina/David Libre/Cousine are
-   the RTL counterparts for anton/cormorant/spacemono. */
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@300;400;500;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Sora:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Bellefair&family=Varela+Round&family=Karantina:wght@300;400;700&family=David+Libre:wght@400;500;700&family=Cousine:wght@400;700&display=swap');
+   and Varela Round cover Hebrew natively, Karantina/David Libre are the RTL
+   counterparts for anton/cormorant. LT-755: Space Mono and its Hebrew face
+   Cousine are retired (a typewriter face with wide gaps on Hebrew). */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@300;400;500;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Sora:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bellefair&family=Varela+Round&family=Karantina:wght@300;400;700&family=David+Libre:wght@400;500;700&display=swap');
 /* LT-320: the Hebrew faces of montserrat, archivo and sora, which used to
    share another family's face. */
 @import url('https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=IBM+Plex+Sans+Hebrew:wght@300;400;500;600;700&family=Miriam+Libre:wght@400;500;600;700&display=swap');
@@ -456,6 +457,17 @@ html.a11y-links .dark :focus-visible {
 html.a11y-font * {
   font-family: Arial, 'Rubik', sans-serif !important;
   font-style: normal !important;
+}
+
+/* LT-755: Hebrew and Arabic are never tracked out. Letter-spaced Hebrew reads
+   as loose letters (Erel's screenshot: a label "מבט" with gaps between them)
+   and Arabic's cursive joins break. Every positive tracking utility, and the
+   one CSS class that tracks (.lt-stage-hint), draws at normal spacing on a
+   page whose language is either; a run marked dir="ltr" (numbers, Latin)
+   keeps its tracking. Negative tracking (tighter headlines) is left alone.
+   The accessibility menu's text spacing (below, !important) still wins. */
+html:is([lang|="he"], [lang|="ar"]) :is(.tracking-wide, .tracking-wider, .tracking-widest, [class*="tracking-[0."], .lt-stage-hint):not([dir="ltr"]) {
+  letter-spacing: normal;
 }
 
 /* WCAG 1.4.12 text spacing; Arabic keeps its letters joined. */

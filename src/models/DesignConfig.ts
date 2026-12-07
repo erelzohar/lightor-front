@@ -8,7 +8,9 @@ export type FontFamily =
   // LT-093 vibe families. Each has a Hebrew-capable RTL counterpart in
   // useTheme; bellefair/secularone/varela cover Hebrew natively.
   | 'anton' | 'archivo' | 'cormorant' | 'bellefair' | 'secularone'
-  | 'varela' | 'sora' | 'spacemono';
+  | 'varela' | 'sora'
+  // LT-755: retired, kept only so stored sites still parse; useTheme draws a sans for it.
+  | 'spacemono';
 export type AnimLevel = 'none' | 'minimal' | 'full';
 // LT-137: 'minimal' (logo + book button), 'centered' (logo over a links row), 'pill' (floating compact pill), 'split' (links · logo · book).
 export type NavbarStyle = 'floating' | 'solid' | 'transparent' | 'minimal' | 'centered' | 'pill' | 'split';
@@ -370,10 +372,10 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     testimonialsLayout: 'cards', faqStyle: 'lines', defaultTheme: 'dark',
     decor: 'marquee', featureStyle: 'numbered', servicesLayout: 'none', sectionHeader: 'label', bookingBand: 'band', scheduleStyle: 'flat', revealStyle: 'zoom', backdrop: 'tinted', sectionWidth: 'wide',
   },
-  // Tattoo / punk mono: condensed caps with monospace body.
+  // Tattoo / punk: condensed caps over a plain sans body (LT-755: no mono).
   underground: {
     borderRadius: 'none', cardStyle: 'bordered', buttonStyle: 'solid',
-    headingFont: 'anton', bodyFont: 'spacemono', animLevel: 'none',
+    headingFont: 'anton', bodyFont: 'inter', animLevel: 'none',
     navbarStyle: 'solid', heroLayout: 'poster-statement', sectionDivider: 'zigzag',
     density: 'compact', typeScale: 'poster',
     headingAccent: 'none', imageTreatment: 'rounded',
