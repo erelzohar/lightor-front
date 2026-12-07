@@ -24,7 +24,7 @@ import { CUTOUT_CLASS, useCutout } from '../../utils/cutout';
 import { useStill } from '../../hooks/useA11yPrefs';
 import { HERO_IMAGE } from './heroes/common';
 import type { HeroStat } from './heroes/AeroHero';
-import { fanPictures } from './heroes/fan';
+import { FLOATING_MAX, FLOATING_MIN, fanPictures } from './heroes/fan';
 import { part } from '../../designs/parts';
 
 // LT-603: the heroes in their own files (LT-531) come in their own parts.
@@ -38,6 +38,8 @@ const FanHero = part('heroFan', (m) => m.default);
 const MeshHero = part('heroMesh', (m) => m.default);
 // LT-744: a charm on a cord that wipes the hero between two faces.
 const PendulumHero = part('heroPendulum', (m) => m.default);
+// LT-758: the site's pictures floating at three depths round the words.
+const FloatingHero = part('heroFloating', (m) => m.default);
 // LT-605: festive's raised button with the splash.
 const SplashButton = part('splashButton', (m) => m.default);
 const SonarField = part('heroSonar', (m) => m.default);
@@ -51,9 +53,10 @@ function hexToInt(hex: string): number {
 
 const SOFT_VANTA = new Set(['clouds', 'clouds2', 'fog']);
 // LT-531: the heroes that run edge to edge and draw their own backdrop.
-const FULL_HEROES = new Set(['parallax', 'expand', 'aero', 'slant', 'mesh', 'pendulum']);
+// LT-758: the floating pictures run edge to edge round the words.
+const FULL_HEROES = new Set(['parallax', 'expand', 'aero', 'slant', 'mesh', 'pendulum', 'floating']);
 // The heroes drawn by a component of their own (LT-531, LT-667), even inside the padded container.
-const OWN_HEROES = new Set(['parallax', 'expand', 'slant', 'mesh', 'aero', 'fan', 'collage', 'pendulum']);
+const OWN_HEROES = new Set(['parallax', 'expand', 'slant', 'mesh', 'aero', 'fan', 'collage', 'pendulum', 'floating']);
 
 function buildVantaOptions(type: string, isDark: boolean, palette: Palette | undefined): Record<string, any> {
   const primary = palette?.colorPrimary ?? '#2563eb';
@@ -209,7 +212,16 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
   const cutout = useCutout(heroSrc);
   // LT-531: a hero that is one big photo cannot stand on a round logo, nor on no picture.
   const bigPhoto = posterLayout === 'parallax' || posterLayout === 'expand' || posterLayout === 'aero' || posterLayout === 'slant';
-  const heroLayout = bigPhoto && !heroSrc ? 'poster-statement' : bigPhoto && cutout ? 'split' : posterLayout;
+  // LT-758: the floating hero's pictures, the hero's first (as the fan's); with fewer than three it is the full picture
+  // (and that one's own rules: no picture, the type alone; a round logo, the split).
+  const floating = posterLayout === 'floating'
+    ? fanPictures(config.heroImageSrc, thumbs, thumbsOfProducts ? undefined : 'components.portfolio.items', (appointmentTypes ?? []).map((type) => type.image), FLOATING_MAX)
+    : [];
+  const fewPictures = posterLayout === 'floating' && floating.length < FLOATING_MIN;
+  const heroLayout = (bigPhoto || fewPictures) && !heroSrc ? 'poster-statement'
+    : bigPhoto && cutout ? 'split'
+    : fewPictures ? (cutout ? 'split' : 'fullbleed')
+    : posterLayout;
   const full = FULL_HEROES.has(heroLayout);
   const rtl = language === 'he' || language === 'ar';
   const decor = design?.decor ?? 'none';
@@ -585,6 +597,10 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
       // LT-744: the buttons stand over both faces, so each keeps a fill of its own (an outline or a bare word goes solid).
       // Its swing is the design (as mesh's field): animLevel does not hold it, only less motion and the editor do.
       return <PendulumHero config={config} businessName={businessName} logo={logo} actions={photoButtons} still={still || editing} rtl={rtl} noTrack={noTrack} latin={!rtl} label={t('hero.pendulum_swing')} />;
+    }
+    if (heroLayout === 'floating') {
+      // LT-758: the words stand on the page's own colours, so the owner's buttons as they are.
+      return <FloatingHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center')} pictures={floating} cutout={cutout} rtl={rtl} noTrack={noTrack} still={still || editing} />;
     }
     if (heroLayout === 'aero') {
       // LT-680: the owner's choice of buttons; aero's own two-part button is its solid one.

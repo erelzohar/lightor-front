@@ -107,8 +107,13 @@ describe('the design parts (LT-603)', () => {
     expect(await drawsAtOnce(configOf([{ type: 'gallery', variant }]))).toBe(0);
   });
 
-  it.each(['parallax', 'expand', 'aero', 'slant', 'mesh', 'fan', 'pendulum', 'split'])('a hero drawn as %s waits for nothing', async (variant) => {
+  it.each(['parallax', 'expand', 'aero', 'slant', 'mesh', 'fan', 'pendulum', 'floating', 'split'])('a hero drawn as %s waits for nothing', async (variant) => {
     expect(await drawsAtOnce(configOf([{ type: 'hero', variant }]))).toBe(0);
+  });
+
+  it('LT-758: the floating hero comes only with its look', () => {
+    expect(partsFor(configOf([{ type: 'hero', variant: 'floating' }]), '/').now).toContain('heroFloating');
+    expect(partsFor(configOf([{ type: 'hero', variant: 'fan' }]), '/').now).not.toContain('heroFloating');
   });
 
   it('LT-744: the dealt highlights wait for nothing, and come only with their look', async () => {

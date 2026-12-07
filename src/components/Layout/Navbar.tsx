@@ -75,8 +75,9 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
   const [pastTop, setIsScrolled] = useState(false);
   // LT-531: at the top of a parallax hero the bar stands on a photo: it is painted from the start.
   // LT-744: so on the pendulum's, whose face under the bar turns from the page's colours to their inverse.
+  // LT-758: and on the floating pictures', which part toward the bar as the page scrolls.
   const heroLayout = websiteConfig.blocks?.find((b) => b.type === 'hero')?.variant ?? websiteConfig.design?.heroLayout;
-  const isScrolled = pastTop || heroLayout === 'parallax' || heroLayout === 'pendulum';
+  const isScrolled = pastTop || heroLayout === 'parallax' || heroLayout === 'pendulum' || heroLayout === 'floating';
   const [isVisible, setIsVisible] = useState(true);
   const lastScrollY = useRef(0);
   const { t } = useLanguage();

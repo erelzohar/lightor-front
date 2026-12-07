@@ -1,0 +1,27 @@
+/* LT-758 'floating' hero (FloatingHero.tsx). The mouse and scroll shifts are written
+   by its frame loop (a transform on each picture's place, only while something
+   moves); the drift is here, keyframes on transform reading var(), so it stays on
+   the compositor. Entrances run once. */
+
+/* Each picture drifts slowly back and forth along a shallow arc. */
+@keyframes lt-fl-drift {
+  0% { transform: translate3d(calc(var(--fl-x) * -1), 0, 0); }
+  50% { transform: translate3d(0, calc(var(--fl-y) * -1), 0); }
+  100% { transform: translate3d(var(--fl-x), 0, 0); }
+}
+.lt-fl-drift { animation: lt-fl-drift var(--fl-t, 8s) ease-in-out var(--fl-d, 0s) infinite alternate; }
+/* Off screen it waits, and while the page is scrolled (the scroll moves the pictures then, and the top
+   ones may stand under the bar, whose blur a moving picture would redraw every frame); held still it rests. */
+[data-asleep] .lt-fl-drift, [data-scrolled] .lt-fl-drift { animation-play-state: paused; }
+[data-still] .lt-fl-drift { animation: none; }
+
+/* On arrival the pictures fade in one after another, and the words rise, once. */
+@keyframes lt-fl-pop { from { opacity: 0; } }
+.lt-fl-pop { animation: lt-fl-pop 0.9s ease-out var(--fl-in, 0s) backwards; }
+@keyframes lt-fl-rise { from { opacity: 0; transform: translateY(24px); } }
+.lt-fl-in { animation: lt-fl-rise 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) 0.15s backwards; }
+[data-still] .lt-fl-pop, [data-still] .lt-fl-in { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-fl-drift, .lt-fl-pop, .lt-fl-in { animation: none; }
+}
