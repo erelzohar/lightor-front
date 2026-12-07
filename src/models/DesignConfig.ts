@@ -111,6 +111,12 @@ export type DefaultTheme = 'light' | 'dark';
 // LT-758: 'paths' (paid: thin lines flowing behind the words) and four still patterns,
 // free: 'dots', 'grid', 'glow' (a soft light in the site's colour) and 'diagonal' (fine lines).
 export type Decor = 'none' | 'ticker' | 'marquee' | 'stamp' | 'confetti' | 'sun' | 'monogram' | 'sonar' | 'metal' | 'paths' | 'dots' | 'grid' | 'glow' | 'diagonal';
+// LT-758 (round 2, Erel's picks): how the hero's main title moves. 'none' = the title as it
+// always was (every preset and the default keep it); 'rotate' (paid) = a line under the title
+// shows the site's own services (else products, else highlights) one at a time; 'highlight' =
+// a hand-drawn marker under the title's last word, drawn once; 'wordfade' = the title enters
+// once, word by word. heroes/headline.ts says which heroes draw which.
+export type HeadlineMotion = 'none' | 'rotate' | 'highlight' | 'wordfade';
 // How About features are marked: icon tiles (legacy), big two-digit numbers
 // (industrial ledger feel), or roman numerals (heritage).
 export type FeatureStyle = 'icons' | 'numbered' | 'roman';
@@ -187,6 +193,8 @@ export interface DesignTokens {
   revealStyle: RevealStyle;
   backdrop: Backdrop;
   sectionWidth: SectionWidth;
+  /** LT-758: how the hero's title moves; 'none' in every preset and the default. */
+  headlineMotion: HeadlineMotion;
 }
 
 // Neutral fallback used when no preset and no explicit tokens are provided.
@@ -220,6 +228,7 @@ const DEFAULT_TOKENS: DesignTokens = {
   revealStyle: 'rise',
   backdrop: 'none',
   sectionWidth: 'contained',
+  headlineMotion: 'none',
 };
 
 // Opinionated, deliberately divergent bundles. Picking one of these gives a
@@ -236,7 +245,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'rule', imageTreatment: 'arch',
     aboutLayout: 'band', portfolioLayout: 'carousel', contactLayout: 'stacked', footerLayout: 'minimal',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained', headlineMotion: 'none',
   },
   editorial: {
     borderRadius: 'none', cardStyle: 'flat', buttonStyle: 'ghost',
@@ -246,7 +255,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'rule', imageTreatment: 'rounded',
     aboutLayout: 'split', portfolioLayout: 'masonry', contactLayout: 'split', footerLayout: 'minimal',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained', headlineMotion: 'none',
   },
   boldStartup: {
     borderRadius: 'lg', cardStyle: 'glass', buttonStyle: 'gradient',
@@ -256,7 +265,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'bar', imageTreatment: 'rounded',
     aboutLayout: 'cards', portfolioLayout: 'grid', contactLayout: 'split', footerLayout: 'columns',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained', headlineMotion: 'none',
   },
   corporate: {
     borderRadius: 'sm', cardStyle: 'bordered', buttonStyle: 'solid',
@@ -266,7 +275,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'bar', imageTreatment: 'rounded',
     aboutLayout: 'split', portfolioLayout: 'grid', contactLayout: 'split', footerLayout: 'columns',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained', headlineMotion: 'none',
   },
   playful: {
     borderRadius: 'full', cardStyle: 'elevated', buttonStyle: 'gradient',
@@ -276,7 +285,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'dot', imageTreatment: 'blob',
     aboutLayout: 'cards', portfolioLayout: 'grid', contactLayout: 'stacked', footerLayout: 'columns',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained', headlineMotion: 'none',
   },
   minimal: {
     borderRadius: 'none', cardStyle: 'flat', buttonStyle: 'outline',
@@ -286,7 +295,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'none', imageTreatment: 'rounded',
     aboutLayout: 'band', portfolioLayout: 'masonry', contactLayout: 'stacked', footerLayout: 'minimal',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained', headlineMotion: 'none',
   },
   warmOrganic: {
     borderRadius: 'xl', cardStyle: 'elevated', buttonStyle: 'solid',
@@ -296,7 +305,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'dot', imageTreatment: 'blob',
     aboutLayout: 'cards', portfolioLayout: 'grid', contactLayout: 'split', footerLayout: 'columns',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained', headlineMotion: 'none',
   },
   brutalist: {
     borderRadius: 'none', cardStyle: 'flat', buttonStyle: 'solid',
@@ -306,7 +315,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'bar', imageTreatment: 'rounded',
     aboutLayout: 'band', portfolioLayout: 'filmstrip', contactLayout: 'split', footerLayout: 'minimal',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained', headlineMotion: 'none',
   },
   boutique: {
     borderRadius: 'full', cardStyle: 'glass', buttonStyle: 'outline',
@@ -316,7 +325,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'dot', imageTreatment: 'circle',
     aboutLayout: 'split', portfolioLayout: 'filmstrip', contactLayout: 'stacked', footerLayout: 'minimal',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained', headlineMotion: 'none',
   },
   bistro: {
     borderRadius: 'sm', cardStyle: 'bordered', buttonStyle: 'solid',
@@ -326,7 +335,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'rule', imageTreatment: 'arch',
     aboutLayout: 'split', portfolioLayout: 'grid', contactLayout: 'stacked', footerLayout: 'columns',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'none', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'contained', headlineMotion: 'none',
   },
 
   // ── LT-093 vibe presets (from the LT-092 direction canvas) ──────────────
@@ -340,7 +349,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'bar', imageTreatment: 'rounded',
     aboutLayout: 'manifesto', portfolioLayout: 'filmstrip', contactLayout: 'poster', footerLayout: 'ticker',
     testimonialsLayout: 'quote', faqStyle: 'numbered', defaultTheme: 'dark',
-    decor: 'ticker', featureStyle: 'numbered', servicesLayout: 'ledger', sectionHeader: 'label', bookingBand: 'band', scheduleStyle: 'flat', revealStyle: 'slide', backdrop: 'photo', sectionWidth: 'wide',
+    decor: 'ticker', featureStyle: 'numbered', servicesLayout: 'ledger', sectionHeader: 'label', bookingBand: 'band', scheduleStyle: 'flat', revealStyle: 'slide', backdrop: 'photo', sectionWidth: 'wide', headlineMotion: 'none',
   },
   // Beauty boutique / luxe editorial: centered serif over an arch image.
   atelier: {
@@ -351,7 +360,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'rule', imageTreatment: 'arch',
     aboutLayout: 'split', portfolioLayout: 'masonry', contactLayout: 'editorial', footerLayout: 'line',
     testimonialsLayout: 'quote', faqStyle: 'lines', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'side', bookingBand: 'band', scheduleStyle: 'inset', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'narrow',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'side', bookingBand: 'band', scheduleStyle: 'inset', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'narrow', headlineMotion: 'none',
   },
   // Therapist / calm organic: soft shapes, generous air.
   serene: {
@@ -362,7 +371,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'dot', imageTreatment: 'blob',
     aboutLayout: 'band', portfolioLayout: 'grid', contactLayout: 'stacked', footerLayout: 'line',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'band', scheduleStyle: 'inset', revealStyle: 'fade', backdrop: 'tinted', sectionWidth: 'narrow',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'band', scheduleStyle: 'inset', revealStyle: 'fade', backdrop: 'tinted', sectionWidth: 'narrow', headlineMotion: 'none',
   },
   // Fitness / volt energy: heavy grotesk, hard edges, dark ground.
   electric: {
@@ -373,7 +382,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'bar', imageTreatment: 'rounded',
     aboutLayout: 'cards', portfolioLayout: 'grid', contactLayout: 'poster', footerLayout: 'ticker',
     testimonialsLayout: 'cards', faqStyle: 'lines', defaultTheme: 'dark',
-    decor: 'marquee', featureStyle: 'numbered', servicesLayout: 'none', sectionHeader: 'label', bookingBand: 'band', scheduleStyle: 'flat', revealStyle: 'zoom', backdrop: 'tinted', sectionWidth: 'wide',
+    decor: 'marquee', featureStyle: 'numbered', servicesLayout: 'none', sectionHeader: 'label', bookingBand: 'band', scheduleStyle: 'flat', revealStyle: 'zoom', backdrop: 'tinted', sectionWidth: 'wide', headlineMotion: 'none',
   },
   // Tattoo / punk: condensed caps over a plain sans body (LT-755: no mono).
   underground: {
@@ -384,7 +393,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'none', imageTreatment: 'rounded',
     aboutLayout: 'manifesto', portfolioLayout: 'flash', contactLayout: 'poster', footerLayout: 'line',
     testimonialsLayout: 'cards', faqStyle: 'lines', defaultTheme: 'dark',
-    decor: 'stamp', featureStyle: 'numbered', servicesLayout: 'none', sectionHeader: 'label', bookingBand: 'band', scheduleStyle: 'flat', revealStyle: 'fade', backdrop: 'pattern', sectionWidth: 'contained',
+    decor: 'stamp', featureStyle: 'numbered', servicesLayout: 'none', sectionHeader: 'label', bookingBand: 'band', scheduleStyle: 'flat', revealStyle: 'fade', backdrop: 'pattern', sectionWidth: 'contained', headlineMotion: 'none',
   },
   // Kids / playful: round everything, scalloped edges, speech bubbles.
   festive: {
@@ -395,7 +404,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'dot', imageTreatment: 'circle',
     aboutLayout: 'cards', portfolioLayout: 'polaroid', contactLayout: 'band', footerLayout: 'line',
     testimonialsLayout: 'bubbles', faqStyle: 'pills', defaultTheme: 'light',
-    decor: 'confetti', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'band', scheduleStyle: 'card', revealStyle: 'zoom', backdrop: 'pattern', sectionWidth: 'contained',
+    decor: 'confetti', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'band', scheduleStyle: 'card', revealStyle: 'zoom', backdrop: 'pattern', sectionWidth: 'contained', headlineMotion: 'none',
   },
   // Clinic / clean trust: structured grid, modest type, tidy cards.
   crisp: {
@@ -406,7 +415,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'bar', imageTreatment: 'rounded',
     aboutLayout: 'cards', portfolioLayout: 'grid', contactLayout: 'cards', footerLayout: 'line',
     testimonialsLayout: 'cards', faqStyle: 'cards', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'band', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'tinted', sectionWidth: 'contained',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'centered', bookingBand: 'band', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'tinted', sectionWidth: 'contained', headlineMotion: 'none',
   },
   // Photographer / image-first: near-invisible chrome, work up front.
   gallery: {
@@ -417,7 +426,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'none', imageTreatment: 'rounded',
     aboutLayout: 'band', portfolioLayout: 'masonry', contactLayout: 'statement', footerLayout: 'line',
     testimonialsLayout: 'quote', faqStyle: 'lines', defaultTheme: 'light',
-    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'side', bookingBand: 'band', scheduleStyle: 'flat', revealStyle: 'fade', backdrop: 'photo', sectionWidth: 'wide',
+    decor: 'none', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'side', bookingBand: 'band', scheduleStyle: 'flat', revealStyle: 'fade', backdrop: 'photo', sectionWidth: 'wide', headlineMotion: 'none',
   },
   // Law / classical: serif authority, ruled lines, no ornament.
   heritage: {
@@ -428,7 +437,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'rule', imageTreatment: 'rounded',
     aboutLayout: 'split', portfolioLayout: 'grid', contactLayout: 'editorial', footerLayout: 'line',
     testimonialsLayout: 'quote', faqStyle: 'numbered', defaultTheme: 'light',
-    decor: 'monogram', featureStyle: 'roman', servicesLayout: 'ledger', sectionHeader: 'side', bookingBand: 'band', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'narrow',
+    decor: 'monogram', featureStyle: 'roman', servicesLayout: 'ledger', sectionHeader: 'side', bookingBand: 'band', scheduleStyle: 'card', revealStyle: 'rise', backdrop: 'none', sectionWidth: 'narrow', headlineMotion: 'none',
   },
   // Yoga / boho earthy: arches, waves, warm serif.
   earthy: {
@@ -439,7 +448,7 @@ export const STYLE_PRESETS: Record<StylePreset, DesignTokens> = {
     headingAccent: 'dot', imageTreatment: 'arch',
     aboutLayout: 'split', portfolioLayout: 'grid', contactLayout: 'editorial', footerLayout: 'line',
     testimonialsLayout: 'quote', faqStyle: 'lines', defaultTheme: 'light',
-    decor: 'sun', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'side', bookingBand: 'band', scheduleStyle: 'inset', revealStyle: 'slide', backdrop: 'tinted', sectionWidth: 'contained',
+    decor: 'sun', featureStyle: 'icons', servicesLayout: 'none', sectionHeader: 'side', bookingBand: 'band', scheduleStyle: 'inset', revealStyle: 'slide', backdrop: 'tinted', sectionWidth: 'contained', headlineMotion: 'none',
   },
 };
 
@@ -475,6 +484,8 @@ export class DesignConfig implements DesignTokens {
     public revealStyle: RevealStyle,
     public backdrop: Backdrop,
     public sectionWidth: SectionWidth,
+    /** LT-758: how the hero's title moves ('none' unless the design names one). */
+    public headlineMotion: HeadlineMotion,
     /** LT-540: optional on purpose: a preset that predates products has none. */
     public productsLayout?: ProductsLayout,
     /** LT-545: optional too: without them a site looks as it did. */
@@ -528,6 +539,7 @@ export class DesignConfig implements DesignTokens {
       json?.revealStyle ?? base.revealStyle,
       json?.backdrop ?? base.backdrop,
       json?.sectionWidth ?? base.sectionWidth,
+      json?.headlineMotion ?? base.headlineMotion,
       json?.productsLayout,
       json?.productCard,
       json?.productsPageLayout,

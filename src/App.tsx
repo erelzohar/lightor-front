@@ -5,6 +5,7 @@ import { MotionConfig } from 'framer-motion';
 // Components & Services
 import Navbar from './components/Layout/Navbar';
 import Hero from './components/Layout/Hero';
+import { headlineItemsOf } from './components/Layout/heroes/headline';
 import About from './components/Layout/About';
 import Testimonials from './components/Layout/Testimonials';
 import Faq from './components/Layout/Faq';
@@ -546,6 +547,7 @@ function MainContent() {
           palette={config.pallete}
           design={config.design}
           jitter={{ posterAlt: jitter.posterAlt, flipPosterSplit: jitter.flipPosterSplit, decorStart: jitter.decorStart }}
+          headlineItems={headlineItemsOf(config)}
         />
       )
     });

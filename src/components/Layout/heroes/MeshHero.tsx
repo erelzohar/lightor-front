@@ -262,6 +262,9 @@ interface MeshHeroProps {
   actions: ReactNode;
   social?: ReactNode;
   noTrack: boolean;
+  /** LT-758: the title's words as the chosen motion draws them (its subtitle keeps its gradient), and the rotating line. */
+  titleText?: ReactNode;
+  rotateLine?: ReactNode;
 }
 
 const container: Variants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.18, delayChildren: 0.2 } } };
@@ -284,7 +287,7 @@ export const ringText = (name: string): string => {
  * and goo filters are left out (blur over motion stalls older phones). A paid
  * design: it moves by itself.
  */
-const MeshHero: React.FC<MeshHeroProps> = ({ config, businessName = '', logo, palette, dark, still: held, actions, social, noTrack }) => {
+const MeshHero: React.FC<MeshHeroProps> = ({ config, businessName = '', logo, palette, dark, still: held, actions, social, noTrack, titleText, rotateLine }) => {
   const ed = useEditAttrs();
   const { editing } = useEdit();
   const reduced = useStill();
@@ -335,9 +338,10 @@ const MeshHero: React.FC<MeshHeroProps> = ({ config, businessName = '', logo, pa
               </span>
             )}
             <span className="block font-black break-words" style={{ fontSize: 'clamp(2.6rem, 1.5rem + 4.6vw, 6rem)', lineHeight: 1.02 }}>
-              <EditText path="components.hero.title">{config.title}</EditText>
+              {titleText ?? <EditText path="components.hero.title">{config.title}</EditText>}
             </span>
           </motion.h1>
+          {rotateLine && <motion.div className="-mt-2 mb-6" variants={item}>{rotateLine}</motion.div>}
           {config.description && (
             <motion.p className="mb-8 max-w-xl text-lg font-light leading-relaxed text-light-text/75 dark:text-dark-text/75" variants={item}>
               <EditText path="components.hero.description">{config.description}</EditText>

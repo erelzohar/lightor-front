@@ -24,6 +24,10 @@ interface SlantHeroProps {
   /** Mirrored by the page's own direction (index.css .lt-slant). */
   rtl?: boolean;
   noTrack: boolean;
+  /** LT-758: the title's and the subtitle's words as the chosen motion draws them, and the rotating line (none: as always). */
+  titleText?: ReactNode;
+  subtitleText?: ReactNode;
+  rotateLine?: ReactNode;
 }
 
 const container: Variants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.15, delayChildren: 0.2 } } };
@@ -36,7 +40,7 @@ const item: Variants = { hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity
  * business's phone, email and address. Beside them the photo (above them on
  * a phone), opening once to a slant. Still afterwards: a one-time entrance.
  */
-const SlantHero: React.FC<SlantHeroProps> = ({ config, alt, actions, phone, email, address, noTrack }) => {
+const SlantHero: React.FC<SlantHeroProps> = ({ config, alt, actions, phone, email, address, noTrack, titleText, subtitleText, rotateLine }) => {
   const ed = useEditAttrs();
   const still = useStill();
   const lines = [
@@ -60,9 +64,10 @@ const SlantHero: React.FC<SlantHeroProps> = ({ config, alt, actions, phone, emai
             <motion.p {...ed('components.hero.stamp')} className={`mb-6 text-sm font-semibold text-light-text/60 break-words dark:text-dark-text/60 ${noTrack ? '' : 'uppercase tracking-wider'}`} variants={item}>{config.stamp}</motion.p>
           )}
           <motion.h1 className={`font-bold leading-tight text-light-text dark:text-dark-text ${noTrack ? '' : 'tracking-tight'}`} style={{ fontSize: 'clamp(2.25rem, 1.4rem + 3vw, 4rem)' }} variants={item}>
-            <EditText path="components.hero.title">{config.title}</EditText>
-            {config.subtitle && <span className="block text-primary-readable dark:text-primary-dark-readable"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>}
+            {titleText ?? <EditText path="components.hero.title">{config.title}</EditText>}
+            {config.subtitle && <span className="block text-primary-readable dark:text-primary-dark-readable">{subtitleText ?? <EditText path="components.hero.subtitle">{config.subtitle}</EditText>}</span>}
           </motion.h1>
+          {rotateLine && <motion.div className="mt-5" variants={item}>{rotateLine}</motion.div>}
           <motion.div aria-hidden="true" className="my-6 h-1 w-20 bg-primary dark:bg-primary-dark" variants={item} />
           {config.description && (
             <motion.p className="mb-8 max-w-md text-base text-light-text/75 dark:text-dark-text/75 md:text-lg" variants={item}>

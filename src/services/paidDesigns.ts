@@ -7,8 +7,9 @@
  * the parallax and opening heroes to the full image, the sonar and metal
  * backdrops to the hero's own background. LT-744 adds the pendulum hero (to the
  * full image), the dealt highlights (to the tiles) and the curtain footer (to
- * the columns one); LT-758 the floating pictures (to the full image) and the
- * flowing lines (to the hero's own background). The owner's pick stays stored, so
+ * the columns one); LT-758 the floating pictures (to the full image), the
+ * flowing lines (to the hero's own background) and the title's rotating line
+ * (to the plain title). The owner's pick stays stored, so
  * an upgrade brings it straight back. Absent `motion` (the register's preview,
  * older payloads) keeps every design: the wizard builds with all of them.
  */
@@ -26,6 +27,8 @@ const PAID: Record<string, { paid: readonly string[]; instead: string }> = {
   productPageLayout: { paid: ['stage'], instead: 'side' },
   // LT-744: the footer the page slides up off, its glow breathing and its strip rolling by themselves.
   footerLayout: { paid: ['curtain'], instead: 'columns' },
+  // LT-758: the line under the title whose items turn by themselves (the marker and the words' entrance play once: free).
+  headlineMotion: { paid: ['rotate'], instead: 'none' },
 };
 
 /** The design token a block's own variant stands in for (ComposedPage). */

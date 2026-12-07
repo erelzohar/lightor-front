@@ -13,7 +13,7 @@ const TOKEN_KEYS = [
   'aboutLayout', 'portfolioLayout', 'contactLayout', 'footerLayout',
   'testimonialsLayout', 'faqStyle', 'defaultTheme', 'decor', 'featureStyle',
   'servicesLayout', 'sectionHeader', 'bookingBand', 'scheduleStyle',
-  'revealStyle', 'backdrop', 'sectionWidth',
+  'revealStyle', 'backdrop', 'sectionWidth', 'headlineMotion',
 ] as const satisfies readonly (keyof DesignTokens)[];
 
 describe('DesignConfig.fromJSON', () => {
@@ -84,6 +84,14 @@ describe('DesignConfig.fromJSON', () => {
     expect(bare.revealStyle).toBe('rise');
     expect(bare.backdrop).toBe('none');
     expect(bare.sectionWidth).toBe('contained');
+  });
+
+  // LT-758: the title's motion is the owner's (or a new build's) pick: every preset and the default keep the plain title.
+  it("keeps headlineMotion 'none' in every preset and the default, and takes a stored one", () => {
+    for (const name of Object.keys(STYLE_PRESETS) as StylePreset[]) expect([name, STYLE_PRESETS[name].headlineMotion]).toEqual([name, 'none']);
+    expect(DesignConfig.fromJSON({}).headlineMotion).toBe('none');
+    expect(DesignConfig.fromJSON({ stylePreset: 'industrial' }).headlineMotion).toBe('none');
+    for (const v of ['rotate', 'highlight', 'wordfade'] as const) expect(DesignConfig.fromJSON({ stylePreset: 'serene', headlineMotion: v }).headlineMotion).toBe(v);
   });
 
   it('expands a vibe preset into the full token bundle', () => {

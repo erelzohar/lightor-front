@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Calendar, MessageSquare, Phone, Instagram, Facebook, ShoppingBag } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -26,6 +26,7 @@ import { HERO_IMAGE } from './heroes/common';
 import type { HeroStat } from './heroes/AeroHero';
 import { FLOATING_MAX, FLOATING_MIN, fanPictures } from './heroes/fan';
 import { OWN_DECORS, PATTERN_DECORS } from './heroes/decors';
+import { headlineFor, headlineMotionOf, splitWords } from './heroes/headline';
 import type { PatternKind } from './heroes/backdrop';
 import { part } from '../../designs/parts';
 
@@ -48,6 +49,9 @@ const SonarField = part('heroSonar', (m) => m.default);
 // LT-758: the flowing lines behind the words, and the still patterns.
 const HeroPaths = part('heroPaths', (m) => m.default);
 const HeroPattern = part('heroPattern', (m) => m.default);
+// LT-758 (round 2): how the title moves: the marker or the words' entrance, and the rotating line under it.
+const HeadlineText = part('headlineMotion', (m) => m.HeadlineText);
+const HeadlineRotate = part('headlineMotion', (m) => m.HeadlineRotate);
 
 // Its own chunk: a per-pixel shader that only one style shows.
 const MetalRibbons = lazy(() => import('./heroes/MetalRibbons'));
@@ -143,6 +147,8 @@ interface HeroProps {
   /** LT-591: the business's email and address, for the slant hero's contact line. */
   email?: string;
   address?: string;
+  /** LT-758: the site's own items (services, else products, else highlights) for the title's rotating line. */
+  headlineItems?: string[];
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -173,7 +179,7 @@ const radiusClassMap: Record<BorderRadius, string> = {
   full: 'rounded-full',
 };
 
-const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, appointmentTypes, conversion, products, isPreview, palette, design, jitter, businessName, logo, thumbs = [], thumbsOfProducts = false, stats = [], statsPath, belowTone, email, address }) => {
+const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, appointmentTypes, conversion, products, isPreview, palette, design, jitter, businessName, logo, thumbs = [], thumbsOfProducts = false, stats = [], statsPath, belowTone, email, address, headlineItems = [] }) => {
   // LT-496: the heritage mark's logo failed to load: the ornament stands instead.
   const [markFailed, setMarkFailed] = useState(false);
   const ed = useEditAttrs();
@@ -237,6 +243,42 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
   // LT-733: on a phone a short hero stands in the middle of the screen, not at its top with an empty band under the buttons.
   const phoneCentred = !full && !OWN_HEROES.has(heroLayout);
   const animD = (base: number) => animLevel === 'none' ? 0 : animLevel === 'minimal' ? base * 0.25 : base;
+
+  // LT-758 (round 2): how the title moves, as this hero draws it (heroes/headline.ts): the rotating line
+  // needs two of the site's own items, the pendulum and the fan keep their own titles. Like the mesh's field
+  // it is the design itself, so animLevel does not hold it; less motion and the editor show its final state.
+  const headline = headlineFor(heroLayout, headlineMotionOf(design?.headlineMotion), headlineItems.length);
+  const headlineStill = still || editing;
+  /**
+   * The title's words, and the subtitle's, as the chosen motion draws them; none given = as they always
+   * were. The words' entrance runs through the whole headline in reading order (`subtitleFirst` where the
+   * subtitle stands above the title); `subtitleToo` false keeps a subtitle with a look of its own as it is.
+   */
+  const headlineText = (subtitleFirst = false, subtitleToo = true): { title?: ReactNode; subtitle?: ReactNode } => {
+    if (headline === 'highlight') {
+      return { title: <HeadlineText text={config.title} path="components.hero.title" motion="highlight" rtl={rtl} still={headlineStill} /> };
+    }
+    if (headline !== 'wordfade') return {};
+    const sub = subtitleToo && !!config.subtitle?.trim();
+    const titleWords = splitWords(config.title).length;
+    const subWords = sub ? splitWords(config.subtitle).length : 0;
+    const total = titleWords + subWords;
+    return {
+      title: <HeadlineText text={config.title} path="components.hero.title" motion="wordfade" from={subtitleFirst ? subWords : 0} total={total} rtl={rtl} still={headlineStill} />,
+      subtitle: sub ? <HeadlineText text={config.subtitle} path="components.hero.subtitle" motion="wordfade" from={subtitleFirst ? 0 : titleWords} total={total} rtl={rtl} still={headlineStill} /> : undefined,
+    };
+  };
+  /** The rotating line, for a hero to place under its title. */
+  const rotateLine = (className = ''): ReactNode => (headline === 'rotate'
+    ? <HeadlineRotate items={headlineItems} still={headlineStill} className={className} />
+    : null);
+  // The layouts drawn here: the words as above, the line entering with them.
+  const words = headlineText();
+  const titleText = words.title ?? <EditText path="components.hero.title">{config.title}</EditText>;
+  const subtitleText = words.subtitle ?? <EditText path="components.hero.subtitle">{config.subtitle}</EditText>;
+  const rotateBlock = (className = ''): ReactNode => (headline === 'rotate'
+    ? <motion.div className={className} variants={itemVariants}>{rotateLine()}</motion.div>
+    : null);
 
   // The ticker band reads as a shop sign: the service list, rolling past
   // (MarqueeStrip repeats it). Falls back to the hero title when a site has
@@ -586,17 +628,21 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
     // ── LT-531: the heroes in their own files ─────────────────────────────
     const buttons = <>{renderBookButton(false)}{renderContactButton(false)}</>;
     const photoButtons = <>{renderBookButton(false, true)}{renderContactButton(false)}</>;
+    // LT-758: the title's words and its rotating line, for each hero to place (none given: as it always drew them).
+    const own = { titleText: words.title, subtitleText: words.subtitle, rotateLine: rotateLine() };
     if (heroLayout === 'parallax') {
-      return <ParallaxHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} belowTone={belowTone} flip={decorStart} />;
+      return <ParallaxHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} belowTone={belowTone} flip={decorStart} {...own} />;
     }
     if (heroLayout === 'expand') {
-      return <ExpandHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} rtl={rtl} />;
+      return <ExpandHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} rtl={rtl} {...own} />;
     }
     if (heroLayout === 'slant') {
-      return <SlantHero config={config} alt={businessName || ''} businessName={businessName} logo={logo} actions={buttons} phone={phone} email={email} address={address} rtl={rtl} noTrack={noTrack} />;
+      return <SlantHero config={config} alt={businessName || ''} businessName={businessName} logo={logo} actions={buttons} phone={phone} email={email} address={address} rtl={rtl} noTrack={noTrack} {...own} />;
     }
     if (heroLayout === 'mesh') {
-      return <MeshHero config={config} businessName={businessName} logo={logo} palette={palette} dark={isDarkMode} still={still || editing} actions={buttons} social={renderSocialRow('')} noTrack={noTrack} />;
+      // Its subtitle, above the title, keeps its own gradient: the words' entrance runs through the title alone.
+      const meshWords = headlineText(false, false);
+      return <MeshHero config={config} businessName={businessName} logo={logo} palette={palette} dark={isDarkMode} still={still || editing} actions={buttons} social={renderSocialRow('')} noTrack={noTrack} titleText={meshWords.title} rotateLine={own.rotateLine} />;
     }
     if (heroLayout === 'pendulum') {
       // LT-744: the buttons stand over both faces, so each keeps a fill of its own (an outline or a bare word goes solid).
@@ -605,21 +651,22 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
     }
     if (heroLayout === 'floating') {
       // LT-758: the words stand on the page's own colours, so the owner's buttons as they are.
-      return <FloatingHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center')} pictures={floating} cutout={cutout} rtl={rtl} noTrack={noTrack} still={still || editing} />;
+      return <FloatingHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center')} pictures={floating} cutout={cutout} rtl={rtl} noTrack={noTrack} still={still || editing} {...own} />;
     }
     if (heroLayout === 'aero') {
       // LT-680: the owner's choice of buttons; aero's own two-part button is its solid one.
       const button = buttonStyle === 'solid' ? undefined : renderBookButton(false);
-      return <AeroHero config={config} alt={businessName || ''} cta={cta} button={button} contact={renderContactButton(false)} social={renderSocialRow('')} thumbs={thumbs} stat={stats[0]} statPath={statsPath && `${statsPath}.0`} services={tickerItems} rtl={rtl} noTrack={noTrack} />;
+      return <AeroHero config={config} alt={businessName || ''} cta={cta} button={button} contact={renderContactButton(false)} social={renderSocialRow('')} thumbs={thumbs} stat={stats[0]} statPath={statsPath && `${statsPath}.0`} services={tickerItems} rtl={rtl} noTrack={noTrack} {...own} />;
     }
     if (heroLayout === 'fan') {
       // LT-667: the site's own pictures, the hero's in the middle; the gallery's (else the products'), then the services'.
       // Its main button is always solid, as in Erel's reference (a bare word beside the outlined contact button read as the lesser one).
       const pictures = fanPictures(config.heroImageSrc, thumbs, thumbsOfProducts ? undefined : 'components.portfolio.items', (appointmentTypes ?? []).map((type) => type.image));
-      return <FanHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} pictures={pictures} stats={stats} statsPath={statsPath} stamp={decor === 'stamp' ? stampText : undefined} compact={(design?.sectionWidth ?? 'contained') !== 'wide'} cutout={cutout} rtl={rtl} noTrack={noTrack} still={still || editing || animLevel === 'none'} pace={animLevel === 'minimal' ? 0.25 : 1} />;
+      // LT-758: its title keeps its own colours and entrance; only the rotating line goes under it (headline.ts).
+      return <FanHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} pictures={pictures} stats={stats} statsPath={statsPath} stamp={decor === 'stamp' ? stampText : undefined} compact={(design?.sectionWidth ?? 'contained') !== 'wide'} cutout={cutout} rtl={rtl} noTrack={noTrack} still={still || editing || animLevel === 'none'} pace={animLevel === 'minimal' ? 0.25 : 1} rotateLine={own.rotateLine} />;
     }
     if (heroLayout === 'collage') {
-      return <CollageHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center lg:justify-start')} thumbs={thumbs} thumbsPath={thumbsOfProducts ? undefined : 'components.portfolio.items'} stats={stats} statsPath={statsPath} item={itemVariants} container={containerVariants} />;
+      return <CollageHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center lg:justify-start')} thumbs={thumbs} thumbsPath={thumbsOfProducts ? undefined : 'components.portfolio.items'} stats={stats} statsPath={statsPath} item={itemVariants} container={containerVariants} {...own} />;
     }
 
     // ── Centered: image top-center, text below ────────────────────────────
@@ -661,9 +708,10 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
               className="text-5xl md:text-7xl font-bold text-light-text dark:text-dark-text mb-4 leading-tight"
               variants={itemVariants}
             >
-              <EditText path="components.hero.title">{config.title}</EditText>
-              <span className="block text-primary-readable dark:text-primary-dark-readable"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>
+              {titleText}
+              <span className="block text-primary-readable dark:text-primary-dark-readable">{subtitleText}</span>
             </motion.h1>
+            {rotateBlock('mb-6')}
             <motion.p
               className="text-xl text-light-text/80 dark:text-dark-text/80 mb-8 max-w-xl mx-auto"
               variants={itemVariants}
@@ -697,7 +745,7 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
             className="font-bold text-light-text dark:text-dark-text leading-none mt-6"
             variants={itemVariants}
           >
-            <EditText path="components.hero.title">{config.title}</EditText>
+            {titleText}
           </motion.h1>
           {config.subtitle && (
             <motion.div
@@ -715,10 +763,11 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
                   The class also carries the leading, which has to win over the
                   html[data-type-scale] h1 rule. */}
               <h1 className="text-echo font-bold">
-                <EditText path="components.hero.subtitle">{config.subtitle}</EditText>
+                {subtitleText}
               </h1>
             </motion.div>
           )}
+          {rotateBlock('mt-8')}
           <motion.div className="flex flex-row flex-wrap items-center gap-4 mt-10" variants={itemVariants}>
             {renderBookButton(false)}
             {renderContactButton(false)}
@@ -733,6 +782,8 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
     // ── Fullbleed (LT-113): the Lens-artboard composition — the image IS
     // the hero; title overlaid on its lower edge.
     if (heroLayout === 'fullbleed') {
+      // LT-758: its subtitle stands above its title, so the words enter subtitle first.
+      const fullWords = headlineText(true);
       return (
         <motion.div className="relative" variants={containerVariants}>
           <motion.div className="relative flex items-end justify-between gap-8 min-h-[max(60vh,24rem)] p-6 md:p-10 overflow-hidden" variants={itemVariants}>
@@ -744,8 +795,9 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" aria-hidden="true" />
             <div className="relative min-w-0 text-white max-w-[70%]">
-              <div className="text-xs tracking-[0.3em] uppercase text-white/70"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></div>
-              <h1 className="font-bold leading-tight mt-2"><EditText path="components.hero.title">{config.title}</EditText></h1>
+              <div className="text-xs tracking-[0.3em] uppercase text-white/70">{fullWords.subtitle ?? <EditText path="components.hero.subtitle">{config.subtitle}</EditText>}</div>
+              <h1 className="font-bold leading-tight mt-2">{fullWords.title ?? <EditText path="components.hero.title">{config.title}</EditText>}</h1>
+              {rotateBlock('mt-4')}
             </div>
             <div className="relative hidden md:block text-xs tracking-[0.3em] uppercase text-white/70 max-w-[25%] text-end">
               <EditText path="components.hero.description">{config.description}</EditText>
@@ -776,16 +828,17 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
               className="font-bold text-light-text dark:text-dark-text leading-none"
               variants={itemVariants}
             >
-              <EditText path="components.hero.title">{config.title}</EditText>
+              {titleText}
             </motion.h1>
             {config.subtitle && (
               <motion.div
                 className="mt-4 text-2xl md:text-4xl font-bold text-primary-readable dark:text-primary-dark-readable"
                 variants={itemVariants}
               >
-                <EditText path="components.hero.subtitle">{config.subtitle}</EditText>
+                {subtitleText}
               </motion.div>
             )}
+            {rotateBlock('mt-6')}
             <motion.p
               className="text-lg md:text-xl text-light-text/70 dark:text-dark-text/70 max-w-md mt-6"
               variants={itemVariants}
@@ -844,9 +897,10 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
               className="text-5xl md:text-7xl font-bold text-light-text dark:text-dark-text mb-4 leading-tight"
               variants={itemVariants}
             >
-              <EditText path="components.hero.title">{config.title}</EditText>
-              <span className="block text-primary-readable dark:text-primary-dark-readable"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>
+              {titleText}
+              <span className="block text-primary-readable dark:text-primary-dark-readable">{subtitleText}</span>
             </motion.h1>
+            {rotateBlock('mb-6')}
             <motion.p
               className="text-xl text-light-text/80 dark:text-dark-text/80 mb-8 max-w-xl mx-auto"
               variants={itemVariants}
@@ -896,9 +950,10 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
               className="text-5xl md:text-6xl font-bold text-light-text dark:text-dark-text leading-tight"
               variants={itemVariants}
             >
-              <EditText path="components.hero.title">{config.title}</EditText>
-              <span className="block text-primary-readable dark:text-primary-dark-readable"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>
+              {titleText}
+              <span className="block text-primary-readable dark:text-primary-dark-readable">{subtitleText}</span>
             </motion.h1>
+            {rotateBlock()}
             <motion.p
               className="text-xl text-light-text/80 dark:text-dark-text/80"
               variants={itemVariants}
@@ -924,9 +979,10 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
               className="text-5xl md:text-7xl font-bold text-light-text dark:text-dark-text mb-4 lg:mb-8 leading-tight"
               variants={itemVariants}
             >
-              <EditText path="components.hero.title">{config.title}</EditText>
-              <span className="block text-primary-readable dark:text-primary-dark-readable"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>
+              {titleText}
+              <span className="block text-primary-readable dark:text-primary-dark-readable">{subtitleText}</span>
             </motion.h1>
+            {rotateBlock('mb-6 lg:mb-10')}
             <motion.p
               className={`text-xl text-light-text/80 dark:text-dark-text/80 mb-6 lg:mb-12 max-w-2xl ${language === 'he' || language === 'ar' ? 'md:me-0 md:ms-auto md:text-right' : 'md:ms-0 md:me-auto md:text-left'}`}
               variants={itemVariants}
@@ -957,9 +1013,10 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
                 className="text-4xl font-bold text-light-text dark:text-dark-text leading-tight"
                 variants={itemVariants}
               >
-                <EditText path="components.hero.title">{config.title}</EditText>
-                <span className="block text-primary-readable dark:text-primary-dark-readable"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>
+                {titleText}
+                <span className="block text-primary-readable dark:text-primary-dark-readable">{subtitleText}</span>
               </motion.h1>
+              {rotateBlock()}
               <motion.p
                 className="text-lg text-light-text/80 dark:text-dark-text/80 mx-auto"
                 variants={itemVariants}

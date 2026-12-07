@@ -67,6 +67,10 @@ interface CollageHeroProps {
   statsPath?: string;
   item: Variants;
   container: Variants;
+  /** LT-758: the title's and the subtitle's words as the chosen motion draws them, and the rotating line (none: as always). */
+  titleText?: ReactNode;
+  subtitleText?: ReactNode;
+  rotateLine?: ReactNode;
 }
 
 /**
@@ -76,7 +80,7 @@ interface CollageHeroProps {
  * first two on a products site, which has no gallery); the numbers are the
  * owner's own (stats that survived blockCopy), else the social links.
  */
-const CollageHero: React.FC<CollageHeroProps> = ({ config, alt, actions, social, thumbs, thumbsPath, stats, statsPath, item, container }) => {
+const CollageHero: React.FC<CollageHeroProps> = ({ config, alt, actions, social, thumbs, thumbsPath, stats, statsPath, item, container, titleText, subtitleText, rotateLine }) => {
   const ed = useEditAttrs();
   const still = useStill();
   const pictures = [config.heroImageSrc, ...thumbs.filter((src) => src !== config.heroImageSrc)].filter(Boolean).slice(0, 3);
@@ -86,9 +90,10 @@ const CollageHero: React.FC<CollageHeroProps> = ({ config, alt, actions, social,
     <motion.div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-12 lg:gap-8" variants={container}>
       <motion.div className="flex flex-col items-center text-center lg:items-start lg:text-start" variants={container}>
         <motion.h1 className="font-bold leading-tight text-light-text dark:text-dark-text" variants={item}>
-          <EditText path="components.hero.title">{config.title}</EditText>
-          <span className="block text-primary-readable dark:text-primary-dark-readable"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>
+          {titleText ?? <EditText path="components.hero.title">{config.title}</EditText>}
+          <span className="block text-primary-readable dark:text-primary-dark-readable">{subtitleText ?? <EditText path="components.hero.subtitle">{config.subtitle}</EditText>}</span>
         </motion.h1>
+        {rotateLine && <motion.div className="mt-5" variants={item}>{rotateLine}</motion.div>}
         <motion.p className="mt-6 max-w-md text-lg md:text-xl text-light-text/80 dark:text-dark-text/80" variants={item}>
           <EditText path="components.hero.description">{config.description}</EditText>
         </motion.p>

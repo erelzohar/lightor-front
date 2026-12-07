@@ -24,6 +24,10 @@ interface FloatingHeroProps {
   noTrack: boolean;
   /** Less motion asked, "stop animations" or the editor: the pictures rest in their places. */
   still: boolean;
+  /** LT-758: the title's and the subtitle's words as the chosen motion draws them, and the rotating line (none: as always). */
+  titleText?: ReactNode;
+  subtitleText?: ReactNode;
+  rotateLine?: ReactNode;
 }
 
 interface Layout { box: { w: number; h: number }; words: Rect; top: number }
@@ -53,7 +57,7 @@ const finePointer = (): boolean =>
  * pictures rest in their places and every word is editable. A paid design
  * (LT-570): the free plan shows the full-picture hero.
  */
-const FloatingHero: React.FC<FloatingHeroProps> = ({ config, alt, actions, social, pictures, cutout, rtl, noTrack, still }) => {
+const FloatingHero: React.FC<FloatingHeroProps> = ({ config, alt, actions, social, pictures, cutout, rtl, noTrack, still, titleText, subtitleText, rotateLine }) => {
   const ed = useEditAttrs();
   const rootRef = useRef<HTMLDivElement>(null);
   const wordsRef = useRef<HTMLDivElement>(null);
@@ -258,11 +262,12 @@ const FloatingHero: React.FC<FloatingHeroProps> = ({ config, alt, actions, socia
           className={`m-0 w-full font-bold text-light-text dark:text-dark-text break-words [text-wrap:balance] ${noTrack ? '' : 'tracking-tight'}`}
           style={{ fontSize: 'clamp(2.25rem, 1.3rem + 3.4vw, 4.5rem)', lineHeight: 1.06 }}
         >
-          <span className="block"><EditText path="components.hero.title">{config.title}</EditText></span>
+          <span className="block">{titleText ?? <EditText path="components.hero.title">{config.title}</EditText>}</span>
           {config.subtitle && (
-            <span className="block text-primary-readable dark:text-primary-dark-readable"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>
+            <span className="block text-primary-readable dark:text-primary-dark-readable">{subtitleText ?? <EditText path="components.hero.subtitle">{config.subtitle}</EditText>}</span>
           )}
         </h1>
+        {rotateLine && <div className="mt-5">{rotateLine}</div>}
         {config.description && (
           <p className="m-0 mt-5 max-w-xl text-lg text-light-text/75 dark:text-dark-text/75 [text-wrap:balance] md:text-xl">
             <EditText path="components.hero.description">{config.description}</EditText>

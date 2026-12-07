@@ -4,6 +4,7 @@ import { sitePageOf } from '../services/sitePages';
 import { takesBookings } from '../services/siteMode';
 import { blogLooksOf, blogSectionLayoutOf, withBlogBlock } from '../services/blogLooks';
 import { PATTERN_DECORS } from '../components/Layout/heroes/decors';
+import { headlineMotionOf } from '../components/Layout/heroes/headline';
 
 /**
  * LT-603: the designs a site can draw, each in its own file ("part"), so a
@@ -66,6 +67,8 @@ export const PARTS = {
   // LT-758: the flowing lines behind the words (Kokonut's background paths), and the still patterns (Pattern Craft's).
   heroPaths: () => import('../components/Layout/heroes/HeroPaths'),
   heroPattern: () => import('../components/Layout/heroes/HeroPattern'),
+  // LT-758 (round 2): how the hero's title moves (the rotating line, the marker, the words' entrance).
+  headlineMotion: () => import('../components/Layout/heroes/HeadlineMotion'),
   // LT-605: festive's raised button with the splash (the hero's main button).
   splashButton: () => import('../components/ui/SplashButton'),
   // Sections only some sites have.
@@ -269,6 +272,8 @@ export const partsFor = (config: WebsiteConfig | null | undefined, pathname = '/
   if (design.decor === 'sonar') now.add('heroSonar');
   if (design.decor === 'paths') now.add('heroPaths');
   if (design.decor && PATTERN_DECORS.has(design.decor)) now.add('heroPattern');
+  // LT-758: the title's motion, whichever hero draws it (one that draws the plain title costs the few kilobytes).
+  if (headlineMotionOf(design.headlineMotion) !== 'none') now.add('headlineMotion');
   if (design.buttonStyle === 'splash') now.add('splashButton');
 
   // The gallery (a products site has none unless it holds pictures).

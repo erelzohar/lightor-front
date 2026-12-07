@@ -1,0 +1,78 @@
+/* LT-758 (round 2): how the hero's title moves (HeadlineMotion.tsx). Transform and
+   opacity on the compositor; the marker's dash is drawn once. Held still
+   ([data-hm-still], or the device asking for less motion) everything stands in
+   its final state. No color-mix, no container units: rgb(var() / a). */
+
+/* 'highlight': the marker under the last word(s). The words stay plain inline text;
+   the stroke sits behind them (their own stacking context), its box the font's own
+   height, so it lies at the same place whatever the line height. */
+.lt-hm-mark { position: relative; z-index: 0; }
+.lt-hm-marker {
+  position: absolute;
+  z-index: -1;
+  /* An SVG is a replaced element: placed absolutely it takes its own width unless given one. */
+  left: -0.08em;
+  right: -0.08em;
+  width: calc(100% + 0.16em);
+  bottom: -0.04em;
+  height: 0.42em;
+  overflow: visible;
+  pointer-events: none;
+  color: rgb(var(--color-primary) / 0.42);
+}
+.dark .lt-hm-marker { color: rgb(var(--color-primary-dark) / 0.45); }
+/* White words on a photo (the full picture, the layered scroll, the opening picture's foot): a fuller stroke, or a
+   busy picture swallows it. It lies under the letters' foot, so white keeps its contrast over it. */
+.text-white .lt-hm-marker { color: rgb(var(--color-primary) / 0.75); }
+.dark .text-white .lt-hm-marker { color: rgb(var(--color-primary-dark) / 0.7); }
+.lt-hm-marker path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: lt-hm-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.55s backwards;
+}
+/* From just before the stroke's start (nothing drawn, not even a cap) to all of it. */
+@keyframes lt-hm-draw { from { stroke-dashoffset: var(--hm-len); } }
+
+/* 'wordfade': each word out of a light blur and a small rise, once, in reading order. */
+.lt-hm-w { display: inline-block; max-width: 100%; }
+.lt-hm-fade .lt-hm-w { animation: lt-hm-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.lt-hm-fade.lt-hm-soft .lt-hm-w { animation-name: lt-hm-fade-soft; }
+@keyframes lt-hm-fade { from { opacity: 0; transform: translate3d(0, 0.3em, 0); } }
+@keyframes lt-hm-fade-soft { from { opacity: 0; transform: translate3d(0, 0.3em, 0); filter: blur(8px); } }
+
+/* 'rotate': the line under the title, in the heading's face. */
+.lt-hm-line { margin: 0; font-family: var(--font-heading, 'Raleway', sans-serif); }
+[dir="rtl"] .lt-hm-line { font-family: var(--font-heading-rtl, 'Rubik', sans-serif); }
+html[lang="ar"] .lt-hm-line { font-family: 'Rubik', sans-serif; }
+/* Every item in one cell: the pill holds the widest (a long one wraps), and never changes size. */
+.lt-hm-pill {
+  display: inline-grid;
+  grid-template-columns: minmax(0, auto);
+  max-width: 100%;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.18em 0.7em 0.24em;
+  border-radius: var(--radius-card, 1rem);
+  font-size: clamp(1.05rem, 0.85rem + 1vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* A shorter item stands in the middle of the cell (the widest may take two lines on a phone). */
+.lt-hm-item { grid-area: 1 / 1; align-self: center; min-width: 0; text-align: center; overflow-wrap: break-word; }
+.lt-hm-item:not([data-state]) { visibility: hidden; }
+.lt-hm-iw { display: inline-block; max-width: 100%; }
+.lt-hm-item[data-state="in"] .lt-hm-iw { animation: lt-hm-in 0.6s cubic-bezier(0.2, 0.9, 0.25, 1.08) backwards; }
+.lt-hm-item[data-state="out"] { animation: lt-hm-out 0.45s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+@keyframes lt-hm-in { from { opacity: 0; transform: translate3d(0, 110%, 0); } }
+@keyframes lt-hm-out { to { opacity: 0; transform: translate3d(0, -110%, 0); } }
+
+[data-hm-still] .lt-hm-marker path,
+[data-hm-still] .lt-hm-item,
+[data-hm-still] .lt-hm-iw { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-hm-marker path, .lt-hm-w, .lt-hm-item, .lt-hm-iw { animation: none; }
+}

@@ -18,6 +18,10 @@ interface ExpandHeroProps {
   actions: ReactNode;
   social: ReactNode;
   rtl: boolean;
+  /** LT-758: the title's and the subtitle's words as the chosen motion draws them, and the rotating line (none: as always). */
+  titleText?: ReactNode;
+  subtitleText?: ReactNode;
+  rotateLine?: ReactNode;
 }
 
 /**
@@ -28,7 +32,7 @@ interface ExpandHeroProps {
  * never changes size, its clip does, so nothing is laid out while it opens.
  * Held still (or in the editor) it is simply the opened picture with its words.
  */
-const ExpandHero: React.FC<ExpandHeroProps> = ({ config, alt, actions, social, rtl }) => {
+const ExpandHero: React.FC<ExpandHeroProps> = ({ config, alt, actions, social, rtl, titleText, subtitleText, rotateLine }) => {
   const ed = useEditAttrs();
   const { editing } = useEdit();
   const still = useStill();
@@ -88,11 +92,11 @@ const ExpandHero: React.FC<ExpandHeroProps> = ({ config, alt, actions, social, r
         {moving && (
           <>
             <div ref={first} className="absolute inset-x-0 bottom-[calc(50%_+_min(200px,23vh)_+_1rem)] px-4 text-center pointer-events-none" aria-hidden="true">
-              <p className="font-bold leading-none text-light-text dark:text-dark-text" style={{ fontSize: 'clamp(2.25rem, 1.4rem + 4vw, 5rem)' }}>{config.title}</p>
+              <p className="font-bold leading-none text-light-text dark:text-dark-text" style={{ fontSize: 'clamp(2.25rem, 1.4rem + 4vw, 5rem)' }}>{titleText ?? config.title}</p>
             </div>
             {config.subtitle && (
               <div ref={second} className="absolute inset-x-0 top-[calc(50%_+_min(200px,23vh)_+_1rem)] px-4 text-center pointer-events-none" aria-hidden="true">
-                <p className="font-bold leading-none text-primary-readable dark:text-primary-dark-readable" style={{ fontSize: 'clamp(1.75rem, 1.2rem + 3vw, 4rem)' }}>{config.subtitle}</p>
+                <p className="font-bold leading-none text-primary-readable dark:text-primary-dark-readable" style={{ fontSize: 'clamp(1.75rem, 1.2rem + 3vw, 4rem)' }}>{subtitleText ?? config.subtitle}</p>
               </div>
             )}
           </>
@@ -104,9 +108,11 @@ const ExpandHero: React.FC<ExpandHeroProps> = ({ config, alt, actions, social, r
           <div ref={shade} className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent" style={moving ? { opacity: 0 } : undefined} aria-hidden="true" />
           <div ref={words} className="relative pt-24 px-4" style={moving ? { opacity: 0 } : undefined}>
             <h1 className="font-bold leading-tight max-w-4xl mx-auto">
-              <EditText path="components.hero.title">{config.title}</EditText>
-              {config.subtitle && <span className="block"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>}
+              {titleText ?? <EditText path="components.hero.title">{config.title}</EditText>}
+              {config.subtitle && <span className="block">{subtitleText ?? <EditText path="components.hero.subtitle">{config.subtitle}</EditText>}</span>}
             </h1>
+            {/* LT-758: the rotating line stands with the words at the foot (under the parting subtitle the buttons leave no room). */}
+            {rotateLine && <div className="mt-4">{rotateLine}</div>}
             {config.description && <p className="mt-4 text-lg md:text-xl text-white/90 max-w-2xl mx-auto"><EditText path="components.hero.description">{config.description}</EditText></p>}
             <div className="mt-4 flex justify-center [&_button]:bg-white/90">{social}</div>
           </div>

@@ -12,6 +12,7 @@ import EditSection from '../EditSection';
 import { useEdit } from '../../services/editMode';
 import SectionDivider, { type SectionTone } from '../SectionDivider';
 import Hero from '../Layout/Hero';
+import { headlineItemsOf } from '../Layout/heroes/headline';
 import About from '../Layout/About';
 import Testimonials from '../Layout/Testimonials';
 import Faq from '../Layout/Faq';
@@ -117,6 +118,7 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
             statsPath={`blocks.${Array.isArray(p.items) ? b.id : statsBlock?.id}.props.items`}
             email={config.contact?.mail || undefined}
             address={[config.address?.street, config.address?.city].filter(Boolean).join(', ') || undefined}
+            headlineItems={headlineItemsOf(config)}
           />
         ) : null;
       }

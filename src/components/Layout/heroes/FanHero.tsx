@@ -48,6 +48,8 @@ interface FanHeroProps {
   still: boolean;
   /** animLevel: 1 full, 0.25 minimal. */
   pace: number;
+  /** LT-758: the rotating line under the title (its own colours and entrance stay: no other title motion here). */
+  rotateLine?: ReactNode;
 }
 
 /**
@@ -61,7 +63,7 @@ interface FanHeroProps {
  * still. The reference's shadcn Button, its CTA helper and wrap-balancer are
  * the site's own buttons and `text-wrap: balance`.
  */
-const FanHero: React.FC<FanHeroProps> = ({ config, alt, actions, social, pictures, stats, statsPath, stamp, compact, cutout, rtl, noTrack, still, pace }) => {
+const FanHero: React.FC<FanHeroProps> = ({ config, alt, actions, social, pictures, stats, statsPath, stamp, compact, cutout, rtl, noTrack, still, pace, rotateLine }) => {
   const ed = useEditAttrs();
   const { editing } = useEdit();
   const soft = !lowEnd();
@@ -119,6 +121,7 @@ const FanHero: React.FC<FanHeroProps> = ({ config, alt, actions, social, picture
             )
           )}
         </motion.h1>
+        {rotateLine && <motion.div className="mt-4 md:mt-5" variants={words}>{rotateLine}</motion.div>}
         {config.description && (
           <motion.p className={`mt-4 md:mt-6 max-w-2xl text-light-text/75 dark:text-dark-text/75 [text-wrap:balance] ${compact ? 'text-base md:text-lg' : 'text-lg md:text-xl'}`} variants={words}>
             <EditText path="components.hero.description">{config.description}</EditText>

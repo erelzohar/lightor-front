@@ -32,6 +32,10 @@ interface AeroHeroProps {
   services: string[];
   rtl: boolean;
   noTrack: boolean;
+  /** LT-758: the title's and the subtitle's words as the chosen motion draws them, and the rotating line (none: as always). */
+  titleText?: ReactNode;
+  subtitleText?: ReactNode;
+  rotateLine?: ReactNode;
 }
 
 /**
@@ -41,7 +45,7 @@ interface AeroHeroProps {
  * reference had client logos, and the fact comes from the owner's own words
  * (a stat that survived blockCopy, else the stamp line): never an invented number.
  */
-const AeroHero: React.FC<AeroHeroProps> = ({ config, alt, cta, button, contact, social, thumbs, stat, statPath, services, rtl, noTrack }) => {
+const AeroHero: React.FC<AeroHeroProps> = ({ config, alt, cta, button, contact, social, thumbs, stat, statPath, services, rtl, noTrack, titleText, subtitleText, rotateLine }) => {
   const ed = useEditAttrs();
   const Arrow = rtl ? ArrowUpLeft : ArrowUpRight;
   const circles = thumbs.slice(0, 4);
@@ -64,9 +68,10 @@ const AeroHero: React.FC<AeroHeroProps> = ({ config, alt, cta, button, contact, 
       <div className="flex flex-col min-w-0 px-5 md:px-10 lg:px-14 pt-4 md:pt-10">
         <div className="flex-1 flex flex-col justify-center gap-6 md:gap-7 pb-6">
           <h1 className={`font-bold text-light-text dark:text-dark-text ${noTrack ? '' : 'tracking-tight'}`} style={{ fontSize: 'clamp(2.5rem, 1.5rem + 3.9vw, 5.25rem)', lineHeight: 1.04 }}>
-            <EditText path="components.hero.title">{config.title}</EditText>
-            {config.subtitle && <span className="block"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>}
+            {titleText ?? <EditText path="components.hero.title">{config.title}</EditText>}
+            {config.subtitle && <span className="block">{subtitleText ?? <EditText path="components.hero.subtitle">{config.subtitle}</EditText>}</span>}
           </h1>
+          {rotateLine}
           {config.description && (
             <p className="text-lg md:text-xl text-light-text/80 dark:text-dark-text/80 max-w-xl"><EditText path="components.hero.description">{config.description}</EditText></p>
           )}

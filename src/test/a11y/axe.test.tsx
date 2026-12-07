@@ -297,6 +297,19 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
     }
   });
 
+  it("LT-758's title motions: the rotating line, the marker and the words' entrance, on heroes of every kind", async () => {
+    for (const headlineMotion of ['rotate', 'highlight', 'wordfade']) {
+      for (const variant of ['centered', 'image-right', 'poster-statement', 'fullbleed', 'mesh', 'floating', 'fan']) {
+        const config = fullConfig([{ type: 'hero', variant }, { type: 'contact' }]);
+        config.design = { ...config.design, headlineMotion } as typeof config.design;
+        const { container, unmount } = render(<ComposedPage config={config} jitter={getSiteJitter('axe')} isPreview />);
+        const label = `${headlineMotion}:${variant}`;
+        expect([label, ...(await violationsIn(container))]).toEqual([label]);
+        unmount();
+      }
+    }
+  });
+
   it('every navbar style, with the phone menu open', async () => {
     for (const navbarStyle of ['floating', 'solid', 'transparent', 'minimal', 'centered', 'pill', 'split']) {
       const config = fullConfig([{ type: 'hero' }, { type: 'gallery' }, { type: 'contact' }]);

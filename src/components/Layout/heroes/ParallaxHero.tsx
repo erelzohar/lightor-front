@@ -22,6 +22,10 @@ interface ParallaxHeroProps {
   /** LT-531: the section under the hero, whose colour the near hill melts into. */
   belowTone?: 'bg' | 'surface';
   flip?: boolean;
+  /** LT-758: the title's and the subtitle's words as the chosen motion draws them, and the rotating line (none: as always). */
+  titleText?: ReactNode;
+  subtitleText?: ReactNode;
+  rotateLine?: ReactNode;
 }
 
 /**
@@ -32,7 +36,7 @@ interface ParallaxHeroProps {
  * hill as the hero melts into the next section. Transforms only, written once
  * per frame while scrolling; no scroll library, and the page keeps its own scroll.
  */
-const ParallaxHero: React.FC<ParallaxHeroProps> = ({ config, alt, actions, social, belowTone = 'bg', flip }) => {
+const ParallaxHero: React.FC<ParallaxHeroProps> = ({ config, alt, actions, social, belowTone = 'bg', flip, titleText, subtitleText, rotateLine }) => {
   const ed = useEditAttrs();
   const { editing } = useEdit();
   const still = useStill();
@@ -81,9 +85,10 @@ const ParallaxHero: React.FC<ParallaxHeroProps> = ({ config, alt, actions, socia
         className="absolute inset-x-0 top-[calc(var(--nav-offset,5.5rem)_+_6vh)] px-4 text-center text-white will-change-transform"
       >
         <h1 className="font-bold leading-tight max-w-4xl mx-auto">
-          <EditText path="components.hero.title">{config.title}</EditText>
-          {config.subtitle && <span className="block"><EditText path="components.hero.subtitle">{config.subtitle}</EditText></span>}
+          {titleText ?? <EditText path="components.hero.title">{config.title}</EditText>}
+          {config.subtitle && <span className="block">{subtitleText ?? <EditText path="components.hero.subtitle">{config.subtitle}</EditText>}</span>}
         </h1>
+        {rotateLine && <div className="mt-5">{rotateLine}</div>}
         {config.description && (
           <p className="mt-5 text-lg md:text-xl text-white/90 max-w-2xl mx-auto"><EditText path="components.hero.description">{config.description}</EditText></p>
         )}

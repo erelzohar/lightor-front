@@ -120,6 +120,23 @@ describe('the design parts (LT-603)', () => {
     expect(partsFor(configOf([{ type: 'hero', variant: 'centered' }]), '/').now).not.toContain(key);
   });
 
+  it.each([['rotate', 'headline-rotate'], ['highlight', 'headline-mark'], ['wordfade', 'headline-words']])("LT-758: the title's %s waits for nothing, and comes only with it", async (headlineMotion, drawn) => {
+    // Two services: something for the line to turn through.
+    const services = [{ _id: 's1', name: 'Cut', price: '100', durationMS: 2400000 }, { _id: 's2', name: 'Beard', price: '60', durationMS: 1200000 }];
+    const config = configOf([{ type: 'hero', variant: 'centered' }, { type: 'contact' }], { appointmentTypes: services });
+    config.design.headlineMotion = headlineMotion as typeof config.design.headlineMotion;
+    expect(partsFor(config, '/').now).toContain('headlineMotion');
+    expect(await drawsAtOnce(config)).toBe(0);
+    expect(document.querySelector(`[data-testid="${drawn}"]`)).not.toBeNull();
+    expect(partsFor(configOf([{ type: 'hero', variant: 'centered' }]), '/').now).not.toContain('headlineMotion');
+  });
+
+  it("LT-758: a value the site does not know asks for no part (it draws the plain title)", () => {
+    const config = configOf([{ type: 'hero', variant: 'centered' }]);
+    (config.design as unknown as Record<string, unknown>).headlineMotion = 'sparkle';
+    expect(partsFor(config, '/').now).not.toContain('headlineMotion');
+  });
+
   it('LT-758: the floating hero comes only with its look', () => {
     expect(partsFor(configOf([{ type: 'hero', variant: 'floating' }]), '/').now).toContain('heroFloating');
     expect(partsFor(configOf([{ type: 'hero', variant: 'fan' }]), '/').now).not.toContain('heroFloating');
