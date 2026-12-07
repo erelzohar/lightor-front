@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from 'react';
+import React, { useEffect, useMemo, useRef, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useEdit, useEditAttrs } from '../../services/editMode';
 import { useStill } from '../../hooks/useA11yPrefs';
 import ImagesService from '../../services/ImagesService';
+import { awaitsPreviewData } from '../../services/previewMode';
 import { lowEnd } from './heroes/common';
-import { MAX_CARDS, clamp, columnsFor, dealLayout, lengthFor, poseAt, stripsFor, type DealLayout } from './deal';
+import { MAX_CARDS, PHONE_W, clamp, columnsFor, dealLayout, lengthFor, poseAt, stripsFor, type DealLayout } from './deal';
 import './FeatureDeal.css';
 
 export interface DealFeature {
@@ -24,6 +25,16 @@ interface FeatureDealProps {
 }
 
 const CURL = 100;
+
+/** Narrower than the deal's own phone width (`PHONE_W`), live on resize like `useStill`. */
+const PHONE_QUERY = `(max-width: ${PHONE_W - 0.02}px)`;
+const subscribePhone = (fn: () => void) => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+  const mq = window.matchMedia(PHONE_QUERY);
+  mq.addEventListener?.('change', fn);
+  return () => mq.removeEventListener?.('change', fn);
+};
+const phoneNow = (): boolean => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_QUERY).matches;
 
 const fontOf = (language: string): string =>
   language === 'ar' ? "'Rubik', sans-serif" : language === 'he' ? 'var(--font-heading-rtl)' : 'var(--font-heading)';
@@ -112,7 +123,9 @@ const Strip: React.FC<{ face: ReactNode; side: 1 | -1; k: number; seg: number }>
  * from its measured width, the colours are the site's tokens (the light its
  * main colour, the shade its dark background). A card grows to its words,
  * never cuts them. Held still (less motion, the editor), it is a plain grid of
- * the same cards at its normal height. A paid design (LT-570): on the free plan
+ * the same cards at its normal height. LT-755: so is it on a phone and in a
+ * preview frame (the register's, the dashboard's), where a pinned screen of
+ * background with only its line read as a blank gap between sections. A paid design (LT-570): on the free plan
  * the highlights are the plain tiles.
  */
 const FeatureDeal: React.FC<FeatureDealProps> = ({ features, title, titlePath }) => {
@@ -120,7 +133,9 @@ const FeatureDeal: React.FC<FeatureDealProps> = ({ features, title, titlePath })
   const { editing } = useEdit();
   const ed = useEditAttrs();
   const reduced = useStill();
-  const still = reduced || editing;
+  const phone = useSyncExternalStore(subscribePhone, phoneNow, () => false);
+  const framed = useMemo(() => awaitsPreviewData(), []);
+  const still = reduced || editing || phone || framed;
   const rtl = language === 'he' || language === 'ar';
   const font = fontOf(language);
   const cards = features.slice(0, MAX_CARDS);
@@ -298,7 +313,7 @@ const FeatureDeal: React.FC<FeatureDealProps> = ({ features, title, titlePath })
   if (!n) return null;
 
   if (still) {
-    // A plain grid of the same cards, at the section's normal height (less motion asked, or the editor).
+    // A plain grid of the same cards, at the section's normal height (less motion asked, the editor, a phone, a preview).
     const cols = columnsFor(n);
     return (
       <div className="mb-20" data-testid="features-deal" data-still="true">

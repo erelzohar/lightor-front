@@ -22,6 +22,8 @@ Element.prototype.scrollIntoView = vi.fn();
 
 let still = false;
 let language = 'he';
+let framed = false;
+vi.mock('../../services/previewMode', () => ({ awaitsPreviewData: () => framed }));
 vi.mock('../../hooks/useA11yPrefs', async (importOriginal) => ({ ...(await importOriginal<object>()), useStill: () => still }));
 vi.mock('../../contexts/LanguageContext', () => ({
   useLanguage: () => ({ t: (k: string, o?: { name?: string }) => o?.name ?? k, language }),
@@ -61,6 +63,15 @@ const page = (config: WebsiteConfig, editing = false) => render(
 beforeEach(() => {
   still = false;
   language = 'he';
+  framed = false;
+  vi.unstubAllGlobals();
+  vi.stubGlobal('IntersectionObserver', NoopObserver);
+});
+
+/** A window `width` pixels wide, as far as a media query on max-width can tell. */
+const widthIs = (width: number) => vi.stubGlobal('matchMedia', (q: string) => {
+  const max = /max-width:\s*([\d.]+)px/.exec(q);
+  return { matches: max ? width <= Number(max[1]) : false, media: q, addEventListener() {}, removeEventListener() {} };
 });
 
 describe('the dealt highlights (LT-744)', () => {
@@ -103,6 +114,40 @@ describe('the dealt highlights (LT-744)', () => {
     expect(root.querySelectorAll('[data-card]')).toHaveLength(0);
     expect(root.querySelectorAll('li')).toHaveLength(4);
     expect(root.querySelector('img')?.getAttribute('src')).toContain('local.webp');
+  });
+
+  // LT-755: a pinned screen with only the line in it read as a blank gap on a phone and in the wizard's frame.
+  const plainGrid = (n: number) => {
+    const root = screen.getByTestId('features-deal');
+    expect(root.getAttribute('data-still')).toBe('true');
+    expect(root.querySelectorAll('[data-card]')).toHaveLength(0);
+    expect(root.querySelectorAll('li')).toHaveLength(n);
+    expect(root.getAttribute('style') ?? '').not.toContain('vh');
+    for (const li of root.querySelectorAll('li')) expect((li as HTMLElement).style.visibility).not.toBe('hidden');
+    expect(within(root).getByText('Fresh')).toBeTruthy();
+  };
+
+  it('on a phone it is the plain grid, every card in view, no screens-tall section', () => {
+    widthIs(390);
+    page(deal());
+    plainGrid(4);
+  });
+
+  it('in a preview frame it is the plain grid at any width', () => {
+    framed = true;
+    widthIs(1280);
+    const six = Array.from({ length: 6 }, (_, i) => ({ icon: 'Star', title: i ? `h${i}` : 'Fresh', description: `d${i}` }));
+    page(deal(six));
+    plainGrid(6);
+  });
+
+  it('on a wide screen outside a preview it still deals as the page scrolls', () => {
+    widthIs(1280);
+    page(deal());
+    const root = screen.getByTestId('features-deal');
+    expect(root.getAttribute('data-still')).toBeNull();
+    expect(root.querySelectorAll('[data-card]')).toHaveLength(4);
+    expect(root.getAttribute('style')).toMatch(/height: calc\([\d.]+vh\)/);
   });
 
   it('in the editor its line and every card\'s words can be picked', () => {
