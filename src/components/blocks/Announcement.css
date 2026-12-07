@@ -1,0 +1,51 @@
+/* LT-758 (round 3): the notice's shine (Announcement.tsx, look 'shine').
+   The words in full strength stand still exactly over the dimmed words (one
+   grid cell, the same box and lines); a window that shows them slides across
+   while they slide back the same way, so on screen they never move: only the
+   window does. Transforms only, both on the compositor, paused together. */
+
+.lt-shine { --dir: 1; }
+[dir="rtl"] .lt-shine { --dir: -1; }
+
+.lt-shine-stack { display: grid; min-width: 0; }
+.lt-shine-stack > * { grid-area: 1 / 1; min-width: 0; }
+
+.lt-shine-win {
+  display: block;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 46%, #000 54%, transparent 70%);
+  mask-image: linear-gradient(100deg, transparent 30%, #000 46%, #000 54%, transparent 70%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  transform: translateX(calc(var(--dir) * -100%));
+  animation: lt-shine-win 5.6s ease-in-out infinite;
+}
+.lt-shine-words {
+  display: block;
+  transform: translateX(calc(var(--dir) * 100%));
+  animation: lt-shine-words 5.6s ease-in-out infinite;
+}
+[dir="rtl"] .lt-shine-win {
+  -webkit-mask-image: linear-gradient(260deg, transparent 30%, #000 46%, #000 54%, transparent 70%);
+  mask-image: linear-gradient(260deg, transparent 30%, #000 46%, #000 54%, transparent 70%);
+}
+.dark .lt-shine-words { text-shadow: 0 0 10px rgb(var(--color-dark-text) / 0.35); }
+
+/* A sweep of about 1.7 s, then the words rest until the next one. */
+@keyframes lt-shine-win {
+  0% { transform: translateX(calc(var(--dir) * -100%)); }
+  30%, 100% { transform: translateX(calc(var(--dir) * 100%)); }
+}
+@keyframes lt-shine-words {
+  0% { transform: translateX(calc(var(--dir) * 100%)); }
+  30%, 100% { transform: translateX(calc(var(--dir) * -100%)); }
+}
+
+.lt-shine[data-asleep] .lt-shine-win,
+.lt-shine[data-asleep] .lt-shine-words { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-shine-win { display: none; }
+}

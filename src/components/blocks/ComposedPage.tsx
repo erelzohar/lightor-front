@@ -188,7 +188,8 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
       case 'ticker':
         return <TickerBlock items={(config.appointmentTypes ?? []).map((a) => a?.name).filter((n): n is string => !!n)} />;
       case 'announcement':
-        return typeof p.text === 'string' && p.text.trim() ? <Announcement text={p.text.trim()} basePath={`blocks.${b.id}.props`} /> : null;
+        // LT-758 (round 3): its look, the plain strip or the shining notice.
+        return typeof p.text === 'string' && p.text.trim() ? <Announcement text={p.text.trim()} basePath={`blocks.${b.id}.props`} look={v} /> : null;
       case 'manifesto':
         return typeof p.text === 'string' && p.text.trim() ? <Manifesto text={p.text.trim()} basePath={`blocks.${b.id}.props`} look={v} /> : null;
       case 'stats':

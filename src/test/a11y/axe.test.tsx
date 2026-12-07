@@ -310,7 +310,7 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
     }
   });
 
-  it("LT-758's main buttons (the arrow that fills in, the running light, the rings) on heroes of every kind", async () => {
+  it("LT-758's main buttons (the arrow that fills in, the running light, the rings) on heroes of every kind, and the shining notice", async () => {
     for (const buttonStyle of ['arrow', 'shimmer', 'pulse']) {
       for (const variant of ['centered', 'image-right', 'fullbleed', 'parallax', 'aero', 'floating']) {
         const config = fullConfig([{ type: 'hero', variant }, { type: 'contact' }]);
@@ -320,6 +320,12 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
         expect([label, ...(await violationsIn(container))]).toEqual([label]);
         unmount();
       }
+    }
+    for (const variant of ['plain', 'shine']) {
+      const { container, unmount } = render(<ComposedPage config={fullConfig([{ type: 'hero' }, { type: 'announcement', variant, props: { text: 'Free parking in the yard' } }, { type: 'contact' }])} jitter={getSiteJitter('axe')} isPreview />);
+      const label = `announcement:${variant}`;
+      expect([label, ...(await violationsIn(container))]).toEqual([label]);
+      unmount();
     }
   });
 

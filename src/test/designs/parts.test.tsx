@@ -189,6 +189,13 @@ describe('the design parts (LT-603)', () => {
     expect(partsFor(config, '/').now).not.toContain('heroButtons');
   });
 
+  it('LT-758: the shining notice comes with the notice and waits for nothing', async () => {
+    const config = configOf([{ type: 'hero', variant: 'split' }, { type: 'announcement', variant: 'shine', props: { text: 'Open on Friday' } }]);
+    expect(partsFor(config, '/').now).toContain('announcement');
+    expect(await drawsAtOnce(config)).toBe(0);
+    expect(document.querySelector('[data-testid="announcement-shine"]')).not.toBeNull();
+  });
+
   it("LT-605: the wall's products page and the two product pages come with the products' pages", () => {
     const wall = configOf([{ type: 'products', variant: 'wall' }]);
     expect(partsFor(wall, '/').now).toContain('productWall');

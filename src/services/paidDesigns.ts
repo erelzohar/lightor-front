@@ -10,7 +10,7 @@
  * the columns one); LT-758 the floating pictures (to the full image), the
  * flowing lines (to the hero's own background) and the title's rotating line
  * (to the plain title), then the main button's running light and rings (to the
- * solid button). The owner's pick stays stored, so
+ * solid button) and the notice's shine (to the plain strip). The owner's pick stays stored, so
  * an upgrade brings it straight back. Absent `motion` (the register's preview,
  * older payloads) keeps every design: the wizard builds with all of them.
  */
@@ -45,6 +45,8 @@ const BLOCK_TOKEN: Record<string, string> = { hero: 'heroLayout', gallery: 'port
 const BLOCK_PAID: Record<string, { paid: readonly string[]; instead: string }> = {
   // LT-744: the highlights dealt like cards as the page scrolls.
   features: { paid: ['stack', 'deal'], instead: 'tiles' },
+  // LT-758 (round 3): the notice whose words a shine sweeps across, by itself (the plain strip is the default).
+  announcement: { paid: ['shine'], instead: 'plain' },
 };
 
 const freeOf = (token: string, value: unknown): unknown => {
