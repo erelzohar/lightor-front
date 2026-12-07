@@ -64,9 +64,16 @@ const layOut = () => {
   });
 };
 
+/**
+ * The device's cores: the lines draw fewer depths on 4 or fewer (heroes/common.ts lowEnd). jsdom reports the
+ * machine's own count, and a CI runner has 4 or fewer, so every test here says which device it is.
+ */
+const cores = (n: number) => vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(n);
+
 beforeEach(() => {
   still = false;
   language = 'he';
+  cores(8);
   vi.mocked(loadVantaDeps).mockClear();
   vi.stubGlobal('IntersectionObserver', NoopObserver);
   vi.stubGlobal('ResizeObserver', NoopObserver);
@@ -91,6 +98,17 @@ describe('the flowing lines behind the words (LT-758 paths)', () => {
       expect(layer.getAttribute('class')).toContain('lt-paths-layer');
       expect(layer.style.getPropertyValue('--lp-t')).toMatch(/s$/);
     }
+  });
+
+  it('on a device of 4 cores or fewer draws two depths, the near ones, of 9 lines each', () => {
+    cores(4);
+    render(hero('paths'));
+    const paths = screen.getByTestId('hero-paths');
+    expect(paths.getAttribute('data-layers')).toBe('2');
+    const layers = [...paths.querySelectorAll('svg')];
+    expect(layers.map((l) => l.getAttribute('data-depth'))).toEqual(['1', '2']);
+    for (const layer of layers) expect(layer.getAttribute('class')).toContain('text-primary');
+    expect(paths.querySelectorAll('path')).toHaveLength(18);
   });
 
   it('is its own backdrop: no moving background under it, no half veil over it', () => {

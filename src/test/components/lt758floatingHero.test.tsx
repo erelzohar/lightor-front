@@ -61,9 +61,16 @@ const shift = (el: HTMLElement): [number, number] => {
   return m ? [Number(m[1]), Number(m[2])] : [0, 0];
 };
 
+/**
+ * The device's cores: a device of 4 or fewer shows fewer pictures (heroes/common.ts lowEnd). jsdom reports the
+ * machine's own count, and a CI runner has 4 or fewer, so every test here says which device it is.
+ */
+const cores = (n: number) => vi.spyOn(navigator, 'hardwareConcurrency', 'get').mockReturnValue(n);
+
 beforeEach(() => {
   still = false;
   language = 'he';
+  cores(8);
   vi.stubGlobal('IntersectionObserver', NoopObserver);
   vi.stubGlobal('ResizeObserver', NoopObserver);
 });
@@ -88,7 +95,7 @@ describe('the floating hero (LT-758)', () => {
     const imgs = pictures();
     // Before it is measured it places a desktop's: seven of the nine (the hero's, the gallery's, the service's).
     expect(imgs.length).toBe(Number(root.getAttribute('data-pictures')));
-    expect(imgs.length).toBeGreaterThanOrEqual(6);
+    expect(imgs.length).toBe(7);
     expect(imgs[0].getAttribute('src')).toContain('hero.jpg');
     expect(imgs[0].getAttribute('alt')).toBe('נועה');
     expect(imgs[0].getAttribute('fetchpriority')).toBe('high');
@@ -102,6 +109,14 @@ describe('the floating hero (LT-758)', () => {
       expect(img.className).toContain('lt-fl-drift');
       expect(img.style.getPropertyValue('--fl-t')).toMatch(/s$/);
     }
+  });
+
+  it('on a device of 4 cores or fewer shows fewer of them: six on a wide screen', () => {
+    cores(4);
+    render(hero());
+    expect(pictures()).toHaveLength(6);
+    const depths = new Set([...screen.getByTestId('hero-floating').querySelectorAll('[data-depth]')].map((n) => n.getAttribute('data-depth')));
+    expect(depths).toEqual(new Set(['0', '1', '2']));
   });
 
   it('carries the site\'s own buttons once, as the owner chose them (the words stand on the page\'s colours)', () => {
