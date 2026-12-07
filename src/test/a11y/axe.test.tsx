@@ -310,6 +310,19 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
     }
   });
 
+  it("LT-758's main buttons (the arrow that fills in, the running light, the rings) on heroes of every kind", async () => {
+    for (const buttonStyle of ['arrow', 'shimmer', 'pulse']) {
+      for (const variant of ['centered', 'image-right', 'fullbleed', 'parallax', 'aero', 'floating']) {
+        const config = fullConfig([{ type: 'hero', variant }, { type: 'contact' }]);
+        config.design = { ...config.design, buttonStyle } as typeof config.design;
+        const { container, unmount } = render(<ComposedPage config={config} jitter={getSiteJitter('axe')} isPreview />);
+        const label = `${buttonStyle}:${variant}`;
+        expect([label, ...(await violationsIn(container))]).toEqual([label]);
+        unmount();
+      }
+    }
+  });
+
   it('every navbar style, with the phone menu open', async () => {
     for (const navbarStyle of ['floating', 'solid', 'transparent', 'minimal', 'centered', 'pill', 'split']) {
       const config = fullConfig([{ type: 'hero' }, { type: 'gallery' }, { type: 'contact' }]);

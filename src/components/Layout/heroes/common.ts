@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type RefObject } from 'react';
 
 // LT-445: the hero picture is the page's largest paint (LCP): fetched first,
 // never lazily. Lowercase, as React 18 passes an attribute it does not know.
@@ -28,4 +28,31 @@ export const useScrollFrame = (enabled: boolean, draw: () => void): void => {
       window.removeEventListener('resize', onScroll);
     };
   }, [enabled, draw]);
+};
+
+/**
+ * LT-758 (round 3): a piece that moves by itself (the main button's running light
+ * and rings, the notice's shine) waits while it cannot be seen: off screen and in
+ * a hidden tab it carries `data-asleep`, which its CSS reads to pause its
+ * animations (`animation-play-state`), so they stay on the compositor and stop
+ * together. Nothing is set while it does not move.
+ */
+export const useAwake = (ref: RefObject<Element>, moving: boolean): void => {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !moving) return;
+    let seen = true;
+    const apply = () => el.toggleAttribute('data-asleep', !seen || document.hidden);
+    const io = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; apply(); })
+      : null;
+    io?.observe(el);
+    document.addEventListener('visibilitychange', apply);
+    apply();
+    return () => {
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', apply);
+      el.removeAttribute('data-asleep');
+    };
+  }, [ref, moving]);
 };

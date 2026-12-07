@@ -171,6 +171,24 @@ describe('the design parts (LT-603)', () => {
     expect(partsFor(configOf([{ type: 'hero', variant: 'split' }]), '/').now).not.toContain('splashButton');
   });
 
+  it.each([['arrow', 'arrow-button'], ['shimmer', 'shimmer-button'], ['pulse', 'pulse-button']])("LT-758: the main button as %s waits for nothing, and comes only with its style", async (buttonStyle, testId) => {
+    const config = configOf([{ type: 'hero', variant: 'split' }]);
+    config.design.buttonStyle = buttonStyle as typeof config.design.buttonStyle;
+    expect(partsFor(config, '/').now).toContain('heroButtons');
+    expect(await drawsAtOnce(config)).toBe(0);
+    expect(document.querySelector(`[data-testid="${testId}"]`)).not.toBeNull();
+    for (const other of ['solid', 'splash', 'outline']) {
+      const plain = configOf([{ type: 'hero', variant: 'split' }]);
+      plain.design.buttonStyle = other as typeof plain.design.buttonStyle;
+      expect(partsFor(plain, '/').now).not.toContain('heroButtons');
+    }
+  });
+
+  it("LT-758: the free plan's solid button asks for no part (the running light and the rings give way to it)", () => {
+    const config = WebsiteConfig.fromJSON({ ...RAW_AI_RESPONSE_SHAPE, motion: false, design: { buttonStyle: 'pulse' }, blocks: [{ type: 'hero', variant: 'split' }] });
+    expect(partsFor(config, '/').now).not.toContain('heroButtons');
+  });
+
   it("LT-605: the wall's products page and the two product pages come with the products' pages", () => {
     const wall = configOf([{ type: 'products', variant: 'wall' }]);
     expect(partsFor(wall, '/').now).toContain('productWall');

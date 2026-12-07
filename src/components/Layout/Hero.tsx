@@ -45,6 +45,10 @@ const PendulumHero = part('heroPendulum', (m) => m.default);
 const FloatingHero = part('heroFloating', (m) => m.default);
 // LT-605: festive's raised button with the splash.
 const SplashButton = part('splashButton', (m) => m.default);
+// LT-758 (round 3): the main button whose colour fills in with an arrow, with a light round its edge, with rings.
+const ArrowButton = part('heroButtons', (m) => m.ArrowButton);
+const ShimmerButton = part('heroButtons', (m) => m.ShimmerButton);
+const PulseButton = part('heroButtons', (m) => m.PulseButton);
 const SonarField = part('heroSonar', (m) => m.default);
 // LT-758: the flowing lines behind the words, and the still patterns.
 const HeroPaths = part('heroPaths', (m) => m.default);
@@ -461,6 +465,24 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
           labelAttrs={ed('components.hero.cta')}
           still={still || editing}
           joined={language === 'ar'}
+        />
+      );
+    }
+
+    // LT-758 (round 3): each draws its own fill, so a photo under it changes nothing. The arrow is its icon.
+    if (buttonStyle === 'arrow') {
+      return <ArrowButton href={cta.href} label={cta.label} className={`${btnRadius} ${w}`} labelAttrs={ed('components.hero.cta')} still={still || editing} rtl={rtl} />;
+    }
+    if (buttonStyle === 'shimmer' || buttonStyle === 'pulse') {
+      const Moving = buttonStyle === 'shimmer' ? ShimmerButton : PulseButton;
+      return (
+        <Moving
+          href={cta.href}
+          label={cta.label}
+          icon={<CtaIcon className="h-5 w-5" aria-hidden="true" />}
+          className={`${btnRadius} ${w}`}
+          labelAttrs={ed('components.hero.cta')}
+          still={still || editing}
         />
       );
     }

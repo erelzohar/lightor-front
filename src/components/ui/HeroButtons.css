@@ -1,0 +1,209 @@
+/* LT-758 (round 3): the hero's main button as 'arrow', 'shimmer' and 'pulse'
+   (HeroButtons.tsx). The site's colours throughout; no color-mix, no container
+   units, no @property (older phones); only transform and opacity move. */
+
+.lt-arrow,
+.lt-shimmer,
+.lt-pulse {
+  --p: var(--color-primary);
+  --on: var(--color-on-primary);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.dark .lt-arrow,
+.dark .lt-shimmer,
+.dark .lt-pulse {
+  --p: var(--color-primary-dark);
+  --on: var(--color-on-primary-dark);
+}
+
+/* ── 'arrow' ─────────────────────────────────────────────────────────────
+   Still (a finger, less motion, the editor): filled, the words and the arrow.
+   Where a mouse can rest on it: the page's surface with a dot, until pointed at. */
+.lt-arrow {
+  --face: var(--color-light-surface);
+  --ink: var(--color-light-text);
+  --edge: var(--color-primary-readable);
+  --dir: 1;
+  overflow: hidden;
+  padding: 1rem 2rem;
+  background: rgb(var(--p));
+  color: rgb(var(--on));
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  transition: transform 0.15s ease;
+}
+.dark .lt-arrow {
+  --face: var(--color-dark-surface);
+  --ink: var(--color-dark-text);
+  --edge: var(--color-primary-dark-readable);
+}
+[dir="rtl"] .lt-arrow { --dir: -1; }
+.lt-arrow:active { transform: scale(0.97); }
+
+.lt-arrow-stack { display: grid; }
+.lt-arrow-stack > * { grid-area: 1 / 1; }
+.lt-arrow-rest,
+.lt-arrow-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.lt-arrow-rest { opacity: 0; }
+.lt-arrow-go { position: relative; z-index: 1; }
+.lt-arrow-label,
+.lt-arrow-text { min-width: 0; overflow-wrap: anywhere; }
+.lt-arrow-text { position: relative; }
+.lt-arrow-dot {
+  position: relative;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: rgb(var(--p));
+}
+.lt-arrow-icon { flex: none; width: 1.25rem; height: 1.25rem; }
+
+@media (hover: hover) {
+  .lt-arrow:not([data-still]) {
+    background: rgb(var(--face));
+    /* The edge as an inner ring: the growing colour covers it. */
+    box-shadow: inset 0 0 0 2px rgb(var(--edge)), 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  }
+  .lt-arrow:not([data-still]) .lt-arrow-rest { opacity: 1; color: rgb(var(--ink)); }
+  .lt-arrow:not([data-still]) .lt-arrow-dot { transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
+  .lt-arrow:not([data-still]) .lt-arrow-text { transition: transform 0.3s ease, opacity 0.3s ease; }
+  .lt-arrow:not([data-still]) .lt-arrow-go {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * 2.5rem));
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  /* Pointed at: the dot covers the button (about 55rem across), the words go, and come back with the arrow. */
+  .lt-arrow:not([data-still]):hover .lt-arrow-dot,
+  .lt-arrow:not([data-still]):focus-visible .lt-arrow-dot { transform: scale(110); }
+  .lt-arrow:not([data-still]):hover .lt-arrow-text,
+  .lt-arrow:not([data-still]):focus-visible .lt-arrow-text {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * 2.5rem));
+  }
+  .lt-arrow:not([data-still]):hover .lt-arrow-go,
+  .lt-arrow:not([data-still]):focus-visible .lt-arrow-go {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── 'shimmer' ───────────────────────────────────────────────────────────
+   The button in the site's colour; a light runs round its edge: a sweep that
+   turns, seen only through a ring two pixels wide (the ring's mask is still,
+   its inside turns on the compositor). */
+.lt-shimmer {
+  padding: 1rem 2rem;
+  background: rgb(var(--p));
+  color: rgb(var(--on));
+  box-shadow: inset 0 -8px 10px rgb(255 255 255 / 0.12), 0 10px 22px -10px rgb(0 0 0 / 0.55);
+  transition: transform 0.2s ease;
+}
+.lt-shimmer-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.lt-shimmer-ring::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* Wide enough to cover the button at every turn. */
+  width: 150%;
+  padding-bottom: 150%;
+  transform: translate(-50%, -50%) rotate(0deg);
+  background: conic-gradient(from 0deg, transparent 0 66%, rgb(255 255 255 / 0.2) 78%, rgb(255 255 255 / 0.95) 88%, rgb(255 255 255 / 0.2) 95%, transparent 100%);
+  animation: lt-shimmer-turn 3.2s linear infinite;
+}
+.lt-shimmer-face {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.lt-shimmer-label { min-width: 0; overflow-wrap: anywhere; }
+.lt-shimmer-icon { display: inline-flex; flex-shrink: 0; }
+.lt-shimmer:active { transform: translateY(1px); }
+.lt-shimmer[data-asleep] .lt-shimmer-ring::before { animation-play-state: paused; }
+
+@keyframes lt-shimmer-turn {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* ── 'pulse' ─────────────────────────────────────────────────────────────
+   Rings in the site's colour swell out of the button and fade: copies of its
+   shape behind it, scaled (per side, from its measured size) and faded. */
+.lt-pulse {
+  vertical-align: middle;
+}
+.lt-pulse-face {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: inherit;
+  padding: 1rem 2rem;
+  background: rgb(var(--p));
+  color: rgb(var(--on));
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  transition: transform 0.2s ease;
+}
+.lt-pulse-label { min-width: 0; overflow-wrap: anywhere; }
+.lt-pulse-icon { display: inline-flex; flex-shrink: 0; }
+.lt-pulse-ring {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgb(var(--p));
+  opacity: 0;
+  pointer-events: none;
+  animation: lt-pulse-ring 2.6s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+/* The second ring half a beat behind (a negative delay: Safari keeps the phase). */
+.lt-pulse-late { animation-delay: -1.3s; }
+.lt-pulse:active .lt-pulse-face { transform: scale(0.97); }
+.lt-pulse[data-asleep] .lt-pulse-ring { animation-play-state: paused; }
+
+@keyframes lt-pulse-ring {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(var(--lt-pulse-x, 1.08), var(--lt-pulse-y, 1.4)); opacity: 0; }
+}
+
+@media (hover: hover) {
+  .lt-shimmer:not([data-still]):hover { transform: translateY(-1px); }
+  .lt-pulse:not([data-still]):hover .lt-pulse-face { transform: scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-arrow, .lt-arrow *, .lt-shimmer, .lt-shimmer *, .lt-shimmer-ring::before, .lt-pulse, .lt-pulse * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

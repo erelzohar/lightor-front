@@ -2,7 +2,11 @@ export type BorderRadius = 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
 export type CardStyle = 'flat' | 'elevated' | 'glass' | 'bordered';
 // LT-605: 'splash' (festive's own, Erel's 3D button): a raised button whose letters roll
 // over and whose lines splash out when it is pointed at.
-export type ButtonStyle = 'solid' | 'gradient' | 'outline' | 'ghost' | 'splash';
+// LT-758 (round 3, Erel's picks from Magic UI): 'arrow' (a pill with a dot in the site's colour
+// that fills it when pointed at, the words coming back with an arrow; filled on a phone), and two
+// that move by themselves, paid: 'shimmer' (a light running round the edge) and 'pulse' (soft
+// rings swelling out of it).
+export type ButtonStyle = 'solid' | 'gradient' | 'outline' | 'ghost' | 'splash' | 'arrow' | 'shimmer' | 'pulse';
 export type FontFamily =
   | 'inter' | 'raleway' | 'playfair' | 'montserrat' | 'poppins'
   // LT-093 vibe families. Each has a Hebrew-capable RTL counterpart in

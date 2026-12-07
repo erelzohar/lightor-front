@@ -71,6 +71,8 @@ export const PARTS = {
   headlineMotion: () => import('../components/Layout/heroes/HeadlineMotion'),
   // LT-605: festive's raised button with the splash (the hero's main button).
   splashButton: () => import('../components/ui/SplashButton'),
+  // LT-758 (round 3): the main button as an arrow that fills in, a light round its edge, rings swelling out.
+  heroButtons: () => import('../components/ui/HeroButtons'),
   // Sections only some sites have.
   schedule: () => import('../components/Layout/Schedule/Schedule'),
   ledger: () => import('../components/Layout/ServicesLedger'),
@@ -227,6 +229,8 @@ const PAGE_PARTS: Record<string, PartKey> = { rows: 'productShelves', shelves: '
 const PRODUCT_PAGE_PARTS: Record<string, PartKey> = { stand: 'productStand', stage: 'productStage' };
 const BLOG_PAGE_PARTS: Record<string, PartKey> = { grid: 'blogGrid', tagged: 'blogTagged', glass: 'blogGlass' };
 const BLOG_SECTION_PARTS: Record<string, PartKey> = { article: 'blogArticles', carousel: 'blogCarousel' };
+// LT-758 (round 3): the main button's looks drawn by HeroButtons.
+const HERO_BUTTONS = new Set(['arrow', 'shimmer', 'pulse']);
 const BLOCK_PARTS: Record<string, PartKey> = {
   ticker: 'ticker', announcement: 'announcement', manifesto: 'manifesto', stats: 'stats', pullQuote: 'pullQuote',
   process: 'process', priceCards: 'priceCards', hours: 'hours', photoPair: 'photoPair', beforeAfter: 'beforeAfter',
@@ -275,6 +279,7 @@ export const partsFor = (config: WebsiteConfig | null | undefined, pathname = '/
   // LT-758: the title's motion, whichever hero draws it (one that draws the plain title costs the few kilobytes).
   if (headlineMotionOf(design.headlineMotion) !== 'none') now.add('headlineMotion');
   if (design.buttonStyle === 'splash') now.add('splashButton');
+  if (design.buttonStyle && HERO_BUTTONS.has(design.buttonStyle)) now.add('heroButtons');
 
   // The gallery (a products site has none unless it holds pictures).
   const pictures = (config.components?.portfolio?.items?.length ?? 0) > 0;

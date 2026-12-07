@@ -9,7 +9,8 @@
  * full image), the dealt highlights (to the tiles) and the curtain footer (to
  * the columns one); LT-758 the floating pictures (to the full image), the
  * flowing lines (to the hero's own background) and the title's rotating line
- * (to the plain title). The owner's pick stays stored, so
+ * (to the plain title), then the main button's running light and rings (to the
+ * solid button). The owner's pick stays stored, so
  * an upgrade brings it straight back. Absent `motion` (the register's preview,
  * older payloads) keeps every design: the wizard builds with all of them.
  */
@@ -29,6 +30,9 @@ const PAID: Record<string, { paid: readonly string[]; instead: string }> = {
   footerLayout: { paid: ['curtain'], instead: 'columns' },
   // LT-758: the line under the title whose items turn by themselves (the marker and the words' entrance play once: free).
   headlineMotion: { paid: ['rotate'], instead: 'none' },
+  // LT-758 (round 3): the main button with a light running round its edge, and with rings swelling out of it
+  // (the arrow that fills it moves only when pointed at: free).
+  buttonStyle: { paid: ['shimmer', 'pulse'], instead: 'solid' },
 };
 
 /** The design token a block's own variant stands in for (ComposedPage). */
