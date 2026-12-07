@@ -111,6 +111,15 @@ describe('the design parts (LT-603)', () => {
     expect(await drawsAtOnce(configOf([{ type: 'hero', variant }]))).toBe(0);
   });
 
+  it.each(['paths', 'dots', 'grid', 'glow', 'diagonal'])('LT-758: the %s backdrop waits for nothing, and comes only with its decor', async (decor) => {
+    const config = configOf([{ type: 'hero', variant: 'centered' }]);
+    config.design.decor = decor as typeof config.design.decor;
+    const key = decor === 'paths' ? 'heroPaths' : 'heroPattern';
+    expect(partsFor(config, '/').now).toContain(key);
+    expect(await drawsAtOnce(config)).toBe(0);
+    expect(partsFor(configOf([{ type: 'hero', variant: 'centered' }]), '/').now).not.toContain(key);
+  });
+
   it('LT-758: the floating hero comes only with its look', () => {
     expect(partsFor(configOf([{ type: 'hero', variant: 'floating' }]), '/').now).toContain('heroFloating');
     expect(partsFor(configOf([{ type: 'hero', variant: 'fan' }]), '/').now).not.toContain('heroFloating');

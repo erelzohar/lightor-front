@@ -1,0 +1,67 @@
+/* LT-758: Pattern Craft's still backdrops (HeroPattern.tsx), in the site's tokens.
+   rgb(var() / a), never color-mix (a Chrome 90 WebView still visits); nothing moves. */
+
+/* Faded under the bar and over the next section; the glow keeps its top, where it shines from. */
+.lt-pat-edges {
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--nav-offset, 5.5rem) - 0.5rem), #000 calc(var(--nav-offset, 5.5rem) + 3.5rem), #000 calc(100% - 5rem), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent calc(var(--nav-offset, 5.5rem) - 0.5rem), #000 calc(var(--nav-offset, 5.5rem) + 3.5rem), #000 calc(100% - 5rem), transparent 100%);
+}
+.lt-pat-foot {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 5rem), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 5rem), transparent 100%);
+}
+
+/* Dots: a fine grid of points in the text colour. */
+.lt-pat-dots {
+  background-image: radial-gradient(circle, rgb(var(--color-light-text) / 0.24) 0 1.25px, transparent 1.75px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+.dark .lt-pat-dots { background-image: radial-gradient(circle, rgb(var(--color-dark-text) / 0.2) 0 1.25px, transparent 1.75px); }
+
+/* Grid: hairlines every 40px. */
+.lt-pat-grid {
+  background-image:
+    linear-gradient(to right, rgb(var(--color-light-text) / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--color-light-text) / 0.09) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center top;
+}
+.dark .lt-pat-grid {
+  background-image:
+    linear-gradient(to right, rgb(var(--color-dark-text) / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--color-dark-text) / 0.08) 1px, transparent 1px);
+}
+
+/* Diagonal: fine lines rising toward the end side (mirrored on a right-to-left page). */
+.lt-pat-diagonal { background-image: repeating-linear-gradient(45deg, rgb(var(--color-light-text) / 0.09) 0 1px, transparent 1px 12px); }
+.dark .lt-pat-diagonal { background-image: repeating-linear-gradient(45deg, rgb(var(--color-dark-text) / 0.08) 0 1px, transparent 1px 12px); }
+[dir="rtl"] .lt-pat-diagonal { background-image: repeating-linear-gradient(-45deg, rgb(var(--color-light-text) / 0.09) 0 1px, transparent 1px 12px); }
+[dir="rtl"] .dark .lt-pat-diagonal,
+.dark [dir="rtl"] .lt-pat-diagonal,
+.dark[dir="rtl"] .lt-pat-diagonal { background-image: repeating-linear-gradient(-45deg, rgb(var(--color-dark-text) / 0.08) 0 1px, transparent 1px 12px); }
+
+/* Glow: a soft light in the site's colour from the top (over centred words the middle, else the side away
+   from them: --lt-glow-x, set by HeroPattern), and a fainter one from the end side's foot. */
+.lt-pat-glow {
+  background-image:
+    radial-gradient(70% 62% at var(--lt-glow-x, 50%) 0%, rgb(var(--color-primary) / 0.22), transparent 72%),
+    radial-gradient(48% 42% at 100% 100%, rgb(var(--color-primary) / 0.12), transparent 72%);
+}
+.dark .lt-pat-glow {
+  background-image:
+    radial-gradient(70% 62% at var(--lt-glow-x, 50%) 0%, rgb(var(--color-primary-dark) / 0.28), transparent 72%),
+    radial-gradient(48% 42% at 100% 100%, rgb(var(--color-primary-dark) / 0.16), transparent 72%);
+}
+[dir="rtl"] .lt-pat-glow {
+  background-image:
+    radial-gradient(70% 62% at var(--lt-glow-x, 50%) 0%, rgb(var(--color-primary) / 0.22), transparent 72%),
+    radial-gradient(48% 42% at 0% 100%, rgb(var(--color-primary) / 0.12), transparent 72%);
+}
+[dir="rtl"] .dark .lt-pat-glow,
+.dark [dir="rtl"] .lt-pat-glow,
+.dark[dir="rtl"] .lt-pat-glow {
+  background-image:
+    radial-gradient(70% 62% at var(--lt-glow-x, 50%) 0%, rgb(var(--color-primary-dark) / 0.28), transparent 72%),
+    radial-gradient(48% 42% at 0% 100%, rgb(var(--color-primary-dark) / 0.16), transparent 72%);
+}

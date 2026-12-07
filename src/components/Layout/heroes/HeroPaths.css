@@ -1,0 +1,32 @@
+/* LT-758 'paths' backdrop (HeroPaths.tsx). The lines are drawn once; each depth's
+   layer drifts here, keyframes on transform reading var(), so it stays on the
+   compositor (no stroke dashes, no frame loop). */
+
+/* A layer slides and tilts slowly back and forth: against the other two it reads as the ribbon flowing. */
+@keyframes lt-paths-drift {
+  from { transform: translate3d(calc(var(--lp-x) * -1), calc(var(--lp-y) * -1), 0) skewY(calc(var(--lp-k) * -1)); }
+  to { transform: translate3d(var(--lp-x), var(--lp-y), 0) skewY(var(--lp-k)); }
+}
+.lt-paths-layer {
+  animation: lt-paths-drift var(--lp-t, 28s) ease-in-out var(--lp-d, 0s) infinite alternate;
+  will-change: transform;
+}
+.lt-paths[data-asleep] .lt-paths-layer { animation-play-state: paused; }
+.lt-paths[data-still] .lt-paths-layer { animation: none; will-change: auto; }
+
+/* The lines come in softly once, when the words have been found. */
+@keyframes lt-paths-in { from { opacity: 0; } }
+.lt-paths-on { animation: lt-paths-in 1.2s ease-out backwards; }
+.lt-paths[data-still] .lt-paths-on { animation: none; }
+
+/* The veils are the hero's own background (bg-light-bg / dark-bg): under the bar and at the foot here,
+   over the words a box placed inline (backdrop.ts zoneVeil). */
+.lt-paths { --lt-veil: rgb(var(--color-light-bg)); }
+.dark .lt-paths { --lt-veil: rgb(var(--color-dark-bg)); }
+.lt-paths-veil {
+  background-image: linear-gradient(to bottom, var(--lt-veil) calc(var(--nav-offset, 5.5rem) - 0.5rem), transparent calc(var(--nav-offset, 5.5rem) + 4rem), transparent calc(100% - 5rem), var(--lt-veil) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-paths-layer, .lt-paths-on { animation: none; }
+}

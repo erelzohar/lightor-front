@@ -7,7 +7,8 @@
  * the parallax and opening heroes to the full image, the sonar and metal
  * backdrops to the hero's own background. LT-744 adds the pendulum hero (to the
  * full image), the dealt highlights (to the tiles) and the curtain footer (to
- * the columns one); LT-758 the floating pictures (to the full image). The owner's pick stays stored, so
+ * the columns one); LT-758 the floating pictures (to the full image) and the
+ * flowing lines (to the hero's own background). The owner's pick stays stored, so
  * an upgrade brings it straight back. Absent `motion` (the register's preview,
  * older payloads) keeps every design: the wizard builds with all of them.
  */
@@ -17,7 +18,8 @@ const PAID: Record<string, { paid: readonly string[]; instead: string }> = {
   heroLayout: { paid: ['parallax', 'expand', 'mesh', 'pendulum', 'floating'], instead: 'fullbleed' },
   portfolioLayout: { paid: ['clothesline', 'cascade', 'curve'], instead: 'masonry' },
   productsLayout: { paid: ['belt', 'hanger', 'coverflow', 'orbit'], instead: 'well' },
-  decor: { paid: ['sonar', 'metal'], instead: 'none' },
+  // LT-758: the lines that flow by themselves (the still patterns are for everyone).
+  decor: { paid: ['sonar', 'metal', 'paths'], instead: 'none' },
   // LT-591: the contact section whose bubbles float by themselves.
   contactLayout: { paid: ['bubbles'], instead: 'split' },
   // LT-605: the product page whose product floats by itself.

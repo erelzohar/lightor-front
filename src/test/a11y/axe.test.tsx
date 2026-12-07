@@ -287,6 +287,16 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
     }
   });
 
+  it("LT-758's backdrops behind the hero's words: the flowing lines and the four still patterns", async () => {
+    for (const decor of ['paths', 'dots', 'grid', 'glow', 'diagonal']) {
+      const config = fullConfig([{ type: 'hero', variant: 'centered' }, { type: 'contact' }]);
+      config.design = { ...config.design, decor } as typeof config.design;
+      const { container, unmount } = render(<ComposedPage config={config} jitter={getSiteJitter('axe')} isPreview />);
+      expect([decor, ...(await violationsIn(container))]).toEqual([decor]);
+      unmount();
+    }
+  });
+
   it('every navbar style, with the phone menu open', async () => {
     for (const navbarStyle of ['floating', 'solid', 'transparent', 'minimal', 'centered', 'pill', 'split']) {
       const config = fullConfig([{ type: 'hero' }, { type: 'gallery' }, { type: 'contact' }]);

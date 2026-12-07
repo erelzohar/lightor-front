@@ -108,7 +108,9 @@ export type DefaultTheme = 'light' | 'dark';
 // dots, or a line-drawn sun. 'none' = pre-LT-107 rendering.
 // LT-531: two backdrops for the fold: 'sonar' (underground, a dot field that answers a
 // tap with rings) and 'metal' (industrial, liquid metal ribbons in the site's colour).
-export type Decor = 'none' | 'ticker' | 'marquee' | 'stamp' | 'confetti' | 'sun' | 'monogram' | 'sonar' | 'metal';
+// LT-758: 'paths' (paid: thin lines flowing behind the words) and four still patterns,
+// free: 'dots', 'grid', 'glow' (a soft light in the site's colour) and 'diagonal' (fine lines).
+export type Decor = 'none' | 'ticker' | 'marquee' | 'stamp' | 'confetti' | 'sun' | 'monogram' | 'sonar' | 'metal' | 'paths' | 'dots' | 'grid' | 'glow' | 'diagonal';
 // How About features are marked: icon tiles (legacy), big two-digit numbers
 // (industrial ledger feel), or roman numerals (heritage).
 export type FeatureStyle = 'icons' | 'numbered' | 'roman';

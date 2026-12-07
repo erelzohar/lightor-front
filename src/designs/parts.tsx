@@ -3,6 +3,7 @@ import type { WebsiteConfig } from '../models/WebsiteConfig';
 import { sitePageOf } from '../services/sitePages';
 import { takesBookings } from '../services/siteMode';
 import { blogLooksOf, blogSectionLayoutOf, withBlogBlock } from '../services/blogLooks';
+import { PATTERN_DECORS } from '../components/Layout/heroes/decors';
 
 /**
  * LT-603: the designs a site can draw, each in its own file ("part"), so a
@@ -62,6 +63,9 @@ export const PARTS = {
   // LT-758: the site's pictures floating round the words (Erel's pick, Fancy's parallax floating).
   heroFloating: () => import('../components/Layout/heroes/FloatingHero'),
   heroSonar: () => import('../components/Layout/heroes/SonarField'),
+  // LT-758: the flowing lines behind the words (Kokonut's background paths), and the still patterns (Pattern Craft's).
+  heroPaths: () => import('../components/Layout/heroes/HeroPaths'),
+  heroPattern: () => import('../components/Layout/heroes/HeroPattern'),
   // LT-605: festive's raised button with the splash (the hero's main button).
   splashButton: () => import('../components/ui/SplashButton'),
   // Sections only some sites have.
@@ -260,9 +264,11 @@ export const partsFor = (config: WebsiteConfig | null | undefined, pathname = '/
   };
   const has = (type: string): boolean => (blocks ? shown.some((b) => b.type === type) : true);
 
-  // Heroes, and the sonar field one can carry.
+  // Heroes, and the backdrop one can carry (the sonar field; LT-758: the flowing lines, the still patterns).
   for (const v of variantsOf('hero', design.heroLayout)) if (HERO_PARTS[v]) now.add(HERO_PARTS[v]);
   if (design.decor === 'sonar') now.add('heroSonar');
+  if (design.decor === 'paths') now.add('heroPaths');
+  if (design.decor && PATTERN_DECORS.has(design.decor)) now.add('heroPattern');
   if (design.buttonStyle === 'splash') now.add('splashButton');
 
   // The gallery (a products site has none unless it holds pictures).

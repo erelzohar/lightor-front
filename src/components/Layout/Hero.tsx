@@ -25,6 +25,8 @@ import { useStill } from '../../hooks/useA11yPrefs';
 import { HERO_IMAGE } from './heroes/common';
 import type { HeroStat } from './heroes/AeroHero';
 import { FLOATING_MAX, FLOATING_MIN, fanPictures } from './heroes/fan';
+import { OWN_DECORS, PATTERN_DECORS } from './heroes/decors';
+import type { PatternKind } from './heroes/backdrop';
 import { part } from '../../designs/parts';
 
 // LT-603: the heroes in their own files (LT-531) come in their own parts.
@@ -43,6 +45,9 @@ const FloatingHero = part('heroFloating', (m) => m.default);
 // LT-605: festive's raised button with the splash.
 const SplashButton = part('splashButton', (m) => m.default);
 const SonarField = part('heroSonar', (m) => m.default);
+// LT-758: the flowing lines behind the words, and the still patterns.
+const HeroPaths = part('heroPaths', (m) => m.default);
+const HeroPattern = part('heroPattern', (m) => m.default);
 
 // Its own chunk: a per-pixel shader that only one style shows.
 const MetalRibbons = lazy(() => import('./heroes/MetalRibbons'));
@@ -226,8 +231,8 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
   const rtl = language === 'he' || language === 'ar';
   const decor = design?.decor ?? 'none';
   const accent = isDarkMode ? palette?.colorPrimaryDark : palette?.colorPrimary;
-  // Its own backdrop: no Vanta under it, and no three.js to fetch for it.
-  const ownBackdrop = full || heroLayout === 'collage' || heroLayout === 'fan' || decor === 'sonar' || decor === 'metal';
+  // Its own backdrop: no Vanta under it, and no three.js to fetch for it (LT-758: the lines and the patterns too).
+  const ownBackdrop = full || heroLayout === 'collage' || heroLayout === 'fan' || OWN_DECORS.has(decor);
   const stampText = stampTextFor(config, businessName);
   // LT-733: on a phone a short hero stands in the middle of the screen, not at its top with an empty band under the buttons.
   const phoneCentred = !full && !OWN_HEROES.has(heroLayout);
@@ -993,8 +998,11 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
             <MetalRibbons color={accent ?? '#d8dade'} dark={isDarkMode} still={still || editing} rtl={rtl} />
           </Suspense>
         )}
-        {!full && decor !== 'sonar' && <div className={`absolute inset-0 ${decor === 'metal' ? 'bg-light-bg/20 dark:bg-dark-bg/20' : 'bg-light-bg/50 dark:bg-dark-bg/55'} pointer-events-none`} aria-hidden="true" />}
+        {!full && decor !== 'sonar' && decor !== 'paths' && !PATTERN_DECORS.has(decor) && <div className={`absolute inset-0 ${decor === 'metal' ? 'bg-light-bg/20 dark:bg-dark-bg/20' : 'bg-light-bg/50 dark:bg-dark-bg/55'} pointer-events-none`} aria-hidden="true" />}
         {!full && decor === 'sonar' && <SonarField color={accent ?? '#7a5cff'} still={still || editing} />}
+        {/* LT-758: the flowing lines and the still patterns, each giving way where the words stand. */}
+        {!full && decor === 'paths' && <HeroPaths still={still || editing} rtl={rtl} />}
+        {!full && PATTERN_DECORS.has(decor) && <HeroPattern kind={decor as PatternKind} />}
 
         {/* Vibe signature decorations (LT-107, from the LT-092 canvas). All
             static and aria-hidden — identity, not content.
