@@ -1,0 +1,147 @@
+/* LT-758 (round 5) 'beforeAfter' (BeforeAfter.tsx): one pair, the "after"
+   picture under the "before" one, which is cut at the line by clip-path; the
+   line and its knob ride a full-width rail moved by a transform. Both read one
+   custom property, --ba, the percent of the frame "before" shows from its own
+   side (the left, or the right in Hebrew and Arabic), so a move writes it once.
+   No container units, no svh, no color-mix (older phones). */
+.lt-ba-frame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lt-ba-frame[data-editing] { cursor: default; }
+.lt-ba-frame img { -webkit-user-drag: none; }
+
+/* "After": the whole frame, under. */
+.lt-ba-after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.lt-ba-after > img,
+.lt-ba-after > .lt-ba-empty {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* "Before": in the flow, so its picture gives the pair its shape; cut at the line. */
+.lt-ba-before {
+  position: relative;
+  z-index: 1;
+  -webkit-clip-path: inset(0 calc(100% - var(--ba, 50) * 1%) 0 0);
+  clip-path: inset(0 calc(100% - var(--ba, 50) * 1%) 0 0);
+}
+.lt-ba-frame[data-rtl] .lt-ba-before {
+  -webkit-clip-path: inset(0 0 0 calc(100% - var(--ba, 50) * 1%));
+  clip-path: inset(0 0 0 calc(100% - var(--ba, 50) * 1%));
+}
+.lt-ba-before > img,
+.lt-ba-before > .lt-ba-empty {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* The picture's own shape once it is there; a 4:3 box while it loads, and for an empty place. */
+  aspect-ratio: auto 4 / 3;
+  min-height: 12rem;
+  max-height: 75vh;
+  object-fit: cover;
+}
+.lt-ba-before > .lt-ba-empty { aspect-ratio: 4 / 3; }
+
+/* An empty place in the editor: its words in its own half, to be picked. */
+.lt-ba-empty {
+  position: relative;
+  border: 2px dashed currentColor;
+}
+.lt-ba-empty-inner {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+/* The line and its knob. */
+.lt-ba-rail {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform: translateX(calc((var(--ba, 50) - 50) * 1%));
+}
+.lt-ba-frame[data-rtl] .lt-ba-rail {
+  transform: translateX(calc((50 - var(--ba, 50)) * 1%));
+}
+.lt-ba-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.22);
+}
+.lt-ba-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #fff;
+  color: #1f2937;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3), 0 0 0 1px rgb(0 0 0 / 0.08);
+  pointer-events: auto;
+  outline: none;
+  /* Its two arrows point out in every language. */
+  direction: ltr;
+}
+/* Rings, not outlines: an outline is square on older phones. */
+.lt-ba-knob:focus-visible {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgb(var(--color-primary));
+}
+
+/* The chips: each rides its own picture (and is cut with it), and fades once the line reaches it. */
+.lt-ba-chip {
+  position: absolute;
+  top: 0.75rem;
+  z-index: 1;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.lt-ba-chip[data-at='left'] { left: 0.75rem; }
+.lt-ba-chip[data-at='right'] { right: 0.75rem; }
+.lt-ba-frame[data-near='before'] .lt-ba-before .lt-ba-chip,
+.lt-ba-frame[data-near='after'] .lt-ba-after .lt-ba-chip {
+  opacity: 0;
+}
+.lt-ba-frame[data-still] .lt-ba-chip { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lt-ba-chip { transition: none; }
+}

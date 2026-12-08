@@ -1,7 +1,9 @@
 ﻿{
   "editor": {
     "stepTitle": "Step name",
-    "statLabel": "What this number counts"
+    "statLabel": "What this number counts",
+    "pickPicture": "Choose a picture",
+    "pairCaption": "Caption (optional)"
   },
   "nav": {
     "home": "Home",
@@ -488,7 +490,9 @@
   },
   "blocks": {
     "before": "Before",
-    "after": "After"
+    "after": "After",
+    "beforeAfterTitle": "Before & after",
+    "beforeAfterHandle": "Move the line between before and after"
   },
   "a11y": {
     "skip": "Skip to content",

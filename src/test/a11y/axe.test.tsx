@@ -376,6 +376,32 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
     }
   });
 
+  it("LT-758 (round 5)'s before/after pairs, one and three, held still and in the editor's gallery-made one", async () => {
+    const pair = (n: number, caption?: string) => ({ before: `https://picsum.photos/seed/b${n}/800/600`, after: `https://picsum.photos/seed/a${n}/800/600`, ...(caption ? { caption } : {}) });
+    const configs = () => [
+      ['one', fullConfig([{ type: 'beforeAfter', props: { title: 'Before and after', pairs: [pair(1, 'Curls, straightened')] } }])],
+      ['three', fullConfig([{ type: 'beforeAfter', props: { pairs: [pair(1, 'One'), pair(2), pair(3, 'Three')] } }])],
+      ['gallery', fullConfig([{ type: 'beforeAfter', source: 'portfolio' }])],
+    ] as const;
+    for (const [label, config] of configs()) {
+      const { container, unmount } = render(<ComposedPage config={config} jitter={getSiteJitter('axe')} isPreview />);
+      expect(container.querySelectorAll('[role="slider"]').length).toBeGreaterThan(0);
+      expect([label, ...(await violationsIn(container))]).toEqual([label]);
+      unmount();
+    }
+    const matchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} })) as unknown as typeof window.matchMedia;
+    try {
+      const [, [label, config]] = configs();
+      const { container, unmount } = render(<ComposedPage config={config} jitter={getSiteJitter('axe')} isPreview />);
+      expect(container.querySelector('[data-still]')).not.toBeNull();
+      expect([`${label} still`, ...(await violationsIn(container))]).toEqual([`${label} still`]);
+      unmount();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  });
+
   it('every navbar style, with the phone menu open', async () => {
     for (const navbarStyle of ['floating', 'solid', 'transparent', 'minimal', 'centered', 'pill', 'split']) {
       const config = fullConfig([{ type: 'hero' }, { type: 'gallery' }, { type: 'contact' }]);

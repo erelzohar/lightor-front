@@ -218,7 +218,8 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
         return <PhotoPair items={(c?.portfolio?.items ?? []).slice(from, from + 2)} variant={v} from={from} />;
       }
       case 'beforeAfter':
-        return <BeforeAfter items={(c?.portfolio?.items ?? []).slice(0, 2)} />;
+        // LT-758 (round 5): the owner's own pairs; one made before them shows the gallery's first two.
+        return <BeforeAfter props={p} gallery={c?.portfolio?.items} legacy={b.source === 'portfolio'} basePath={`blocks.${b.id}.props`} />;
       case 'mapStrip':
         return config.address ? <MapStrip address={config.address} /> : null;
       case 'logoMark':

@@ -1,7 +1,9 @@
 ﻿{
   "editor": {
     "stepTitle": "שם השלב",
-    "statLabel": "מה המספר מודד"
+    "statLabel": "מה המספר מודד",
+    "pickPicture": "בחרו תמונה",
+    "pairCaption": "כיתוב (לא חובה)"
   },
   "nav": {
     "home": "בית",
@@ -488,7 +490,9 @@
   },
   "blocks": {
     "before": "לפני",
-    "after": "אחרי"
+    "after": "אחרי",
+    "beforeAfterTitle": "לפני ואחרי",
+    "beforeAfterHandle": "הזזת הקו בין לפני לאחרי"
   },
   "a11y": {
     "skip": "דילוג לתוכן",

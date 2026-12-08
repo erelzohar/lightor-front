@@ -1,7 +1,9 @@
 ﻿{
   "editor": {
     "stepTitle": "Nombre del paso",
-    "statLabel": "Qué mide este número"
+    "statLabel": "Qué mide este número",
+    "pickPicture": "Elige una imagen",
+    "pairCaption": "Pie de foto (opcional)"
   },
   "nav": {
     "home": "Inicio",
@@ -488,7 +490,9 @@
   },
   "blocks": {
     "before": "Antes",
-    "after": "Después"
+    "after": "Después",
+    "beforeAfterTitle": "Antes y después",
+    "beforeAfterHandle": "Mueve la línea entre el antes y el después"
   },
   "a11y": {
     "skip": "Saltar al contenido",

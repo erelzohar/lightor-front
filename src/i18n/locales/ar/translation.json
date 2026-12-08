@@ -1,7 +1,9 @@
 ﻿{
   "editor": {
     "stepTitle": "اسم الخطوة",
-    "statLabel": "ماذا يقيس هذا الرقم"
+    "statLabel": "ماذا يقيس هذا الرقم",
+    "pickPicture": "اختر صورة",
+    "pairCaption": "تعليق (اختياري)"
   },
   "nav": {
     "home": "الرئيسية",
@@ -488,7 +490,9 @@
   },
   "blocks": {
     "before": "قبل",
-    "after": "بعد"
+    "after": "بعد",
+    "beforeAfterTitle": "قبل وبعد",
+    "beforeAfterHandle": "حرّك الخط بين قبل وبعد"
   },
   "a11y": {
     "skip": "تخطَّ إلى المحتوى",

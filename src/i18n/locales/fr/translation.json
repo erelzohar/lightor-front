@@ -1,7 +1,9 @@
 ﻿{
   "editor": {
     "stepTitle": "Nom de l’étape",
-    "statLabel": "Ce que ce chiffre mesure"
+    "statLabel": "Ce que ce chiffre mesure",
+    "pickPicture": "Choisissez une image",
+    "pairCaption": "Légende (facultative)"
   },
   "nav": {
     "home": "Accueil",
@@ -488,7 +490,9 @@
   },
   "blocks": {
     "before": "Avant",
-    "after": "Après"
+    "after": "Après",
+    "beforeAfterTitle": "Avant / après",
+    "beforeAfterHandle": "Déplacez la ligne entre l’avant et l’après"
   },
   "a11y": {
     "skip": "Aller au contenu",

@@ -52,7 +52,7 @@ const EVERY_BLOCK = [
   { type: 'priceCards' },
   { type: 'hours' },
   { type: 'photoPair' },
-  { type: 'beforeAfter' },
+  { type: 'beforeAfter', props: { pairs: [{ before: 'https://x/b0.jpg', after: 'https://x/a0.jpg', caption: 'Curls' }] } },
   { type: 'mapStrip' },
   { type: 'logoMark' },
   { type: 'social' },
@@ -182,6 +182,17 @@ describe('the design parts (LT-603)', () => {
     const band = configOf([{ type: 'stats', props: { items } }]);
     expect(partsFor(band, '/').now).toContain('stats');
     expect(partsFor(band, '/').now).not.toContain('statsCount');
+  });
+
+  it('LT-758 (round 5): the before/after pairs wait for nothing, and come only with their block', async () => {
+    const pairs = [{ before: 'https://x/b0.jpg', after: 'https://x/a0.jpg' }, { before: 'https://x/b1.jpg', after: 'https://x/a1.jpg' }];
+    const config = configOf([{ type: 'hero', variant: 'centered' }, { type: 'beforeAfter', props: { title: 'Ours', pairs } }, { type: 'footer' }]);
+    expect(partsFor(config, '/').now).toContain('beforeAfter');
+    expect(await drawsAtOnce(config)).toBe(0);
+    expect(document.querySelectorAll('[data-testid="before-after-pair"]')).toHaveLength(2);
+    expect(partsFor(configOf([{ type: 'hero', variant: 'centered' }, { type: 'footer' }]), '/').now).not.toContain('beforeAfter');
+    // One hidden by the owner is not drawn, so its part is not asked for.
+    expect(partsFor(configOf([{ type: 'beforeAfter', props: { pairs }, mod: { hidden: true } }]), '/').now).not.toContain('beforeAfter');
   });
 
   it("LT-605: the hero's splash button waits for nothing, and comes only with its style", async () => {
