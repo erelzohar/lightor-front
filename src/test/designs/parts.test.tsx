@@ -173,6 +173,17 @@ describe('the design parts (LT-603)', () => {
     expect(partsFor(configOf([{ type: 'features' }]), '/').now).not.toContain(key);
   });
 
+  it("LT-758 (round 4): the stats counting up wait for nothing, come only with their look, and the band never loads them", async () => {
+    const items = [{ value: '1,200', label: 'pieces' }, { value: '4.9', label: 'rating' }];
+    const counting = configOf([{ type: 'hero', variant: 'fan', props: { items } }, { type: 'stats', variant: 'count', props: { items } }]);
+    expect(partsFor(counting, '/').now).toContain('statsCount');
+    expect(partsFor(counting, '/').now).not.toContain('stats');
+    expect(await drawsAtOnce(counting)).toBe(0);
+    const band = configOf([{ type: 'stats', props: { items } }]);
+    expect(partsFor(band, '/').now).toContain('stats');
+    expect(partsFor(band, '/').now).not.toContain('statsCount');
+  });
+
   it("LT-605: the hero's splash button waits for nothing, and comes only with its style", async () => {
     const config = configOf([{ type: 'hero', variant: 'split' }]);
     config.design.buttonStyle = 'splash';

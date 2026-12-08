@@ -54,6 +54,8 @@ const TickerBlock = part('ticker', (m) => m.default);
 const Announcement = part('announcement', (m) => m.default);
 const Manifesto = part('manifesto', (m) => m.default);
 const Stats = part('stats', (m) => m.default);
+// LT-758 (round 4): the stats' second look, the figures counting up.
+const StatsCount = part('statsCount', (m) => m.default);
 const PullQuote = part('pullQuote', (m) => m.default);
 const Process = part('process', (m) => m.default);
 const PriceCards = part('priceCards', (m) => m.default);
@@ -87,6 +89,8 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
 
   // LT-531: the owner's figures, for a hero with a fact row: its own, else the stats block's.
   const statsBlock = config.blocks.find((b) => b.type === 'stats');
+  // LT-758 (round 4): the stats counting up count wherever the page shows its figures (the hero's row too).
+  const countStats = statsBlock?.variant === 'count';
 
   // `tone` is passed explicitly because the flow's cloneElement below only reaches
   // component nodes, and the schedule sits inside a plain div (LT-166).
@@ -119,6 +123,7 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
             email={config.contact?.mail || undefined}
             address={[config.address?.street, config.address?.city].filter(Boolean).join(', ') || undefined}
             headlineItems={headlineItemsOf(config)}
+            countStats={countStats}
           />
         ) : null;
       }
@@ -193,7 +198,11 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
       case 'manifesto':
         return typeof p.text === 'string' && p.text.trim() ? <Manifesto text={p.text.trim()} basePath={`blocks.${b.id}.props`} look={v} /> : null;
       case 'stats':
-        return Array.isArray(p.items) ? <Stats items={p.items as StatItem[]} basePath={`blocks.${b.id}.props`} /> : null;
+        // LT-758 (round 4): its look, the ruled band (as it always was) or the figures counting up.
+        if (!Array.isArray(p.items)) return null;
+        return v === 'count'
+          ? <StatsCount items={p.items as StatItem[]} basePath={`blocks.${b.id}.props`} />
+          : <Stats items={p.items as StatItem[]} basePath={`blocks.${b.id}.props`} />;
       case 'pullQuote':
         return typeof p.text === 'string' && p.text.trim()
           ? <PullQuote text={p.text.trim()} attribution={typeof p.attribution === 'string' ? p.attribution : config.businessName} basePath={`blocks.${b.id}.props`} attributionPath={typeof p.attribution === 'string' ? `blocks.${b.id}.props.attribution` : 'businessName'} />

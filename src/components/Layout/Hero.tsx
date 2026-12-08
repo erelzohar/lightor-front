@@ -153,6 +153,8 @@ interface HeroProps {
   address?: string;
   /** LT-758: the site's own items (services, else products, else highlights) for the title's rotating line. */
   headlineItems?: string[];
+  /** LT-758 (round 4): the site's stats count up (their 'count' look): so do the figures this hero shows. */
+  countStats?: boolean;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -183,7 +185,7 @@ const radiusClassMap: Record<BorderRadius, string> = {
   full: 'rounded-full',
 };
 
-const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, appointmentTypes, conversion, products, isPreview, palette, design, jitter, businessName, logo, thumbs = [], thumbsOfProducts = false, stats = [], statsPath, belowTone, email, address, headlineItems = [] }) => {
+const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, appointmentTypes, conversion, products, isPreview, palette, design, jitter, businessName, logo, thumbs = [], thumbsOfProducts = false, stats = [], statsPath, belowTone, email, address, headlineItems = [], countStats = false }) => {
   // LT-496: the heritage mark's logo failed to load: the ornament stands instead.
   const [markFailed, setMarkFailed] = useState(false);
   const ed = useEditAttrs();
@@ -678,17 +680,17 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
     if (heroLayout === 'aero') {
       // LT-680: the owner's choice of buttons; aero's own two-part button is its solid one.
       const button = buttonStyle === 'solid' ? undefined : renderBookButton(false);
-      return <AeroHero config={config} alt={businessName || ''} cta={cta} button={button} contact={renderContactButton(false)} social={renderSocialRow('')} thumbs={thumbs} stat={stats[0]} statPath={statsPath && `${statsPath}.0`} services={tickerItems} rtl={rtl} noTrack={noTrack} {...own} />;
+      return <AeroHero config={config} alt={businessName || ''} cta={cta} button={button} contact={renderContactButton(false)} social={renderSocialRow('')} thumbs={thumbs} stat={stats[0]} statPath={statsPath && `${statsPath}.0`} countStat={countStats} services={tickerItems} rtl={rtl} noTrack={noTrack} {...own} />;
     }
     if (heroLayout === 'fan') {
       // LT-667: the site's own pictures, the hero's in the middle; the gallery's (else the products'), then the services'.
       // Its main button is always solid, as in Erel's reference (a bare word beside the outlined contact button read as the lesser one).
       const pictures = fanPictures(config.heroImageSrc, thumbs, thumbsOfProducts ? undefined : 'components.portfolio.items', (appointmentTypes ?? []).map((type) => type.image));
       // LT-758: its title keeps its own colours and entrance; only the rotating line goes under it (headline.ts).
-      return <FanHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} pictures={pictures} stats={stats} statsPath={statsPath} stamp={decor === 'stamp' ? stampText : undefined} compact={(design?.sectionWidth ?? 'contained') !== 'wide'} cutout={cutout} rtl={rtl} noTrack={noTrack} still={still || editing || animLevel === 'none'} pace={animLevel === 'minimal' ? 0.25 : 1} rotateLine={own.rotateLine} />;
+      return <FanHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} pictures={pictures} stats={stats} statsPath={statsPath} countStats={countStats} stamp={decor === 'stamp' ? stampText : undefined} compact={(design?.sectionWidth ?? 'contained') !== 'wide'} cutout={cutout} rtl={rtl} noTrack={noTrack} still={still || editing || animLevel === 'none'} pace={animLevel === 'minimal' ? 0.25 : 1} rotateLine={own.rotateLine} />;
     }
     if (heroLayout === 'collage') {
-      return <CollageHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center lg:justify-start')} thumbs={thumbs} thumbsPath={thumbsOfProducts ? undefined : 'components.portfolio.items'} stats={stats} statsPath={statsPath} item={itemVariants} container={containerVariants} {...own} />;
+      return <CollageHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center lg:justify-start')} thumbs={thumbs} thumbsPath={thumbsOfProducts ? undefined : 'components.portfolio.items'} stats={stats} statsPath={statsPath} countStats={countStats} item={itemVariants} container={containerVariants} {...own} />;
     }
 
     // ── Centered: image top-center, text below ────────────────────────────

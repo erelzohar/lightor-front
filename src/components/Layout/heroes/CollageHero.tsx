@@ -9,6 +9,7 @@ import { handleWideImageError } from '../../../utils/imageFallback';
 import type { HeroConfig } from '../../../models/HeroConfig';
 import { HERO_IMAGE } from './common';
 import type { HeroStat } from './AeroHero';
+import CountNumber from '../../ui/CountNumber';
 
 const STAT_ICONS = [Award, Heart, Star];
 
@@ -65,6 +66,8 @@ interface CollageHeroProps {
   stats: HeroStat[];
   /** Where the figures live, for the site editor. */
   statsPath?: string;
+  /** LT-758 (round 4): the site's stats count up (their 'count' look): so do these figures. */
+  countStats?: boolean;
   item: Variants;
   container: Variants;
   /** LT-758: the title's and the subtitle's words as the chosen motion draws them, and the rotating line (none: as always). */
@@ -80,7 +83,7 @@ interface CollageHeroProps {
  * first two on a products site, which has no gallery); the numbers are the
  * owner's own (stats that survived blockCopy), else the social links.
  */
-const CollageHero: React.FC<CollageHeroProps> = ({ config, alt, actions, social, thumbs, thumbsPath, stats, statsPath, item, container, titleText, subtitleText, rotateLine }) => {
+const CollageHero: React.FC<CollageHeroProps> = ({ config, alt, actions, social, thumbs, thumbsPath, stats, statsPath, countStats = false, item, container, titleText, subtitleText, rotateLine }) => {
   const ed = useEditAttrs();
   const still = useStill();
   const pictures = [config.heroImageSrc, ...thumbs.filter((src) => src !== config.heroImageSrc)].filter(Boolean).slice(0, 3);
@@ -108,7 +111,9 @@ const CollageHero: React.FC<CollageHeroProps> = ({ config, alt, actions, social,
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <p {...ed(statsPath && `${statsPath}.${i}.value`)} className="text-xl font-bold text-light-text dark:text-dark-text" dir="auto">{stat.value}</p>
+                    {countStats
+                      ? <p className="text-xl font-bold text-light-text dark:text-dark-text"><CountNumber value={stat.value} editPath={statsPath && `${statsPath}.${i}.value`} delay={i * 120} /></p>
+                      : <p {...ed(statsPath && `${statsPath}.${i}.value`)} className="text-xl font-bold text-light-text dark:text-dark-text" dir="auto">{stat.value}</p>}
                     <p {...ed(statsPath && `${statsPath}.${i}.label`)} className="text-sm text-light-text/80 dark:text-dark-text/80">{stat.label}</p>
                   </div>
                 </div>

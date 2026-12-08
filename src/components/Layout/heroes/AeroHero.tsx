@@ -8,6 +8,7 @@ import { handleSquareImageError, handleWideImageError } from '../../../utils/ima
 import type { HeroConfig } from '../../../models/HeroConfig';
 import type { MainCta } from '../../../services/siteMode';
 import { HERO_IMAGE } from './common';
+import CountNumber from '../../ui/CountNumber';
 
 export interface HeroStat { value: string; label: string }
 
@@ -29,6 +30,8 @@ interface AeroHeroProps {
   stat?: HeroStat;
   /** Where the fact lives, for the site editor. */
   statPath?: string;
+  /** LT-758 (round 4): the site's stats count up (their 'count' look): so does the fact. */
+  countStat?: boolean;
   services: string[];
   rtl: boolean;
   noTrack: boolean;
@@ -45,7 +48,7 @@ interface AeroHeroProps {
  * reference had client logos, and the fact comes from the owner's own words
  * (a stat that survived blockCopy, else the stamp line): never an invented number.
  */
-const AeroHero: React.FC<AeroHeroProps> = ({ config, alt, cta, button, contact, social, thumbs, stat, statPath, services, rtl, noTrack, titleText, subtitleText, rotateLine }) => {
+const AeroHero: React.FC<AeroHeroProps> = ({ config, alt, cta, button, contact, social, thumbs, stat, statPath, countStat = false, services, rtl, noTrack, titleText, subtitleText, rotateLine }) => {
   const ed = useEditAttrs();
   const Arrow = rtl ? ArrowUpLeft : ArrowUpRight;
   const circles = thumbs.slice(0, 4);
@@ -86,7 +89,9 @@ const AeroHero: React.FC<AeroHeroProps> = ({ config, alt, cta, button, contact, 
               )}
               {factLabel && (
                 <div className="min-w-0 leading-tight text-light-text dark:text-dark-text">
-                  {fact && <div {...ed(statPath && `${statPath}.value`)} className="text-lg md:text-xl font-semibold" dir="auto">{fact}</div>}
+                  {fact && (countStat
+                    ? <div className="text-lg md:text-xl font-semibold"><CountNumber value={fact} editPath={statPath && `${statPath}.value`} /></div>
+                    : <div {...ed(statPath && `${statPath}.value`)} className="text-lg md:text-xl font-semibold" dir="auto">{fact}</div>)}
                   <div {...ed(stat ? statPath && `${statPath}.label` : 'components.hero.stamp')} className="text-sm md:text-base text-light-text/80 dark:text-dark-text/80">{factLabel}</div>
                 </div>
               )}

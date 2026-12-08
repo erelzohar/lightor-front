@@ -8,6 +8,7 @@ import type { HeroConfig } from '../../../models/HeroConfig';
 import { HERO_IMAGE, lowEnd } from './common';
 import type { HeroStat } from './AeroHero';
 import { splitHighlight, type FanPicture } from './fan';
+import CountNumber from '../../ui/CountNumber';
 
 // Where each card stands, by how many there are, left to right (the box is
 // drawn left to right whatever the page's direction: a fan is symmetric).
@@ -36,6 +37,8 @@ interface FanHeroProps {
   /** The owner's figures (stats that survived blockCopy): the small line of proof under the buttons. */
   stats: HeroStat[];
   statsPath?: string;
+  /** LT-758 (round 4): the site's stats count up (their 'count' look): so do these figures. */
+  countStats?: boolean;
   /** The stamp decor's line: a small pill above the title (its round seal in the corner would sit on a centred title). */
   stamp?: string;
   /** 'compact' on a site whose sections sit in a narrower column: a smaller title and fan. */
@@ -63,7 +66,7 @@ interface FanHeroProps {
  * still. The reference's shadcn Button, its CTA helper and wrap-balancer are
  * the site's own buttons and `text-wrap: balance`.
  */
-const FanHero: React.FC<FanHeroProps> = ({ config, alt, actions, social, pictures, stats, statsPath, stamp, compact, cutout, rtl, noTrack, still, pace, rotateLine }) => {
+const FanHero: React.FC<FanHeroProps> = ({ config, alt, actions, social, pictures, stats, statsPath, countStats = false, stamp, compact, cutout, rtl, noTrack, still, pace, rotateLine }) => {
   const ed = useEditAttrs();
   const { editing } = useEdit();
   const soft = !lowEnd();
@@ -133,7 +136,9 @@ const FanHero: React.FC<FanHeroProps> = ({ config, alt, actions, social, picture
             {shown.map((stat, i) => (
               <li key={i} className="flex min-w-0 items-baseline gap-1.5">
                 {i > 0 && <span className="text-light-text/30 dark:text-dark-text/30" aria-hidden="true">•</span>}
-                <span {...ed(statsPath && `${statsPath}.${i}.value`)} className="font-semibold text-light-text dark:text-dark-text" dir="auto">{stat.value}</span>
+                {countStats
+                  ? <CountNumber value={stat.value} editPath={statsPath && `${statsPath}.${i}.value`} delay={i * 120} className="font-semibold text-light-text dark:text-dark-text" />
+                  : <span {...ed(statsPath && `${statsPath}.${i}.value`)} className="font-semibold text-light-text dark:text-dark-text" dir="auto">{stat.value}</span>}
                 <span {...ed(statsPath && `${statsPath}.${i}.label`)} className="break-words">{stat.label}</span>
               </li>
             ))}

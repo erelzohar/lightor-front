@@ -1,0 +1,11 @@
+/* LT-758 (round 4) 'count' (StatsCount.tsx): a figure as large as its column
+   allows. The size comes from the longest figure's length and the columns at
+   each width (set on the list as custom properties), in vw: no container units
+   on older phones. */
+.lt-count-figure { font-size: clamp(2.25rem, var(--lt-count-base, 14vw), 6.5rem); }
+@media (min-width: 640px) {
+  .lt-count-figure { font-size: clamp(2.25rem, var(--lt-count-sm, 8vw), 6.5rem); }
+}
+@media (min-width: 1024px) {
+  .lt-count-figure { font-size: clamp(2.25rem, var(--lt-count-lg, 6vw), 6.5rem); }
+}

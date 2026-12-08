@@ -357,6 +357,25 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
     }
   });
 
+  it("LT-758 (round 4)'s figures counting up, in the numbers section and the hero's row, moving and held still", async () => {
+    const items = [{ value: '1,200', label: 'pieces' }, { value: '4.9', label: 'rating' }, { value: '24/7', label: 'online' }];
+    const config = () => fullConfig([{ type: 'hero', variant: 'fan', props: { items } }, { type: 'stats', variant: 'count', props: { items } }]);
+    const moving = render(<ComposedPage config={config()} jitter={getSiteJitter('axe')} isPreview />);
+    expect(moving.container.querySelector('[data-count]')).not.toBeNull();
+    expect(['count', ...(await violationsIn(moving.container))]).toEqual(['count']);
+    moving.unmount();
+    const matchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} })) as unknown as typeof window.matchMedia;
+    try {
+      const held = render(<ComposedPage config={config()} jitter={getSiteJitter('axe')} isPreview />);
+      expect(held.container.querySelector('[data-count]')).toBeNull();
+      expect(['count still', ...(await violationsIn(held.container))]).toEqual(['count still']);
+      held.unmount();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  });
+
   it('every navbar style, with the phone menu open', async () => {
     for (const navbarStyle of ['floating', 'solid', 'transparent', 'minimal', 'centered', 'pill', 'split']) {
       const config = fullConfig([{ type: 'hero' }, { type: 'gallery' }, { type: 'contact' }]);

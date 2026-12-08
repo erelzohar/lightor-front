@@ -93,6 +93,8 @@ export const PARTS = {
   announcement: () => import('../components/blocks/Announcement'),
   manifesto: () => import('../components/blocks/Manifesto'),
   stats: () => import('../components/blocks/Stats'),
+  // LT-758 (round 4): the stats' second look, the figures counting up (Erel's number ticker).
+  statsCount: () => import('../components/blocks/StatsCount'),
   pullQuote: () => import('../components/blocks/PullQuote'),
   process: () => import('../components/blocks/Process'),
   priceCards: () => import('../components/blocks/PriceCards'),
@@ -347,7 +349,11 @@ export const partsFor = (config: WebsiteConfig | null | undefined, pathname = '/
   if (takesBookings(config.conversion, config.appointmentTypes) && (blocks ? has('schedule') : !!config.components?.schedule)) now.add('schedule');
 
   if (blocks) {
-    for (const b of shown) if (BLOCK_PARTS[b.type]) now.add(BLOCK_PARTS[b.type]);
+    // LT-758 (round 4): the stats counting up are their own part, the ruled band the stats' first.
+    for (const b of shown) {
+      if (b.type === 'stats' && b.variant === 'count') now.add('statsCount');
+      else if (BLOCK_PARTS[b.type]) now.add(BLOCK_PARTS[b.type]);
+    }
   } else {
     // A legacy page (no blocks) draws these from its design tokens.
     if (design.servicesLayout && design.servicesLayout !== 'none') now.add('ledger');
