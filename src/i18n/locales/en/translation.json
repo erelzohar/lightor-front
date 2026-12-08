@@ -541,5 +541,19 @@
       "details": "Your details",
       "verification": "Verification code"
     }
+  },
+  "openNow": {
+    "open": "Open now",
+    "closed": "Closed",
+    "always": "Open 24 hours",
+    "till": "until {{time}}",
+    "till_one": "until {{time}}",
+    "at": "at {{time}}",
+    "at_one": "at {{time}}",
+    "untilTomorrow": "until tomorrow {{at}}",
+    "untilDay": "until {{day}} {{at}}",
+    "opensToday": "opens today {{at}}",
+    "opensTomorrow": "opens tomorrow {{at}}",
+    "opensDay": "opens {{day}} {{at}}"
   }
 }

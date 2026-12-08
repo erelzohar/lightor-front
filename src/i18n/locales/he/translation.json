@@ -541,5 +541,19 @@
       "details": "הפרטים שלכם",
       "verification": "קוד אימות"
     }
+  },
+  "openNow": {
+    "open": "פתוח עכשיו",
+    "closed": "סגור",
+    "always": "פתוח 24 שעות",
+    "till": "עד {{time}}",
+    "till_one": "עד {{time}}",
+    "at": "ב־{{time}}",
+    "at_one": "ב־{{time}}",
+    "untilTomorrow": "עד מחר {{at}}",
+    "untilDay": "עד יום {{day}} {{at}}",
+    "opensToday": "נפתח היום {{at}}",
+    "opensTomorrow": "נפתח מחר {{at}}",
+    "opensDay": "נפתח ביום {{day}} {{at}}"
   }
 }

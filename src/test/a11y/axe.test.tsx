@@ -402,6 +402,29 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
     }
   });
 
+  it("LT-758 (round 6)'s open-now pill beside the name, in every navbar style, closed and opened into the week", async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    // A Tuesday morning in Israel: open (the fixture's hours are Monday to Friday).
+    vi.setSystemTime(Date.UTC(2026, 11, 8, 8, 0));
+    try {
+      for (const navbarStyle of ['floating', 'solid', 'transparent', 'minimal', 'centered', 'pill', 'split']) {
+        const config = fullConfig([{ type: 'hero' }, { type: 'gallery' }, { type: 'contact' }]);
+        config.design = { ...config.design, navbarStyle } as typeof config.design;
+        config.components.navbar.openNow = true;
+        const { container, unmount } = render(<Navbar websiteConfig={config} isPreview />);
+        const pill = container.querySelector<HTMLButtonElement>('[data-testid="open-now"] button[aria-expanded]')!;
+        expect([navbarStyle, ...(await violationsIn(container))]).toEqual([navbarStyle]);
+        fireEvent.click(pill);
+        expect(pill.getAttribute('aria-expanded')).toBe('true');
+        expect(container.querySelectorAll('[data-testid="open-now"] li')).toHaveLength(7);
+        expect([`${navbarStyle} open`, ...(await violationsIn(container))]).toEqual([`${navbarStyle} open`]);
+        unmount();
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('every navbar style, with the phone menu open', async () => {
     for (const navbarStyle of ['floating', 'solid', 'transparent', 'minimal', 'centered', 'pill', 'split']) {
       const config = fullConfig([{ type: 'hero' }, { type: 'gallery' }, { type: 'contact' }]);

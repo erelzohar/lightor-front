@@ -104,6 +104,8 @@ export const PARTS = {
   mapStrip: () => import('../components/blocks/MapStrip'),
   logoMark: () => import('../components/blocks/LogoMark'),
   social: () => import('../components/blocks/SocialTiles'),
+  // LT-758 (round 6): the "open now" pill beside the business name, the owner's choice (Erel's pick).
+  openNow: () => import('../components/Layout/OpenNowPill'),
   // Pages and windows a visitor reaches by a link or a tap.
   manage: () => import('../components/ManageAppointment'),
   contactModal: () => import('../components/ContactModalView'),
@@ -340,6 +342,9 @@ export const partsFor = (config: WebsiteConfig | null | undefined, pathname = '/
   // fanned pictures (LT-758), quotes as an editorial spread.
   for (const v of variantsOf('features', design.aboutLayout)) if (FEATURE_PARTS[v]) now.add(FEATURE_PARTS[v]);
   if (variantsOf('quote', design.testimonialsLayout).has('editorial')) now.add('editorialQuotes');
+
+  // LT-758 (round 6): the "open now" pill, in the bar on every page, when the owner turned it on.
+  if (config.components?.navbar?.openNow) now.add('openNow');
 
   // LT-744: the curtain footer, drawn under every page of the site (its own look, else the design's).
   const footerLook = blocks?.find((b) => b.type === 'footer')?.variant ?? design.footerLayout;

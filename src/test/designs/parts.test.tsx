@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
 import { render } from '@testing-library/react';
 import ComposedPage from '../../components/blocks/ComposedPage';
+import Navbar from '../../components/Layout/Navbar';
 import { WebsiteConfig } from '../../models/WebsiteConfig';
 import { getSiteJitter } from '../../services/seed';
 import { RAW_AI_RESPONSE_SHAPE } from '../fixtures/rawAiConfig';
@@ -193,6 +194,24 @@ describe('the design parts (LT-603)', () => {
     expect(partsFor(configOf([{ type: 'hero', variant: 'centered' }, { type: 'footer' }]), '/').now).not.toContain('beforeAfter');
     // One hidden by the owner is not drawn, so its part is not asked for.
     expect(partsFor(configOf([{ type: 'beforeAfter', props: { pairs }, mod: { hidden: true } }]), '/').now).not.toContain('beforeAfter');
+  });
+
+  it('LT-758 (round 6): the open-now pill comes on every page once the owner turned it on, and nothing waits for it', async () => {
+    const config = configOf([{ type: 'hero', variant: 'centered' }, { type: 'footer' }]);
+    expect(partsFor(config, '/').now).not.toContain('openNow');
+    config.components.navbar.openNow = true;
+    for (const page of ['/', '/products', '/blog']) expect(partsFor(config, page).now).toContain('openNow');
+    // Not yet here, the bar draws without it and waits for nothing.
+    resetPartsForTest();
+    const { unmount } = render(<Navbar websiteConfig={config} isPreview={false} />);
+    expect(document.querySelector('[data-testid="open-now"]')).toBeNull();
+    expect(partWaits()).toBe(0);
+    unmount();
+    // Named by the page, it is there with the bar's first frame.
+    await preloadParts(partsFor(config, '/').now);
+    render(<Navbar websiteConfig={config} isPreview={false} />);
+    expect(document.querySelector('[data-testid="open-now"]')).not.toBeNull();
+    expect(partWaits()).toBe(0);
   });
 
   it("LT-605: the hero's splash button waits for nothing, and comes only with its style", async () => {

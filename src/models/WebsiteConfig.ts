@@ -91,14 +91,17 @@ export class NavbarConfig {
   constructor(
     public visible: boolean,
     public darkMode: boolean,
-    public languageSwitcher: boolean
+    public languageSwitcher: boolean,
+    /** LT-758 (round 6): the "open now" pill beside the business name; absent = off. */
+    public openNow: boolean = false
   ) {}
 
   static fromJSON(json: any): NavbarConfig {
     return new NavbarConfig(
       json.visible,
       json.darkMode,
-      json.languageSwitcher
+      json.languageSwitcher,
+      json.openNow === true
     );
   }
 }

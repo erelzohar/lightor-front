@@ -17,6 +17,10 @@ import { Conversion, mainCta, takesBookings } from '../../services/siteMode';
 import { Calendar, MessageSquare } from 'lucide-react';
 import { useEdit, editAttrs } from '../../services/editMode';
 import EditText from '../EditText';
+import { optionalPart } from '../../designs/parts';
+
+// LT-758 (round 6): the owner's "open now" pill beside the business name (its own part).
+const OpenNowPill = optionalPart('openNow', (m) => m.default);
 
 // LT-190: the business name is never cut. On phones the brand block may
 // shrink so a long name drops to a second line; from md up it keeps its width
@@ -33,6 +37,8 @@ interface WebsiteConfig {
       visible: boolean;
       darkMode: boolean;
       languageSwitcher: boolean;
+      /** LT-758 (round 6): the "open now" pill, the owner's choice; absent = off. */
+      openNow?: boolean;
     };
     // LT-168: section titles double as the menu labels.
     about: { visible: boolean; title?: string };
@@ -54,6 +60,10 @@ interface WebsiteConfig {
   appointmentTypes?: { name?: string | null; durationMS?: string | number | null }[];
   /** LT-199: a leads site's button goes to the contact form. */
   conversion?: Conversion;
+  /** LT-758 (round 6): what the "open now" pill reads: the weekly hours, the zone, the phone's clock. */
+  workingDays?: (string | null)[] | null;
+  timeZone?: string;
+  contact?: { phone?: string | null } | null;
 }
 
 interface NavbarProps {
@@ -263,6 +273,12 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
       <span {...editAttrs(editing, 'businessName')} className={`${NAME_CLS} text-lg sm:text-xl`}>{websiteConfig.businessName}</span>
     </button>
   );
+  // LT-758 (round 6): with the owner's "open now" pill, the name and the pill
+  // share the brand's place: side by side, or the pill under the name where
+  // the bar is too narrow for both (never over the menu or cut).
+  const brand = (el: React.ReactNode, cls = 'max-md:me-3') => websiteConfig.components.navbar.openNow
+    ? <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0 shrink md:shrink-0 ${cls}`}>{el}<OpenNowPill config={websiteConfig} /></div>
+    : el;
   const bookButton = cta ? (
     <a href={linkFrom(cta.href, siteNav.atHome)} onClick={handleLinkClick} className="inline-flex items-center gap-2 bg-primary dark:bg-primary-dark text-on-primary dark:text-on-primary-dark font-bold px-5 py-2.5 rounded-design text-sm hover:opacity-90 transition-opacity whitespace-nowrap">
       {cta.target === 'contact' ? <MessageSquare className="h-4 w-4" aria-hidden="true" /> : cta.target === 'products' ? <ShoppingBag className="h-4 w-4" aria-hidden="true" /> : <Calendar className="h-4 w-4" aria-hidden="true" />}
@@ -305,7 +321,7 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
       <nav ref={navRef} className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 transform ${isScrolled || isOpen ? 'bg-white/90 dark:bg-dark-surface/90 backdrop-blur-md shadow-sm' : 'bg-transparent'} ${slide}`}>
         <div className="px-4 py-3 container mx-auto">
           <div className="flex items-center justify-between gap-4">
-            {logo('h-10 w-10')}
+            {brand(logo('h-10 w-10'))}
             <div className="hidden md:flex items-center gap-4">
               {languageSwitcher && <LanguageSwitcher />}
               {themeButton}
@@ -324,7 +340,7 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
       <nav ref={navRef} className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 transform bg-white/95 dark:bg-dark-surface/95 backdrop-blur-md border-b border-light-text/10 dark:border-dark-text/10 ${slide}`}>
         <div className="px-4 py-2 container mx-auto">
           <div className="flex items-center justify-between md:justify-center relative">
-            {logo('h-10 w-10')}
+            {brand(logo('h-10 w-10'))}
             {/* At the inline end (LT-373): \`inset-inline-end-0\` is not a
                 Tailwind class, so the box had no offset and sat where a lone
                 flex item would - centred, over the business name. */}
@@ -344,7 +360,7 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
     return (
       <nav ref={navRef} className={`fixed top-4 inset-x-4 z-50 transition-all duration-300 transform ${slide}`}>
         <div className={`mx-auto max-w-4xl rounded-full px-4 py-2 flex items-center justify-between gap-4 bg-white/90 dark:bg-dark-surface/90 backdrop-blur-md shadow-lg ${isOpen ? 'rounded-3xl' : ''}`}>
-          {logo('h-9 w-9')}
+          {brand(logo('h-9 w-9'))}
           {linksRow('hidden md:flex items-center gap-6 text-sm', linkCls)}
           <div className="hidden md:flex items-center gap-2 shrink-0">
             {languageSwitcher && <LanguageSwitcher />}
@@ -373,7 +389,7 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
               {linksRow('hidden md:flex w-full items-center gap-6 text-sm font-medium', linkCls)}
               <div className={cramped ? 'md:absolute md:inset-y-0 md:start-0 md:flex md:items-center' : 'md:hidden'}>{burger}</div>
             </div>
-            <div className="justify-self-center">{logo('h-10 w-10')}</div>
+            <div className="justify-self-center">{brand(logo('h-10 w-10'), 'justify-center')}</div>
             <div className="hidden md:flex items-center justify-end gap-3">
               {languageSwitcher && <LanguageSwitcher />}
               {themeButton}
@@ -405,7 +421,7 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
     <nav ref={navRef} className={navClassName}>
       <div className="px-4 py-3">
         <div className="flex items-center justify-between">
-          <button
+          {brand(<button
             onClick={handleScrollToTop}
             className={BRAND_CLS}
             aria-label={t('nav.home')}
@@ -420,7 +436,7 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
             <span {...editAttrs(editing, 'businessName')} className={`${NAME_CLS} text-lg sm:text-xl lg:text-2xl`}>
               {websiteConfig.businessName}
             </span>
-          </button>
+          </button>)}
 
           <div className="hidden md:flex items-center gap-8 min-w-0">
             {linksRow('flex items-center gap-8', linkCls)}

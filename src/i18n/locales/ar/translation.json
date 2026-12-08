@@ -541,5 +541,19 @@
       "details": "بياناتك",
       "verification": "رمز التحقق"
     }
+  },
+  "openNow": {
+    "open": "مفتوح الآن",
+    "closed": "مغلق",
+    "always": "مفتوح 24 ساعة",
+    "till": "حتى الساعة {{time}}",
+    "till_one": "حتى الساعة {{time}}",
+    "at": "الساعة {{time}}",
+    "at_one": "الساعة {{time}}",
+    "untilTomorrow": "حتى الغد {{at}}",
+    "untilDay": "حتى يوم {{day}} {{at}}",
+    "opensToday": "يفتح اليوم {{at}}",
+    "opensTomorrow": "يفتح غدًا {{at}}",
+    "opensDay": "يفتح يوم {{day}} {{at}}"
   }
 }
