@@ -123,6 +123,10 @@ export default function SiteLighty({ businessName, leadsSite, phone, demo = fals
   const [load3d, setLoad3d] = useState(false);
   const [button3d, setButton3d] = useState(false);
   const [waveKey, setWaveKey] = useState(0);
+  // LT-761: the button's Lighty stands still after a few seconds; a hover, a
+  // press or keyboard focus moves him again (his hello does through waveKey).
+  const [wakeKey, setWakeKey] = useState(0);
+  const wake = () => setWakeKey((k) => k + 1);
   useEffect(() => {
     if (lightMode()) return;
     let idle = 0;
@@ -172,6 +176,7 @@ export default function SiteLighty({ businessName, leadsSite, phone, demo = fals
   }, [offset, open]);
   const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
+    wake();
     const home = homeOf();
     if (!home) return;
     press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: offsetRef.current, home, moved: false };
@@ -531,6 +536,9 @@ export default function SiteLighty({ businessName, leadsSite, phone, demo = fals
               onPointerMove={onPointerMove}
               onPointerUp={onPointerEnd}
               onPointerCancel={onPointerEnd}
+              // A finger's enter comes with its press, which wakes him already.
+              onPointerEnter={(e) => { if (e.pointerType !== 'touch') wake(); }}
+              onFocus={wake}
               aria-label={t('assistant.open')}
               className={`relative block w-20 h-24 select-none touch-none rounded-2xl transition-transform duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 [filter:drop-shadow(0_6px_10px_rgba(0,0,0,0.25))] ${dragging ? 'scale-110 cursor-grabbing' : 'hover:scale-105 active:scale-95 cursor-grab'}`}
             >
@@ -547,7 +555,7 @@ export default function SiteLighty({ businessName, leadsSite, phone, demo = fals
               )}
               {load3d && (
                 <Suspense fallback={null}>
-                  <SiteLighty3D dragging={dragging} waveKey={waveKey} onReady={() => setButton3d(true)} className="absolute -inset-3 pointer-events-none" />
+                  <SiteLighty3D rests dragging={dragging} waveKey={waveKey} wakeKey={wakeKey} onReady={() => setButton3d(true)} className="absolute -inset-3 pointer-events-none" />
                 </Suspense>
               )}
             </button>
