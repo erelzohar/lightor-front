@@ -4,13 +4,18 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useEdit } from '../../services/editMode';
 import { useStill } from '../../hooks/useA11yPrefs';
 import { formatsForPhone } from '../../utils/siteFormats';
-import { openingStateAt, openingWords, weekRows } from '../../utils/openingState';
+import { hasOpeningHours, openingStateAt, openingWords, weekRows } from '../../utils/openingState';
 import './OpenNowPill.css';
 
 interface Props {
-  /** The site: its weekly hours, its zone (LT-318) and its business phone (its clock, LT-702). */
+  /**
+   * The site: its weekly hours, a date's one-day change and its vacations (the
+   * booking calendar's), its zone (LT-318) and its business phone (its clock, LT-702).
+   */
   config: {
     workingDays?: (string | null)[] | null;
+    dateOverrides?: { date: string; hours: string | null }[] | null;
+    vacations?: { startDate?: string | number; endDate?: string | number }[] | null;
     timeZone?: string;
     contact?: { phone?: string | null } | null;
   };
@@ -42,7 +47,7 @@ const OpenNowPill: React.FC<Props> = ({ config }) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
 
-  const state = openingStateAt(config.workingDays, config.timeZone, now);
+  const state = openingStateAt(config.workingDays, config.timeZone, now, { dateOverrides: config.dateOverrides, vacations: config.vacations });
   const formats = formatsForPhone(config.contact?.phone, language);
   const words = openingWords(state, t, language, formats);
 
@@ -107,12 +112,13 @@ const OpenNowPill: React.FC<Props> = ({ config }) => {
     void getComputedStyle(panel.firstElementChild ?? panel).transform;
   };
 
-  if (!words) return null;
+  // Only a site with weekly hours has the pill (a lone one-day change does not make one).
+  if (!words || !hasOpeningHours(config.workingDays)) return null;
   const toggle = () => {
     if (!open) measure();
     setOpen(!open);
   };
-  const rows = weekRows(config.workingDays, state.today);
+  const rows = weekRows(config.workingDays, state.today, state.todayChange);
 
   return (
     <div
@@ -142,8 +148,10 @@ const OpenNowPill: React.FC<Props> = ({ config }) => {
               {row.hours ? (
                 <span className="lt-island__hours"><span dir="ltr">{formats.hours(row.hours, true)}</span></span>
               ) : (
-                <span className="lt-island__hours" data-closed="">{t('time.closed')}</span>
+                <span className="lt-island__hours" data-closed="">{row.changed ? t('openNow.closedToday') : t('time.closed')}</span>
               )}
+              {/* Today is not the week: a one-day change, or a vacation. */}
+              {row.changed && <span className="lt-island__note">{t('openNow.specialToday')}</span>}
             </li>
           ))}
         </ul>

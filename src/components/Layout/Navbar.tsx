@@ -60,8 +60,10 @@ interface WebsiteConfig {
   appointmentTypes?: { name?: string | null; durationMS?: string | number | null }[];
   /** LT-199: a leads site's button goes to the contact form. */
   conversion?: Conversion;
-  /** LT-758 (round 6): what the "open now" pill reads: the weekly hours, the zone, the phone's clock. */
+  /** LT-758 (round 6): what the "open now" pill reads: the hours and their exceptions, the zone, the phone's clock. */
   workingDays?: (string | null)[] | null;
+  dateOverrides?: { date: string; hours: string | null }[] | null;
+  vacations?: { startDate?: string | number; endDate?: string | number }[] | null;
   timeZone?: string;
   contact?: { phone?: string | null } | null;
 }

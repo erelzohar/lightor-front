@@ -554,6 +554,10 @@
     "untilDay": "until {{day}} {{at}}",
     "opensToday": "opens today {{at}}",
     "opensTomorrow": "opens tomorrow {{at}}",
-    "opensDay": "opens {{day}} {{at}}"
+    "opensDay": "opens {{day}} {{at}}",
+    "untilDate": "until {{date}} {{at}}",
+    "opensDate": "opens {{date}} {{at}}",
+    "closedToday": "Closed today",
+    "specialToday": "Special hours today"
   }
 }

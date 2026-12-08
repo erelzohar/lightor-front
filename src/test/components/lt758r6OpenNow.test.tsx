@@ -38,11 +38,13 @@ const wall = (tz: string, text: string): number => {
   return zonedTimeToMs(y, mo - 1, d, h, mi, tz);
 };
 
-const siteOf = (extra: { openNow?: boolean; workingDays?: unknown; timeZone?: string; phone?: string; navbarStyle?: string } = {}) => {
+const siteOf = (extra: { openNow?: boolean; workingDays?: unknown; timeZone?: string; phone?: string; navbarStyle?: string; dateOverrides?: unknown[]; vacations?: unknown[] } = {}) => {
   const config = WebsiteConfig.fromJSON({
     ...RAW_AI_RESPONSE_SHAPE,
     businessName: 'סטודיו אורה',
     workingDays: 'workingDays' in extra ? extra.workingDays : WEEK,
+    dateOverrides: extra.dateOverrides ?? [],
+    vacations: extra.vacations ?? [],
     timeZone: extra.timeZone ?? IL,
     contact: { phone: extra.phone ?? '+972501234567', mail: 'a@b.co' },
     components: {
@@ -235,6 +237,43 @@ describe('the pill opens into the week', () => {
     fireEvent.click(pillButton());
     fireEvent.click(pillButton());
     expect(vi.getTimerCount()).toBe(1);
+  });
+});
+
+describe("a vacation or a one-day change: the pill counts it, today's row shows it", () => {
+  const vacationToday = { _id: 'v1', title: 'חופשה', startDate: String(wall(IL, '2026-12-08 00:00')), endDate: String(wall(IL, '2026-12-09 00:00')) };
+  const todayRow = () => within(pill()).getAllByRole('listitem').find((d) => d.getAttribute('aria-current') === 'date')!;
+
+  it('a vacation today: closed, opens tomorrow; today "סגור היום" with its note, the other days as always', () => {
+    render(<Navbar websiteConfig={siteOf({ openNow: true, vacations: [vacationToday] })} isPreview />);
+    expect(pillButton().textContent).toBe('סגור · נפתח מחר ב־09:00');
+    fireEvent.click(pillButton());
+    expect(todayRow().textContent).toBe('שלישיסגור היוםשעות מיוחדות היום');
+    expect(within(pill()).getAllByRole('listitem').map((d) => d.textContent)).toEqual([
+      'ראשון09:00-19:00', 'שני09:00-19:00', 'שלישיסגור היוםשעות מיוחדות היום', 'רביעי09:00-19:00', 'חמישי09:00-19:00', 'שישי09:00-14:00', 'שבתסגור',
+    ]);
+  });
+
+  it("a one-day change today: open until its end; today's row its hours, with the note", () => {
+    render(<Navbar websiteConfig={siteOf({ openNow: true, dateOverrides: [{ date: '2026-12-08', hours: '09:00-14:00' }] })} isPreview />);
+    expect(pillButton().textContent).toBe('פתוח עכשיו · עד 14:00');
+    expect(todayRow().textContent).toBe('שלישי09:00-14:00שעות מיוחדות היום');
+  });
+
+  it('a vacation tomorrow: today as always, no note; closed tonight, it opens the day after', () => {
+    const tomorrow = { ...vacationToday, startDate: String(wall(IL, '2026-12-09 00:00')), endDate: String(wall(IL, '2026-12-10 00:00')) };
+    const { unmount } = render(<OpenNowPill config={siteOf({ vacations: [tomorrow] })} />);
+    expect(pillButton().textContent).toBe('פתוח עכשיו · עד 19:00');
+    expect(todayRow().textContent).toBe('שלישי09:00-19:00');
+    unmount();
+    vi.setSystemTime(wall(IL, '2026-12-08 20:00'));
+    render(<OpenNowPill config={siteOf({ vacations: [tomorrow] })} />);
+    expect(pillButton().textContent).toBe('סגור · נפתח ביום חמישי ב־09:00');
+  });
+
+  it('a lone one-day change does not make a pill on a site without weekly hours', () => {
+    render(<OpenNowPill config={siteOf({ workingDays: Array(7).fill(null), dateOverrides: [{ date: '2026-12-08', hours: '10:00-12:00' }] })} />);
+    expect(screen.queryByTestId('open-now')).toBeNull();
   });
 });
 

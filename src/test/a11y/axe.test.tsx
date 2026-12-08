@@ -420,6 +420,15 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
         expect([`${navbarStyle} open`, ...(await violationsIn(container))]).toEqual([`${navbarStyle} open`]);
         unmount();
       }
+      // A vacation today: today's row closed, with its note.
+      const away = fullConfig([{ type: 'hero' }, { type: 'contact' }]);
+      away.components.navbar.openNow = true;
+      away.vacations = [{ _id: 'v1', title: 'Away', startDate: String(Date.UTC(2026, 11, 7, 22, 0)), endDate: String(Date.UTC(2026, 11, 8, 22, 0)), webConfig_id: 'w1' }];
+      const { container, unmount } = render(<Navbar websiteConfig={away} isPreview />);
+      fireEvent.click(container.querySelector<HTMLButtonElement>('[data-testid="open-now"] button[aria-expanded]')!);
+      expect(container.querySelector('[data-testid="open-now"] .lt-island__note')).not.toBeNull();
+      expect(['away', ...(await violationsIn(container))]).toEqual(['away']);
+      unmount();
     } finally {
       vi.useRealTimers();
     }

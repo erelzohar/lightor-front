@@ -554,6 +554,10 @@
     "untilDay": "עד יום {{day}} {{at}}",
     "opensToday": "נפתח היום {{at}}",
     "opensTomorrow": "נפתח מחר {{at}}",
-    "opensDay": "נפתח ביום {{day}} {{at}}"
+    "opensDay": "נפתח ביום {{day}} {{at}}",
+    "untilDate": "עד {{date}} {{at}}",
+    "opensDate": "נפתח ב־{{date}} {{at}}",
+    "closedToday": "סגור היום",
+    "specialToday": "שעות מיוחדות היום"
   }
 }

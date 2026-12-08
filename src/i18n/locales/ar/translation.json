@@ -554,6 +554,10 @@
     "untilDay": "حتى يوم {{day}} {{at}}",
     "opensToday": "يفتح اليوم {{at}}",
     "opensTomorrow": "يفتح غدًا {{at}}",
-    "opensDay": "يفتح يوم {{day}} {{at}}"
+    "opensDay": "يفتح يوم {{day}} {{at}}",
+    "untilDate": "حتى {{date}} {{at}}",
+    "opensDate": "يفتح في {{date}} {{at}}",
+    "closedToday": "مغلق اليوم",
+    "specialToday": "ساعات خاصة اليوم"
   }
 }
