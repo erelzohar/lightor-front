@@ -54,6 +54,7 @@ import EditOverlay from './components/EditOverlay';
 import { EditContext, elementForSection, elementsForPath, type EditTarget, type EditorToSite, type LayoutBlock, type SiteToEditor } from './services/editMode';
 import { legacyLayout } from './services/legacyLayout';
 import { scrollToSection } from './utils/sections';
+import { reportHandScrolling } from './services/handScroll';
 import { awaitsPreviewData } from './services/previewMode';
 import { countsHere, noteVisit } from './services/visits';
 import { outsideHostConfig, siteNameNow } from './services/site';
@@ -445,22 +446,11 @@ function MainContent() {
   }, []);
 
   // LT-513: framed, a hand scrolling in here ends the signup's scroll hint.
-  // Hands only, so the site's own scrolling to a section does not count.
-  useEffect(() => {
-    if (window.self === window.top) return;
-    const options = { passive: true, once: true } as const;
-    const tell = () => {
-      window.removeEventListener('wheel', tell);
-      window.removeEventListener('touchmove', tell);
-      postToEditor({ type: 'LT_USER_SCROLL' }, null);
-    };
-    window.addEventListener('wheel', tell, options);
-    window.addEventListener('touchmove', tell, options);
-    return () => {
-      window.removeEventListener('wheel', tell);
-      window.removeEventListener('touchmove', tell);
-    };
-  }, []);
+  // LT-764 (2026-12-08): reported all the while it goes on (throttled, the
+  // glide after the finger included), so the signup's phone screen can hide
+  // its floating buttons while the visitor scrolls. Hands only, so the site's
+  // own scrolling to a section does not count. Nothing when not framed.
+  useEffect(() => reportHandScrolling(window, () => postToEditor({ type: 'LT_USER_SCROLL' }, null)), []);
 
   useTheme(config, isPreview);
   // LT-603: once the page shows, the parts a visitor is likely to reach next
