@@ -6,7 +6,8 @@ import { WebsiteConfig } from '../../models/WebsiteConfig';
 import { AppointmentType } from '../../models/AppointmentType';
 import { ScheduleConfig } from '../../models/ScheduleConfig';
 import { getSiteJitter } from '../../services/seed';
-import { formatPrice } from '../../utils/currency';
+import { CURRENCIES, currencySymbol, formatPrice } from '../../utils/currency';
+import { productPrice } from '../../models/Product';
 import { RAW_AI_RESPONSE_SHAPE } from '../fixtures/rawAiConfig';
 
 class NoopObserver {
@@ -77,6 +78,55 @@ describe("the business's currency", () => {
   it.each(['ledger', 'priceCards'] as const)('%s stays in shekels for a site made before it', (type) => {
     page(type);
     expect(screen.getByText('₪45')).toBeTruthy();
+  });
+
+  describe('LT-760: a Canadian dollar', () => {
+    it('is one of the site currencies, read from the config', () => {
+      expect(CURRENCIES).toContain('CAD');
+      expect(WebsiteConfig.fromJSON({ ...RAW_AI_RESPONSE_SHAPE, currency: 'cad' }).currency).toBe('CAD');
+    });
+
+    it('is written with a plain "$", exactly as a US dollar, never "CA$"', () => {
+      expect(currencySymbol('CAD')).toBe('$');
+      expect(formatPrice('45', 'CAD')).toBe('$45');
+      expect(formatPrice('45', 'CAD')).toBe(formatPrice('45', 'USD'));
+      expect(formatPrice('from 20', 'CAD')).toBe('from 20');
+      expect(productPrice(12050, 'CAD')).toBe('$120.50');
+      expect(productPrice(123456700, 'CAD')).toBe(productPrice(123456700, 'USD'));
+      // The other currencies as before.
+      expect(currencySymbol('USD')).toBe('$');
+      expect(currencySymbol('ILS')).toBe('₪');
+      expect(currencySymbol(undefined)).toBe('₪');
+    });
+
+    it.each(['ledger', 'priceCards'] as const)('%s shows the prices with a plain "$"', (type) => {
+      page(type, 'CAD');
+      expect(screen.getByText('$45')).toBeTruthy();
+      expect(screen.queryByText(/CA\$|\$ CA|₪/)).toBeNull();
+    });
+
+    it('the booking calendar lists the services with a plain "$"', async () => {
+      render(
+        <Schedule
+          config={new ScheduleConfig('Book', 'Pick')}
+          workingDays={Array(7).fill('09:00-17:00') as (string | null)[]}
+          user_id="u1"
+          phone="+14165550123"
+          businessName="Glow Nails"
+          timeToCancel={0}
+          vacations={[]}
+          dateOverrides={[]}
+          appointmentTypes={SERVICES.map((s) => new AppointmentType(s._id, s.name, s.price, 'u1', String(s.durationMS)))}
+          header={{ style: 'centered' } as never}
+          headerScale={'default' as never}
+          timeZone="America/Toronto"
+          currency="CAD"
+          isPreview
+        />
+      );
+      expect(await screen.findByText(/\| \$45/)).toBeTruthy();
+      expect(screen.queryByText(/CA\$|\$ CA|₪/)).toBeNull();
+    });
   });
 
   it('the booking calendar lists the services in it', async () => {

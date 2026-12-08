@@ -1,4 +1,4 @@
-import { currencyOf, type Currency } from '../utils/currency';
+import { currencySymbol } from '../utils/currency';
 
 /**
  * LT-540: a product as the public site gets it. The config carries the few the
@@ -106,8 +106,6 @@ export const draftProducts = (summary: ProductsSummary | undefined): Product[] |
 export const productPictures = (summary: ProductsSummary | undefined): string[] =>
   (summary?.items ?? []).map((p) => p.images[0]?.url).filter((url): url is string => !!url);
 
-const SYMBOL: Record<Currency, string> = { ILS: '₪', USD: '$', EUR: '€', GBP: '£' };
-
 /** Minor units as a price: whole numbers bare, cents only when there are some. */
 export const productPrice = (price: number | undefined, currency?: unknown): string => {
   if (typeof price !== 'number') return '';
@@ -115,7 +113,7 @@ export const productPrice = (price: number | undefined, currency?: unknown): str
   const shown = Number.isInteger(major)
     ? major.toLocaleString('en-US')
     : major.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `${SYMBOL[currencyOf(currency)]}${shown}`;
+  return `${currencySymbol(currency)}${shown}`;
 };
 
 /** The categories in the order the products first use them. */
