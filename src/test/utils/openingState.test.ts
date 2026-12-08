@@ -172,6 +172,7 @@ describe('the opening state, on the business clock', () => {
     expect(openingsOf(null)).toEqual([]);
   });
 
+  // LT-768: a long loop of the business clock; on a busy CI runner it took 5.3 s twice against the 5 s default (2.6 s on a quiet one).
   it('asks again exactly when its words or today change, and never sooner than they do', () => {
     const t = ((key: string, params?: Record<string, unknown>) => `${key} ${JSON.stringify(params ?? {})}`) as never;
     const formats = formatsForPhone(IL_PHONE, 'he');
@@ -194,7 +195,7 @@ describe('the opening state, on the business clock', () => {
         }
       }
     }
-  });
+  }, 20_000);
 });
 
 describe("the booking calendar's exceptions: vacations and one-day changes", () => {
