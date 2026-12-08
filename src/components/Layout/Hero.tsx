@@ -29,6 +29,7 @@ import { OWN_DECORS, PATTERN_DECORS } from './heroes/decors';
 import { headlineFor, headlineMotionOf, splitWords } from './heroes/headline';
 import type { PatternKind } from './heroes/backdrop';
 import { part } from '../../designs/parts';
+import GradientButton from '../ui/GradientButton';
 
 // LT-603: the heroes in their own files (LT-531) come in their own parts.
 const ParallaxHero = part('heroParallax', (m) => m.default);
@@ -540,41 +541,16 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
       );
     }
 
-    // gradient (default)
+    // gradient (default). LT-759: its light moves on the compositor (ui/GradientButton).
     return (
-      <motion.a
+      <GradientButton
         href={cta.href}
-        className={`group relative inline-flex items-center justify-center px-8 py-4 bg-primary dark:bg-primary-dark text-on-primary dark:text-on-primary-dark ${btnRadius} ${w} shadow-lg hover:shadow-xl overflow-hidden`}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        aria-label={cta.label}
-      >
-        {still ? (
-          <div
-            className="absolute inset-0 bg-gradient-to-r from-primary via-accent-violet to-primary dark:from-primary-dark dark:via-accent-cyan dark:to-primary-dark"
-            aria-hidden="true"
-          />
-        ) : (<>
-          <motion.div
-            className="absolute inset-0 bg-gradient-to-r from-primary via-accent-violet to-primary dark:from-primary-dark dark:via-accent-cyan dark:to-primary-dark"
-            animate={{ backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
-            style={{ backgroundSize: '200% 100%' }}
-            aria-hidden="true"
-          />
-          <motion.div
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-            initial={{ x: '-100%' }}
-            animate={{ x: '100%' }}
-            transition={{ duration: 1.5, repeat: Infinity, repeatType: "loop", ease: "linear", repeatDelay: 3 }}
-            aria-hidden="true"
-          />
-        </>)}
-        <span className="relative text-center flex items-center justify-center gap-2">
-          <span {...ed('components.hero.cta')} className="text-center">{cta.label}</span>
-          <CtaIcon className="h-5 w-5" aria-hidden="true" />
-        </span>
-      </motion.a>
+        label={cta.label}
+        icon={<CtaIcon className="h-5 w-5" aria-hidden="true" />}
+        className={`${btnRadius} ${w}`}
+        labelAttrs={ed('components.hero.cta')}
+        still={still}
+      />
     );
   };
 

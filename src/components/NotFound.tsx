@@ -52,6 +52,11 @@ const NotFound = () => {
             transition={{
               duration: 20 + i * 5,
               repeat: Infinity,
+              // LT-759: 'mirror' draws these same-forwards-and-back moves exactly as a loop did, and keeps
+              // the fade in framer-motion's own loop: an endless fade it hands to the browser leaves an
+              // endless copy running when stopped (framer-motion 11), so the home page this page's
+              // button opens asked for every frame for good.
+              repeatType: 'mirror',
               delay: i * 5,
               ease: "linear",
             }}

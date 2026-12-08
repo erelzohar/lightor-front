@@ -49,37 +49,18 @@ const Loading: React.FC<LoadingProps> = ({ isLoading, onLoadingComplete }) => {
           transition={{ duration: 0.5 }}
         >
           <div className="relative flex flex-col items-center">
-            <motion.div
-              className="w-32 h-32 relative"
-              animate={{
-                scale: [1, 1.2, 1],
-              }}
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                repeatType: "reverse",
-                ease: [0.22, 1, 0.36, 1]
-              }}
-            >
-              <motion.div
-                className="absolute inset-0"
-                animate={{
-                  opacity: [0.5, 1, 0.5],
-                }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                  ease: "easeInOut"
-                }}
-              >
+            {/* LT-759: the logo's pulse is CSS (index.css, lt-loading-*), on the compositor: an endless
+                framer-motion fade left an endless copy running after this screen went, and the site's
+                frame loop never stopped. The same moves. */}
+            <div className="w-32 h-32 relative lt-loading-beat">
+              <div className="absolute inset-0 lt-loading-fade">
                 <img
                   src="/lightor-loading.webp"
                   alt=""
                   className="absolute inset-0 w-full h-full object-contain"
                 />
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
 
             <motion.div 
               className="mt-12 w-48"
@@ -125,19 +106,7 @@ const Loading: React.FC<LoadingProps> = ({ isLoading, onLoadingComplete }) => {
 
             {/* Animated background effects */}
             <div className="absolute inset-0 -z-10" aria-hidden="true">
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-primary/20 via-transparent to-primary-dark/20 dark:from-primary-dark/20 dark:to-primary/20 rounded-full blur-2xl"
-                animate={{
-                  scale: [1, 1.2, 1],
-                  rotate: [0, 180, 0],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                  ease: "easeInOut",
-                }}
-              />
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-transparent to-primary-dark/20 dark:from-primary-dark/20 dark:to-primary/20 rounded-full blur-2xl lt-loading-halo" />
             </div>
           </div>
         </motion.div>

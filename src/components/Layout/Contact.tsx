@@ -899,16 +899,12 @@ const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays
         className={`section-y ${plainBg} transition-colors duration-300 relative overflow-hidden`}
         aria-label={config.title || t('nav.contact')}
       >
-        <motion.div
+        {/* LT-759: still. It used to move its background-position for good, but the
+            picture is the box's own size, so no position moves it: the frame loop ran
+            every frame (and repainted the section) for nothing on screen. */}
+        <div
           className="absolute inset-0 opacity-30"
-          animate={{
-            backgroundPosition: ['0% 0%', '100% 100%'],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            repeatType: "reverse"
-          }}
+          data-testid="contact-glow"
           style={{
             // Glow follows the site's palette — this was a hardcoded violet
             // that ignored the configured colors entirely.

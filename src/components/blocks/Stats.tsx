@@ -16,7 +16,9 @@ interface Props { items: StatItem[]; tone?: SectionTone; /** LT-243: `blocks.<id
  * a section added empty used to draw nothing at all.
  * LT-759: the numbers count as the stats' 'count' look does (CountNumber,
  * LT-758 round 4), one a beat after another: thousands and decimals too, in a
- * box that never changes size, ending on the owner's text as written. Held
+ * box whose height never changes while it counts and whose width nearly holds
+ * (the site fonts' digits are not all one width, so a figure can widen by a
+ * few pixels mid-count), ending on the owner's text as written. Held
  * still (less motion, the menu's "stop animations") a figure stands as
  * written, as one that is not one plain number ("24/7") or a year always does.
  */

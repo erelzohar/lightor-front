@@ -392,6 +392,24 @@ html[data-heading-accent="none"] .heading-accent {
   .lt-sway, .lt-cap-in, .lt-float { animation: none; }
   .lt-orbit { animation-play-state: paused; }
 }
+/* LT-759: the default main button's light ('gradient', ui/GradientButton) on the compositor, a
+   transform only (framer-motion moved it from script on every frame before): it crosses the button
+   left to right in 1.5 s, then waits 3 s off it, linear, as it did. Physical, as framer-motion's
+   slide was: the same in both page directions. Off screen and in a hidden tab it waits (useAwake). */
+.lt-cta-sheen { animation: lt-cta-sheen 4.5s linear infinite; }
+[data-asleep] > .lt-cta-sheen { animation-play-state: paused; }
+@keyframes lt-cta-sheen { 0% { transform: translateX(-100%); } 33.3333%, 100% { transform: translateX(100%); } }
+/* LT-759: the loading screen's pulse (Loading.tsx), on the compositor. In framer-motion 11 an endless
+   fade it hands to the browser leaves an endless copy of itself running when it is stopped: when the
+   screen gave way to the site, the frame loop asked for every frame of the visit. The same moves: the
+   logo grows to 1.2x and back and fades from half to full and back every 1.5 s, the glow behind it
+   grows and turns half a turn and back every 3 s, each the other way round on its way back. */
+@keyframes lt-loading-beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+@keyframes lt-loading-fade { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes lt-loading-halo { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.2) rotate(180deg); } }
+.lt-loading-beat { animation: lt-loading-beat 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate; }
+.lt-loading-fade { animation: lt-loading-fade 1.5s ease-in-out infinite alternate; }
+.lt-loading-halo { animation: lt-loading-halo 3s ease-in-out infinite alternate; }
 .lt-pattern { background-image: repeating-linear-gradient(45deg, rgb(var(--color-primary) / 0.07) 0 2px, transparent 2px 16px); }
 .dark .lt-pattern { background-image: repeating-linear-gradient(45deg, rgb(var(--color-primary-dark) / 0.09) 0 2px, transparent 2px 16px); }
 

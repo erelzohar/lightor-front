@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState, type RefObject } from 'react';
 import { Quote } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { revealVariants } from '../../services/reveal';
@@ -51,6 +51,32 @@ const LEGACY_VARIANTS = {
   },
 };
 
+/**
+ * LT-759: whether `ref` can be seen (on screen, in a shown tab), watched only
+ * while `watching`; true until the first answer, so a piece on screen starts
+ * at once.
+ */
+const useSeen = (ref: RefObject<Element>, watching: boolean): boolean => {
+  const [seen, setSeen] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !watching) return;
+    let inView = true;
+    const apply = () => setSeen(inView && !document.hidden);
+    const io = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; apply(); })
+      : null;
+    io?.observe(el);
+    document.addEventListener('visibilitychange', apply);
+    apply();
+    return () => {
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', apply);
+    };
+  }, [ref, watching]);
+  return seen;
+};
+
 const Testimonials: React.FC<TestimonialsProps> = ({ config, tone, layout = 'cards', header, headerScale, reveal }) => {
   const { editing } = useEdit();
   const ed = (path: string) => editAttrs(editing, path);
@@ -64,7 +90,12 @@ const Testimonials: React.FC<TestimonialsProps> = ({ config, tone, layout = 'car
   const still = useStill();
   const [hovered, setHovered] = useState(false);
   const [picked, setPicked] = useState(false);
-  const rotating = layout === 'spotlight' && count >= 2 && !editing && !still && !hovered && !picked;
+  const turning = layout === 'spotlight' && count >= 2 && !editing && !still && !hovered && !picked;
+  // LT-759: it waits while it cannot be seen (scrolled away, a hidden tab): each turn is a
+  // framer-motion fade, and the page asked for frames for voices nobody saw.
+  const spotRef = useRef<HTMLElement>(null);
+  const seen = useSeen(spotRef, turning);
+  const rotating = turning && seen;
   useEffect(() => {
     // LT-243: held still in the site editor, so the owner can point at a voice.
     if (!rotating) return;
@@ -109,6 +140,7 @@ const Testimonials: React.FC<TestimonialsProps> = ({ config, tone, layout = 'car
     const item = config.items[spot % Math.max(count, 1)];
     return (
       <section
+        ref={spotRef}
         id="testimonials"
         className={`section-y ${TONE_BG[tone]} transition-colors duration-300`}
         onMouseEnter={() => setHovered(true)}
@@ -120,7 +152,7 @@ const Testimonials: React.FC<TestimonialsProps> = ({ config, tone, layout = 'car
           <SectionHeading titlePath="components.testimonials.title" title={config.title} variant={header} scale={headerScale} mb="mb-12" />
           <Quote className="h-10 w-10 text-primary-readable dark:text-primary-dark-readable mx-auto mb-8" aria-hidden="true" />
           {/* Announced only when the visitor turns it, not every 6 s. */}
-          <div className="min-h-[10rem]" aria-live={rotating ? 'off' : 'polite'}>
+          <div className="min-h-[10rem]" aria-live={turning ? 'off' : 'polite'}>
             <AnimatePresence mode="wait">
               <motion.figure
                 key={spot}
