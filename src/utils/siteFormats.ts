@@ -10,14 +10,28 @@ import { zonedParts } from './businessTime';
  * noon "12:00 PM") on every time a visitor reads, in every language, and the
  * month before the day in English (`en-US`) and Spanish (`es-US`); any other
  * language keeps its own way of writing the date. Everyone else sees exactly
- * what each place showed before.
+ * what each place showed before. LT-760: a Canadian business gets exactly
+ * what an American one gets in that language, except in French, where it
+ * gets what a business outside the United States gets.
  *
  * Display only: the "HH:MM" strings, ranges and timestamps stay the data they
  * are (a slot's key, what a booking sends, `workingDays`).
  */
 
-/** The one place that says which countries write times the American way. */
-export const usesAmericanFormats = (country: PhoneCountry | null | undefined): boolean => country === 'US';
+/**
+ * The one place that says which sites write times the American way: an
+ * American business in every language; LT-760: a Canadian business in every
+ * language but French (in French it writes as any business outside the
+ * United States always did: the 24-hour clock, the day before the month).
+ * With no language a Canadian business is not American: nothing tells it is
+ * not French.
+ */
+export const usesAmericanFormats = (country: PhoneCountry | null | undefined, language?: string | null): boolean => {
+  if (country === 'US') return true;
+  if (country !== 'CA') return false;
+  const lang = (language ?? '').toLowerCase().split('-')[0];
+  return !!lang && lang !== 'fr';
+};
 
 /** Hebrew and Arabic pages read right to left. */
 const RTL = new Set(['he', 'ar']);
@@ -78,7 +92,7 @@ export interface SiteFormats {
 
 /** The formats of a site whose country is `country`, read in `language`. */
 export const siteFormats = (country: PhoneCountry | null | undefined, language: string): SiteFormats => {
-  const american = usesAmericanFormats(country);
+  const american = usesAmericanFormats(country, language);
   const rtl = RTL.has(language);
   const shown = (text: string): string => (american && rtl ? isolate(text) : text);
   const clock = (hhmm: string): string => {

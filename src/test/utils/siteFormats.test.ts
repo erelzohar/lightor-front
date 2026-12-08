@@ -115,3 +115,68 @@ describe('any other site keeps what it showed', () => {
     expect(siteFormats('IL', 'en').hours('', false)).toBe('');
   });
 });
+
+/**
+ * LT-760 - a Canadian business: in French exactly what a business outside
+ * the United States gets; in any other language exactly what an American one
+ * gets in that language.
+ */
+describe('a Canadian site', () => {
+  const TORONTO = '+14165550123';
+  const MONTREAL = '+15145550123';
+  const NEW_YORK = '+12125550123';
+
+  it('is American in every language but French', () => {
+    for (const language of LANGUAGES) {
+      expect(usesAmericanFormats('CA', language)).toBe(language !== 'fr');
+      // The United States and Israel as before, whatever the language.
+      expect(usesAmericanFormats('US', language)).toBe(true);
+      expect(usesAmericanFormats('IL', language)).toBe(false);
+    }
+    expect(usesAmericanFormats('CA', 'fr-CA')).toBe(false);
+    expect(usesAmericanFormats('CA', 'en-CA')).toBe(true);
+    // No language: nothing tells it is not French.
+    expect(usesAmericanFormats('CA')).toBe(false);
+    expect(usesAmericanFormats('CA', '')).toBe(false);
+  });
+
+  it('follows the business phone: Toronto and Montreal by the language, New York always', () => {
+    for (const phone of [TORONTO, MONTREAL]) {
+      expect(formatsForPhone(phone, 'en').american).toBe(true);
+      expect(formatsForPhone(phone, 'fr').american).toBe(false);
+    }
+    expect(formatsForPhone(NEW_YORK, 'en').american).toBe(true);
+    expect(formatsForPhone(NEW_YORK, 'fr').american).toBe(true);
+    expect(formatsForPhone('+972501234567', 'fr').american).toBe(false);
+  });
+
+  it('in any language but French, gets exactly what an American site gets', () => {
+    const ms = Date.UTC(2026, 11, 2, 20, 0);
+    for (const language of ['he', 'en', 'ar', 'es']) {
+      const ca = formatsForPhone(TORONTO, language);
+      const us = formatsForPhone(NEW_YORK, language);
+      expect(ca.hour12).toBe(us.hour12);
+      expect(ca.clock('15:00')).toBe(us.clock('15:00'));
+      expect(ca.momentClock(ms, 'America/Toronto')).toBe(us.momentClock(ms, 'America/Toronto'));
+      expect(ca.hours('09:00-17:00', true)).toBe(us.hours('09:00-17:00', true));
+      for (const today of ['he-IL', 'en-GB', 'ar-SA', 'es-ES']) expect(ca.dateLocale(today)).toBe(us.dateLocale(today));
+    }
+    expect(formatsForPhone(TORONTO, 'en').clock('15:00')).toBe('3:00 PM');
+    expect(formatsForPhone(TORONTO, 'en').dateLocale('en-GB')).toBe('en-US');
+    expect(formatsForPhone(MONTREAL, 'es').dateLocale('es-ES')).toBe('es-US');
+  });
+
+  it('in French, gets exactly what an Israeli site gets: the 24-hour clock, the day before the month', () => {
+    const ca = formatsForPhone(MONTREAL, 'fr');
+    const il = formatsForPhone('+972501234567', 'fr');
+    expect(ca.hour12).toBe(false);
+    expect(ca.clock('15:00')).toBe('15:00');
+    expect(ca.clock('15:00')).toBe(il.clock('15:00'));
+    expect(ca.momentClock(Date.UTC(2026, 11, 2, 20, 0), 'America/Toronto')).toBe('15:00');
+    expect(ca.dateLocale('fr-FR')).toBe('fr-FR');
+    expect(ca.hours('09:00-17:00', true)).toBe(il.hours('09:00-17:00', true));
+    expect(ca.hours('09:00-17:00', false)).toBe(il.hours('09:00-17:00', false));
+    // An American site in French keeps its 12-hour clock, as before.
+    expect(formatsForPhone(NEW_YORK, 'fr').clock('15:00')).toBe('3:00 PM');
+  });
+});
