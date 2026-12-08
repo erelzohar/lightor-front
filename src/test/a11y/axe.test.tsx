@@ -329,6 +329,34 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
     }
   });
 
+  it("LT-758 (round 4)'s highlights that turn over, tilt and fan, moving and held still", async () => {
+    const features = [
+      { icon: 'Star', title: 'Fast', description: 'Quick' }, { icon: 'Heart', title: 'Kind', description: 'Warm', image: 'kind.webp' },
+      { icon: 'Clock', title: 'On time', description: 'Always' }, { icon: 'MapPin', title: 'Near', description: 'Close by' },
+    ];
+    const configs = () => ['flip', 'tilt', 'fan'].map((variant) => {
+      const config = fullConfig([{ type: 'features', variant }]);
+      config.components.about.features = features;
+      return [variant, config] as const;
+    });
+    for (const [label, config] of configs()) {
+      const { container, unmount } = render(<ComposedPage config={config} jitter={getSiteJitter('axe')} isPreview />);
+      expect([label, ...(await violationsIn(container))]).toEqual([label]);
+      unmount();
+    }
+    const matchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} })) as unknown as typeof window.matchMedia;
+    try {
+      for (const [label, config] of configs()) {
+        const { container, unmount } = render(<ComposedPage config={config} jitter={getSiteJitter('axe')} isPreview />);
+        expect([`${label} still`, ...(await violationsIn(container))]).toEqual([`${label} still`]);
+        unmount();
+      }
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  });
+
   it('every navbar style, with the phone menu open', async () => {
     for (const navbarStyle of ['floating', 'solid', 'transparent', 'minimal', 'centered', 'pill', 'split']) {
       const config = fullConfig([{ type: 'hero' }, { type: 'gallery' }, { type: 'contact' }]);

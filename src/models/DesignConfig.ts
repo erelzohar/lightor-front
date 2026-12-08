@@ -52,7 +52,9 @@ export type ImageTreatment = 'rounded' | 'circle' | 'arch' | 'blob';
 // LT-583: 'orbs' (atelier's own highlights): each one under a round medallion with a ring.
 // LT-588: 'stack' (electric's own, paid): a list of the highlights, each showing its picture through a shaped mask.
 // LT-744: 'deal' (paid): the highlights dealt like cards into a grid as the page scrolls.
-export type AboutLayout = 'cards' | 'split' | 'band' | 'manifesto' | 'wall' | 'timeline' | 'sticky' | 'bento' | 'orbs' | 'stack' | 'deal';
+// LT-758 (round 4, Erel's picks, all free): 'flip' (cards that turn over to their words), 'tilt' (tiles that
+// turn toward a mouse), 'fan' (their pictures popping in as a fanned stack, the chosen one's words beside it).
+export type AboutLayout = 'cards' | 'split' | 'band' | 'manifesto' | 'wall' | 'timeline' | 'sticky' | 'bento' | 'orbs' | 'stack' | 'deal' | 'flip' | 'tilt' | 'fan';
 // LT-126: 'bento' (mosaic of mixed tile sizes), 'scroller' (auto-scrolling cinematic strip), 'spotlight' (one featured tile + thumbs).
 // LT-169: 'carousel' is the one-frame-at-a-time slideshow (arrows, dots,
 // swipe) — once the legacy `isGrid: false` mode, now a layout like the rest.

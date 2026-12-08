@@ -41,11 +41,16 @@ import { googleMapsHref } from '../../utils/navigation';
 import WazeLink from '../WazeLink';
 import { part } from '../../designs/parts';
 import { MAX_CARDS, MIN_CARDS } from './deal';
+import { canFan } from './fanned';
 
 // LT-603: the stack of pictures (LT-588) comes in its own part.
 const FeatureStack = part('featureStack', (m) => m.default);
 // LT-744: the highlights dealt like cards as the page scrolls (Erel's card deal).
 const FeatureDeal = part('featureDeal', (m) => m.default);
+// LT-758 (round 4, Erel's picks): cards that turn over, tiles that tilt toward a mouse, pictures fanned.
+const FeatureFlip = part('featureFlip', (m) => m.default);
+const FeatureTilt = part('featureTilt', (m) => m.default);
+const FeatureFan = part('featureFan', (m) => m.default);
 
 // Feature icons are stored in the config by name. LT-670: MapPin, Phone and Mail
 // too - the AI's lists have always offered them, and a highlight about the
@@ -99,7 +104,7 @@ interface AboutProps {
   /** LT-115: painted background tone — the seeded order shuffle keeps tones
    *  position-stable, so a reordered About may paint 'bg'. Default = legacy. */
   tone?: 'bg' | 'surface';
-  /** LT-588: the site's pictures, for highlights that show one each and have none of their own. */
+  /** LT-588: the site's pictures, for highlights that show one each and have none of their own (the stack; LT-758 the fan). */
   pictures?: string[];
   /** LT-744: the dealt cards' line (the features block's own title) and where the editor finds it. */
   featuresTitle?: string;
@@ -306,6 +311,9 @@ const About: React.FC<AboutProps> = ({ config, websiteConfig, layout = 'cards', 
   // LT-107: numbered / roman markers replace the icon inside each feature
   // block builder — the ledger look (industrial) and the classical practice
   // list (heritage) from the vibe canvas.
+  // LT-758 (round 4): the mark's text alone, for the looks that draw it themselves (none with icons).
+  const markText = (index: number): string | undefined => (featureStyle === 'icons' ? undefined
+    : featureStyle === 'roman' ? (ROMAN_NUMERALS[index] ?? String(index + 1)) : String(index + 1).padStart(2, '0'));
   const featureMark = (index: number, sizeClass: string) => (
     <span
       className={`font-bold tracking-widest text-primary-readable dark:text-primary-dark-readable ${sizeClass}`}
@@ -668,6 +676,24 @@ const About: React.FC<AboutProps> = ({ config, websiteConfig, layout = 'cards', 
                   title={featuresTitle?.trim() || t('about.deal_title')}
                   titlePath={featuresTitlePath}
                 />
+              ) : featureTiles)}
+              {visitOn && renderVisitCard()}
+            </>
+          ) : layout === 'flip' || layout === 'tilt' ? (
+            // LT-758 (round 4): the highlights as cards that turn over to their words, or tiles that tilt toward a mouse.
+            <>
+              {paragraphs()}
+              {showPart('features') && (layout === 'flip'
+                ? <FeatureFlip features={config.features.map((f, i) => ({ title: f.title, description: f.description, Icon: FEATURE_ICONS[f.icon] ?? Star, mark: markText(i) }))} />
+                : <FeatureTilt features={config.features.map((f, i) => ({ title: f.title, description: f.description, image: f.image, Icon: FEATURE_ICONS[f.icon] ?? Star, mark: markText(i) }))} />)}
+              {visitOn && renderVisitCard()}
+            </>
+          ) : layout === 'fan' ? (
+            // LT-758 (round 4): their pictures fanned; three highlights with a picture or more (six at most), else the tiles.
+            <>
+              {paragraphs()}
+              {showPart('features') && (canFan(config.features, pictures) ? (
+                <FeatureFan features={config.features.map((f) => ({ title: f.title, description: f.description, image: f.image, Icon: FEATURE_ICONS[f.icon] ?? Star }))} pictures={pictures} />
               ) : featureTiles)}
               {visitOn && renderVisitCard()}
             </>

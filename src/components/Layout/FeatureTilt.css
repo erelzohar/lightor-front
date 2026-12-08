@@ -1,0 +1,28 @@
+/* LT-758 (round 4) 'tilt' (FeatureTilt.tsx). What moves is the tile's transform
+   only, eased by a CSS transition (quick while the mouse moves over it, slower
+   as it settles flat); the colours are the site's tokens as channels; no
+   backdrop blur on a tile that turns (the glass cards' blur is left out). */
+
+.lt-tilt-card {
+  border-radius: var(--radius-card, 1rem);
+  background: rgb(var(--color-light-surface));
+  box-shadow: var(--card-shadow, none);
+  border: var(--card-border-width, 0px) solid var(--card-border-color, transparent);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dark .lt-tilt-card { background: rgb(var(--color-dark-surface)); }
+.lt-tilt-card[data-tilting] {
+  transition-duration: 0.18s;
+  transition-timing-function: ease-out;
+}
+
+/* The top panel: 16:9 from its width (no aspect-ratio needed), the site's colour behind the icon. */
+.lt-tilt-panel {
+  padding-top: 56%;
+  background: rgb(var(--color-primary) / 0.1);
+  color: rgb(var(--color-primary-readable));
+}
+.dark .lt-tilt-panel {
+  background: rgb(var(--color-primary-dark) / 0.15);
+  color: rgb(var(--color-primary-dark-readable));
+}

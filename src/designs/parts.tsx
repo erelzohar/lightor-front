@@ -81,6 +81,10 @@ export const PARTS = {
   featureStack: () => import('../components/Layout/FeatureStack'),
   // LT-744: the highlights dealt like cards as the page scrolls (Erel's card deal).
   featureDeal: () => import('../components/Layout/FeatureDeal'),
+  // LT-758 (round 4): the highlights as cards that turn over, tiles that tilt toward a mouse, pictures fanned.
+  featureFlip: () => import('../components/Layout/FeatureFlip'),
+  featureTilt: () => import('../components/Layout/FeatureTilt'),
+  featureFan: () => import('../components/Layout/FeatureFan'),
   editorialQuotes: () => import('../components/Layout/EditorialQuotes'),
   // LT-744: the footer the page slides up off (Erel's cinematic footer).
   footerCurtain: () => import('../components/Layout/FooterCurtain'),
@@ -231,6 +235,8 @@ const BLOG_PAGE_PARTS: Record<string, PartKey> = { grid: 'blogGrid', tagged: 'bl
 const BLOG_SECTION_PARTS: Record<string, PartKey> = { article: 'blogArticles', carousel: 'blogCarousel' };
 // LT-758 (round 3): the main button's looks drawn by HeroButtons.
 const HERO_BUTTONS = new Set(['arrow', 'shimmer', 'pulse']);
+// The highlights' looks in their own parts (the rest are About's own).
+const FEATURE_PARTS: Record<string, PartKey> = { stack: 'featureStack', deal: 'featureDeal', flip: 'featureFlip', tilt: 'featureTilt', fan: 'featureFan' };
 const BLOCK_PARTS: Record<string, PartKey> = {
   ticker: 'ticker', announcement: 'announcement', manifesto: 'manifesto', stats: 'stats', pullQuote: 'pullQuote',
   process: 'process', priceCards: 'priceCards', hours: 'hours', photoPair: 'photoPair', beforeAfter: 'beforeAfter',
@@ -328,9 +334,9 @@ export const partsFor = (config: WebsiteConfig | null | undefined, pathname = '/
     for (const k of pages) (page === 'blog' || page === 'post' ? now : soon).add(k);
   }
 
-  // Features as a stack of pictures (LT-588) or dealt cards (LT-744), quotes as an editorial spread.
-  if (design.aboutLayout === 'stack' || shown.some((b) => b.type === 'features' && b.variant === 'stack')) now.add('featureStack');
-  if (design.aboutLayout === 'deal' || shown.some((b) => b.type === 'features' && b.variant === 'deal')) now.add('featureDeal');
+  // Features as a stack of pictures (LT-588), dealt cards (LT-744), cards that turn over, tilting tiles or
+  // fanned pictures (LT-758), quotes as an editorial spread.
+  for (const v of variantsOf('features', design.aboutLayout)) if (FEATURE_PARTS[v]) now.add(FEATURE_PARTS[v]);
   if (variantsOf('quote', design.testimonialsLayout).has('editorial')) now.add('editorialQuotes');
 
   // LT-744: the curtain footer, drawn under every page of the site (its own look, else the design's).

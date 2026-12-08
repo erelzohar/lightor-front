@@ -1,0 +1,71 @@
+/* LT-758 (round 4) 'fan' (FeatureFan.tsx). Each card is placed by transforms
+   alone (its offset in its own widths, --k, and its tilt, --r), so what moves
+   is a transform or an opacity, CSS transitions on the compositor. The cards'
+   frame is the light surface, as prints, in both themes. */
+
+.lt-fan-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 0;
+  overflow: hidden;
+  border: 6px solid rgb(var(--color-light-surface));
+  border-radius: min(var(--radius-card, 1rem), 1rem);
+  background: rgb(var(--color-light-surface));
+  box-shadow: 0 22px 40px -16px rgb(0 0 0 / 0.45);
+  transform: translate(-50%, -50%) translateX(calc(var(--k) * 100%)) rotate(calc(var(--r) * 1deg));
+  transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.3s ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The chosen one: straight, a little larger and forward. */
+.lt-fan-card.lt-fan-on {
+  transform: translate(-50%, -50%) translateX(calc(var(--k) * 100%)) translateY(-3%) scale(1.08);
+}
+.lt-fan-card:focus-visible {
+  outline: 3px solid rgb(var(--color-primary-readable));
+  outline-offset: 3px;
+}
+.dark .lt-fan-card:focus-visible { outline-color: rgb(var(--color-primary-dark-readable)); }
+
+/* Before the section is in view: each card small and unseen at its place, unturned. */
+.lt-fan[data-stage='waiting'] .lt-fan-card {
+  opacity: 0;
+  transform: translate(-50%, -50%) translateX(calc(var(--k) * 100%)) scale(0.2);
+}
+/* The pop-in: one a tenth of a second after another (the reference's stagger). */
+.lt-fan[data-stage='entering'] .lt-fan-card { transition-delay: calc(var(--i) * 100ms); }
+
+@media (max-width: 639.98px) {
+  .lt-fan-card { border-width: 4px; }
+}
+
+/* A card with no picture: its icon on the site's colour. */
+.lt-fan-tint {
+  background: rgb(var(--color-primary) / 0.14);
+  color: rgb(var(--color-primary-readable));
+}
+.dark .lt-fan-tint {
+  background: rgb(var(--color-primary-dark) / 0.18);
+  color: rgb(var(--color-primary-dark-readable));
+}
+
+/* The chosen one's words: the others unseen in the same cell. The words going fade out first, then the
+   words coming fade in, so two never show over each other. */
+.lt-fan-words {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0s linear 0.15s;
+}
+.lt-fan-words-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease 0.15s, visibility 0s linear 0.15s;
+}
+
+/* Held still and in the editor: the pictures laid flat, 4:3 from their width. */
+.lt-fan-flat {
+  padding-top: 75%;
+  border-radius: var(--radius-card, 1rem);
+  background: rgb(var(--color-light-surface));
+}
+.dark .lt-fan-flat { background: rgb(var(--color-dark-surface)); }

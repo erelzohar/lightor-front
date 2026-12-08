@@ -65,7 +65,7 @@ const LogoMark = part('logoMark', (m) => m.default);
 const SocialTiles = part('social', (m) => m.default);
 
 const INTRO_LAYOUT: Record<string, AboutLayout> = { plain: 'cards', manifesto: 'manifesto', columns: 'wall' };
-const FEATURES_LAYOUT: Record<string, AboutLayout> = { tiles: 'cards', band: 'band', wall: 'wall', timeline: 'timeline', sticky: 'sticky', bento: 'bento', orbs: 'orbs', stack: 'stack', deal: 'deal' };
+const FEATURES_LAYOUT: Record<string, AboutLayout> = { tiles: 'cards', band: 'band', wall: 'wall', timeline: 'timeline', sticky: 'sticky', bento: 'bento', orbs: 'orbs', stack: 'stack', deal: 'deal', flip: 'flip', tilt: 'tilt', fan: 'fan' };
 
 /**
  * LT-133 (Composer phase 1): renders a stored `blocks` array through the
@@ -138,7 +138,7 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
             flipSplit={jitter.flipAboutSplit}
             parts={[b.type]}
             sectionId={b.type === 'intro' ? 'about' : `about-${b.type}`}
-            pictures={layout === 'stack' ? [...(c?.portfolio?.items ?? []).map((item) => item.url).filter(Boolean), ...(c?.hero?.heroImageSrc ? [c.hero.heroImageSrc] : [])] : undefined}
+            pictures={layout === 'stack' || layout === 'fan' ? [...(c?.portfolio?.items ?? []).map((item) => item.url).filter(Boolean), ...(c?.hero?.heroImageSrc ? [c.hero.heroImageSrc] : [])] : undefined}
             // LT-744: the dealt cards' line is the block's own title, which the editor writes there.
             featuresTitle={b.type === 'features' && typeof p.title === 'string' ? p.title : undefined}
             featuresTitlePath={b.type === 'features' ? `blocks.${b.id}.props.title` : undefined}
