@@ -78,6 +78,21 @@ describe('the open phone countries', () => {
     await expect(loadPhoneCountries()).resolves.toEqual(['IL', 'US']);
   });
 
+  it('LT-760: adds Canada when the API opens it, after the United States', async () => {
+    mock.onGet(url).reply(200, { success: true, data: { home: 'IL', abroad: ['US', 'CA'] } });
+    await expect(loadPhoneCountries()).resolves.toEqual(['IL', 'US', 'CA']);
+  });
+
+  it('LT-760: keeps the order Israel, the United States, Canada, whatever order the API names them in', async () => {
+    mock.onGet(url).reply(200, { success: true, data: { home: 'IL', abroad: ['CA', 'GB', 'US', 'CA'] } });
+    await expect(loadPhoneCountries()).resolves.toEqual(['IL', 'US', 'CA']);
+  });
+
+  it('LT-760: Canada alone abroad', async () => {
+    mock.onGet(url).reply(200, { success: true, data: { home: 'IL', abroad: ['CA'] } });
+    await expect(loadPhoneCountries()).resolves.toEqual(['IL', 'CA']);
+  });
+
   describe('where a text reaches (LT-716)', () => {
     it('is not named before anything is asked: every country keeps its switch', () => {
       expect(smsCountriesNow()).toBeNull();

@@ -20,6 +20,13 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 
 const LEGAL = 'https://lightor.app';
 
+/**
+ * The countries whose numbers agree to texts on this line: the United States
+ * (LT-687) and, LT-760, Canada, whose numbers share +1 and the same carriers'
+ * rules. The wording stays the one line for both.
+ */
+export const asksTextConsent = (country: string | null | undefined): boolean => country === 'US' || country === 'CA';
+
 /** The two pages' sections on text messages: Hebrew for a Hebrew site, English for every other language. */
 export const textConsentLinks = (language: string): { terms: string; privacy: string } => {
   const section = language === 'he' ? 'he-sms' : 'en-sms';

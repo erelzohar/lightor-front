@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import axios from 'axios';
 import globals from './globals';
-import { HOME_COUNTRY, isPhoneCountry, type PhoneCountry } from '../utils/phone';
+import { HOME_COUNTRY, PHONE_COUNTRIES, type PhoneCountry } from '../utils/phone';
 
 /**
  * LT-677: the countries a phone field on the site offers. Israel always;
@@ -47,8 +47,9 @@ const set = (next: readonly PhoneCountry[], nextTextable: readonly string[] | nu
 const listOf = (data: unknown): readonly PhoneCountry[] => {
   const abroad = (data as { data?: { abroad?: unknown } } | null)?.data?.abroad;
   if (!Array.isArray(abroad)) return HOME_ONLY;
-  const open = abroad.filter(isPhoneCountry).filter((code) => code !== HOME_COUNTRY);
-  return open.length ? [HOME_COUNTRY, ...new Set(open)] : HOME_ONLY;
+  // LT-760: in this app's own order (Israel, the United States, Canada), whatever order the API names them in.
+  const open = PHONE_COUNTRIES.filter((code) => code !== HOME_COUNTRY && abroad.includes(code));
+  return open.length ? [HOME_COUNTRY, ...open] : HOME_ONLY;
 };
 
 /** Where a text reaches, as the API named it: Israel always, then two-letter codes. Null when it named none. */

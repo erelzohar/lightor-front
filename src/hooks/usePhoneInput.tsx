@@ -5,6 +5,7 @@ import { textReaches, usePhoneCountries, useSmsCountries } from '../services/pho
 import {
   HOME_COUNTRY,
   dialCode,
+  numberCountry,
   phoneExample,
   readPhone,
   retypePhone,
@@ -105,7 +106,9 @@ export function usePhoneInput({ text, onText, sitePhone, active = true, anyPlus 
   // code, or simply having typed. Until then the field follows the site.
   const [chosen, setChosen] = useState<PhoneCountry | null>(null);
   const home = siteCountry(sitePhone);
-  const country = chosen ?? (open.includes(home) ? home : HOME_COUNTRY);
+  const picked = chosen ?? (open.includes(home) ? home : HOME_COUNTRY);
+  // LT-760: a whole +1 number is the country its area code says, when that one is open.
+  const country = numberCountry(text, picked, open);
   // A value put in from outside may be of a country the API did not name
   // (or has not named yet): the field offers it too, so it can be read.
   const countries = useMemo(() => (open.includes(country) ? open : [...open, country]), [open, country]);

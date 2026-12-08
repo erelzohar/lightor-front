@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
+  CANADA_AREA_CODES,
   PHONE_COUNTRIES,
+  numberCountry,
   dialCode,
   displayPhone,
   isMobile,
@@ -26,13 +28,17 @@ import {
  */
 
 describe('the countries this app knows', () => {
-  it('are Israel and the US, Israel first', () => {
-    expect(PHONE_COUNTRIES).toEqual(['IL', 'US']);
+  // LT-760: Canada joined (it was 'IL', 'US' and isPhoneCountry('CA') false).
+  it('are Israel, the US and Canada, Israel first', () => {
+    expect(PHONE_COUNTRIES).toEqual(['IL', 'US', 'CA']);
     expect(dialCode('IL')).toBe('972');
     expect(dialCode('US')).toBe('1');
+    expect(dialCode('CA')).toBe('1');
     expect(phoneExample('US')).toBe('(212) 555-0123');
+    expect(phoneExample('CA')).toBe('(416) 555-0123');
     expect(isPhoneCountry('US')).toBe(true);
-    expect(isPhoneCountry('CA')).toBe(false);
+    expect(isPhoneCountry('CA')).toBe(true);
+    expect(isPhoneCountry('GB')).toBe(false);
     expect(isPhoneCountry('toString')).toBe(false);
     expect(isPhoneCountry(undefined)).toBe(false);
   });
@@ -243,5 +249,107 @@ describe('an example number inside a sentence', () => {
   it('is kept whole and left to right by isolate marks, so Hebrew and Arabic do not swap its halves', () => {
     expect(phoneExampleInText('US')).toBe('⁦(212) 555-0123⁩');
     expect(phoneExampleInText('IL')).toBe('⁦0501234567⁩');
+  });
+});
+
+/**
+ * LT-760 - Canada shares +1 with the United States: its area codes tell the
+ * two apart. A Canadian number is written as an American one; a field moves
+ * to Canada for one when Canada is open and refuses it while it is not.
+ */
+describe('Canada', () => {
+  const TORONTO = '+14165550123';
+  const MONTREAL = '+15145550123';
+  const NEW_YORK = '+12125550123';
+  const US_ONLY = ['IL', 'US'] as const;
+  const ALL = ['IL', 'US', 'CA'] as const;
+
+  it("the area codes are libphonenumber-js 1.12.34's, as generated 2026-12-08", () => {
+    expect([...CANADA_AREA_CODES].join(',')).toBe(
+      '204,226,236,249,250,257,263,289,306,343,354,365,367,368,382,403,416,418,428,431,437,438,450,468,474,506,514,519,548,579,581,584,587,600,604,613,622,633,639,647,672,683,705,709,742,753,778,780,782,807,819,825,867,873,879,902,905,942',
+    );
+  });
+
+  it.each([
+    [TORONTO, 'CA'],
+    [MONTREAL, 'CA'],
+    ['+1 (416) 555-0123', 'CA'],
+    ['0014165550123', 'CA'],
+    [NEW_YORK, 'US'],
+    ['+13105550123', 'US'],
+    // Not a whole North American number: +1 stays American, as before.
+    ['+1416555012', 'US'],
+    // A Caribbean area code is no Canadian one: American, as before.
+    ['+18765550123', 'US'],
+    ['+972501234567', 'IL'],
+    ['0501234567', 'IL'],
+  ])('the country of %s is %s', (raw, country) => {
+    expect(phoneCountryOf(raw)).toBe(country);
+  });
+
+  it("a Toronto business's site is Canadian, a New York one's American", () => {
+    expect(siteCountry(TORONTO)).toBe('CA');
+    expect(siteCountry(MONTREAL)).toBe('CA');
+    expect(siteCountry(NEW_YORK)).toBe('US');
+    expect(siteCountry('+972501234567')).toBe('IL');
+  });
+
+  it('a Canadian number is read, shown and dialled as an American one', () => {
+    expect(toE164('(416) 555-0123', 'CA')).toBe(TORONTO);
+    expect(toE164('1 514 555 0123', 'CA')).toBe(MONTREAL);
+    expect(displayPhone(TORONTO)).toBe('(416) 555-0123');
+    expect(displayPhone(MONTREAL)).toBe('(514) 555-0123');
+    expect(telHref(TORONTO)).toBe(`tel:${TORONTO}`);
+    expect(isMobile(TORONTO)).toBe(true);
+    expect(whatsAppHref(MONTREAL)).toBe('https://wa.me/15145550123');
+    expect(phoneEntryOf(TORONTO)).toEqual({ country: 'CA', text: '(416) 555-0123' });
+    expect(phoneExampleInText('CA')).toBe('⁦(416) 555-0123⁩');
+  });
+
+  it('the Canadian chip types as the American one', () => {
+    expect(typePhone('4165550123', 'CA', ALL)).toEqual({ text: '(416) 555-0123', country: 'CA' });
+    expect(typePhone('416', 'CA', ALL)).toEqual({ text: '416', country: 'CA' });
+    expect(retypePhone('5145550123', 'CA')).toBe('(514) 555-0123');
+  });
+
+  it('with Canada open, a whole Canadian number under the US chip moves the chip to Canada, and the reverse', () => {
+    expect(typePhone('4165550123', 'US', ALL)).toEqual({ text: '(416) 555-0123', country: 'CA' });
+    expect(typePhone('(514) 555-0123', 'US', ALL)).toEqual({ text: '(514) 555-0123', country: 'CA' });
+    expect(typePhone('2125550123', 'CA', ALL)).toEqual({ text: '(212) 555-0123', country: 'US' });
+    // Not yet whole: the chip stays where it is.
+    expect(typePhone('416555', 'US', ALL)).toEqual({ text: '(416) 555', country: 'US' });
+    expect(numberCountry('(416) 555-0123', 'US', ALL)).toBe('CA');
+    expect(numberCountry('(212) 555-0123', 'US', ALL)).toBe('US');
+    expect(numberCountry('0501234567', 'IL', ALL)).toBe('IL');
+  });
+
+  it('with Canada open, "+1" and a Canadian number goes to the Canadian chip', () => {
+    expect(typePhone('+1 416 555 0123', 'IL', ALL)).toEqual({ text: '(416) 555-0123', country: 'CA' });
+    expect(typePhone('0015145550123', 'IL', ALL)).toEqual({ text: '(514) 555-0123', country: 'CA' });
+    expect(typePhone('+12125550123', 'IL', ALL)).toEqual({ text: '(212) 555-0123', country: 'US' });
+    // While it is not whole, "+1" keeps a +1 chip already chosen.
+    expect(typePhone('+1 4', 'CA', ALL)).toEqual({ text: '4', country: 'CA' });
+    expect(typePhone('+1 4', 'IL', ALL)).toEqual({ text: '4', country: 'US' });
+  });
+
+  it('with only the US open, a Canadian number stays under the US chip and is refused there', () => {
+    expect(typePhone('4165550123', 'US', US_ONLY)).toEqual({ text: '(416) 555-0123', country: 'US' });
+    expect(typePhone('+1 416 555 0123', 'IL', US_ONLY)).toEqual({ text: '(416) 555-0123', country: 'US' });
+    expect(numberCountry('(416) 555-0123', 'US', US_ONLY)).toBe('US');
+    expect(readPhone('(416) 555-0123', 'US')).toEqual({ problem: 'invalid' });
+    expect(readPhone('(514) 555-0123', 'US')).toEqual({ problem: 'invalid' });
+    // New York as before.
+    expect(readPhone('(212) 555-0123', 'US')).toEqual({ value: NEW_YORK, abroad: true });
+  });
+
+  it('under the Canadian chip a Canadian number is taken and an American one refused', () => {
+    expect(readPhone('(416) 555-0123', 'CA')).toEqual({ value: TORONTO, abroad: true });
+    expect(readPhone('(514) 555-0123', 'CA')).toEqual({ value: MONTREAL, abroad: true });
+    expect(readPhone('(212) 555-0123', 'CA')).toEqual({ problem: 'invalid' });
+    expect(readPhone('(416) 555-012', 'CA')).toEqual({ problem: 'invalid' });
+  });
+
+  it('the lead form takes a Canadian number under the US chip, as it takes any number with "+"', () => {
+    expect(readPhone('(416) 555-0123', 'US', { anyPlus: true })).toEqual({ value: TORONTO, abroad: true });
   });
 });

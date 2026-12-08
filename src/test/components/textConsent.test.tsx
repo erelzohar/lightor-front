@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import axe from 'axe-core';
-import TextConsent, { textConsentLinks } from '../../components/Layout/Schedule/TextConsent';
+import TextConsent, { asksTextConsent, textConsentLinks } from '../../components/Layout/Schedule/TextConsent';
 import scheduleSource from '../../components/Layout/Schedule/Schedule.tsx?raw';
 import enRaw from '../../i18n/locales/en/translation.json?raw';
 import heRaw from '../../i18n/locales/he/translation.json?raw';
@@ -86,10 +86,15 @@ describe('the text consent line (LT-687)', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 
-  it('the booking form shows it for a United States number, and the plain line otherwise', () => {
+  // LT-760: a Canadian number too (the source matched `phoneInput.country === 'US' ?` before).
+  it('the booking form shows it for a United States or a Canadian number, and the plain line otherwise', () => {
     // LT-716: on the channel the booking goes by - WhatsApp's line wherever no text reaches.
     expect(scheduleSource).toMatch(
-      /phoneInput\.country === 'US' \? \(\s*<TextConsent channel=\{channel\} \/>\s*\) : \(\s*<p[^>]*>\s*\{t\('schedule\.form\.helper'\)\}/,
+      /asksTextConsent\(phoneInput\.country\) \? \(\s*<TextConsent channel=\{channel\} \/>\s*\) : \(\s*<p[^>]*>\s*\{t\('schedule\.form\.helper'\)\}/,
     );
+    expect(asksTextConsent('US')).toBe(true);
+    expect(asksTextConsent('CA')).toBe(true);
+    expect(asksTextConsent('IL')).toBe(false);
+    expect(asksTextConsent(null)).toBe(false);
   });
 });

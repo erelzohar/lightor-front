@@ -29,7 +29,25 @@ type Raw = string | null | undefined;
 const IL = '972';
 
 /** The countries this app can read a locally written number in. */
-export type PhoneCountry = 'IL' | 'US';
+export type PhoneCountry = 'IL' | 'US' | 'CA';
+
+/**
+ * LT-760: Canada's area codes, the three digits after "+1". Generated
+ * 2026-12-08 from libphonenumber-js 1.12.34 (the backend's, which tells the
+ * countries apart): regenerate from there when that package moves. Every
+ * other "+1" number counts as American, as before (no Caribbean either).
+ * The edge worker (lightor-edge src/phone.ts) carries the same list.
+ */
+export const CANADA_AREA_CODES: ReadonlySet<string> = new Set([
+  '204', '226', '236', '249', '250', '257', '263', '289', '306', '343', '354', '365', '367', '368', '382',
+  '403', '416', '418', '428', '431', '437', '438', '450', '468', '474', '506', '514', '519', '548', '579',
+  '581', '584', '587', '600', '604', '613', '622', '633', '639', '647', '672', '683', '705', '709', '742',
+  '753', '778', '780', '782', '807', '819', '825', '867', '873', '879', '902', '905', '942',
+]);
+
+/** LT-760: an E.164 number of the North American shape whose area code is Canada's. */
+const isCanadian = (e164: string): boolean =>
+  /^\+1[2-9]\d{2}[2-9]\d{6}$/.test(e164) && CANADA_AREA_CODES.has(e164.slice(2, 5));
 
 interface CountryRule {
   /** The dial code, digits only. */
@@ -60,6 +78,15 @@ const usTyping = (digits: string): string => {
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
 };
 
+/** Ten digits, the area code and the exchange each starting 2-9; a leading 1 is the country code. */
+const northAmerican = (d: string): string | null => {
+  const n = d.length === 11 && d.startsWith('1') ? d.slice(1) : d;
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(n) ? n : null;
+};
+
+/** "(212) 555-0123", or the E.164 of a +1 number of another shape. */
+const northAmericanDisplay = (national: string): string => (/^\d{10}$/.test(national) ? usTyping(national) : `+1${national}`);
+
 const COUNTRIES: Record<PhoneCountry, CountryRule> = {
   IL: {
     dial: IL,
@@ -85,23 +112,30 @@ const COUNTRIES: Record<PhoneCountry, CountryRule> = {
     dial: '1',
     trunk: '',
     example: '(212) 555-0123',
-    // Ten digits, the area code and the exchange each starting 2-9. The same
-    // shape covers all of +1 (Canada too): the server tells them apart.
-    national: (d) => {
-      const n = d.length === 11 && d.startsWith('1') ? d.slice(1) : d;
-      return /^[2-9]\d{2}[2-9]\d{6}$/.test(n) ? n : null;
-    },
+    // The same shape covers all of +1 (Canada too); which of the two a whole
+    // number is, its area code tells (`phoneCountryOf`, LT-760).
+    national: northAmerican,
     // No telling a mobile from a landline by the digits.
     mobile: () => true,
     typing: usTyping,
-    display: (national) => (/^\d{10}$/.test(national) ? usTyping(national) : `+1${national}`),
+    display: northAmericanDisplay,
+  },
+  // LT-760: Canada shares +1 and its way of writing a number with the United States.
+  CA: {
+    dial: '1',
+    trunk: '',
+    example: '(416) 555-0123',
+    national: northAmerican,
+    mobile: () => true,
+    typing: usTyping,
+    display: northAmericanDisplay,
   },
 };
 
 /** The country every field starts from, and the one a bare number is read in. */
 export const HOME_COUNTRY: PhoneCountry = 'IL';
 
-/** The countries this app knows, Israel first. */
+/** The countries this app knows, Israel first, then the United States and Canada. */
 export const PHONE_COUNTRIES = Object.keys(COUNTRIES) as PhoneCountry[];
 
 export const isPhoneCountry = (code: unknown): code is PhoneCountry =>
@@ -150,11 +184,14 @@ export const toE164 = (raw: Raw, country: PhoneCountry = HOME_COUNTRY): string |
 /**
  * The country of a number, among the ones this app knows: "+1..." is 'US',
  * "050..." is 'IL'. Null for any other country and for an unparseable number.
+ * LT-760: a "+1" number whose area code is Canada's is 'CA'; every other
+ * "+1" number stays 'US'.
  */
 export const phoneCountryOf = (raw: Raw, country: PhoneCountry = HOME_COUNTRY): PhoneCountry | null => {
   const e164 = toE164(raw, country);
   if (!e164) return null;
-  return PHONE_COUNTRIES.find((code) => e164.startsWith(`+${COUNTRIES[code].dial}`)) ?? null;
+  if (isCanadian(e164)) return 'CA';
+  return PHONE_COUNTRIES.find((code) => code !== 'CA' && e164.startsWith(`+${COUNTRIES[code].dial}`)) ?? null;
 };
 
 /**
@@ -222,26 +259,48 @@ export interface PhoneEntry {
 }
 
 /**
+ * LT-760: the country a field's number is in fact. Two countries share +1, so
+ * a whole number written locally under one of them may be the other's
+ * ("(416) 555-0123" under the United States is Canada's): when that other
+ * country is offered the field moves to it. Otherwise, and for anything that
+ * is not yet a whole number, the field stays where it is (and `readPhone`
+ * refuses a number of the other country).
+ */
+export const numberCountry = (text: string, country: PhoneCountry, offered: readonly PhoneCountry[]): PhoneCountry => {
+  if (country === HOME_COUNTRY || text.startsWith('+')) return country;
+  const own = phoneCountryOf(toE164(text, country));
+  return own && own !== country && offered.includes(own) && COUNTRIES[own].dial === COUNTRIES[country].dial ? own : country;
+};
+
+/**
  * The field after a keystroke or a paste. With one country on offer it is
  * what the forms always did (digits alone, ten at most). With more, a local
  * number is typed in the chip's country's form, and a number that starts
  * with "+" or "00" names its own country: when that is an offered one the
  * chip moves to it and the text becomes the local form; any other stays as
- * "+" and its digits.
+ * "+" and its digits. LT-760: a whole +1 number moves the chip to its own
+ * country when that one is offered (`numberCountry`).
  */
 export const typePhone = (typed: string, country: PhoneCountry, offered: readonly PhoneCountry[]): PhoneEntry => {
   const digits = typed.replace(/\D/g, '');
   if (offered.length < 2) return { text: COUNTRIES[country].typing(digits), country };
   const plus = typed.trimStart().startsWith('+');
-  if (!plus && !digits.startsWith('00')) return { text: COUNTRIES[country].typing(digits), country };
+  if (!plus && !digits.startsWith('00')) {
+    const text = COUNTRIES[country].typing(digits);
+    const own = numberCountry(text, country, offered);
+    return { text: COUNTRIES[own].typing(digits), country: own };
+  }
   const rest = plus ? digits : digits.slice(2);
-  const named = offered.find((code) => rest.startsWith(COUNTRIES[code].dial));
+  // The chip's own country first when it has this dial code (+1 is two countries).
+  const dialled = (code: PhoneCountry) => rest.startsWith(COUNTRIES[code].dial);
+  const named = dialled(country) && offered.includes(country) ? country : offered.find(dialled);
   if (!named) return { text: `+${rest.slice(0, 15)}`, country };
   const rule = COUNTRIES[named];
   const national = rest.slice(rule.dial.length);
   // "+972 050..." and "+972 50..." are the same number.
   const local = rule.trunk + (rule.trunk && national.startsWith(rule.trunk) ? national.slice(rule.trunk.length) : national);
-  return { text: rule.typing(local), country: named };
+  const text = rule.typing(local);
+  return { text, country: numberCountry(text, named, offered) };
 };
 
 /** The field's text for another country: the same digits, typed there. */
@@ -278,6 +337,11 @@ export interface PhoneReading {
  * abroad must be a whole number there. A number written with "+" belongs to
  * a country the field does not offer: refused, unless `anyPlus` (the lead
  * form, where no code is sent) and it looks like a number.
+ *
+ * LT-760: a whole +1 number of the other +1 country than the chip's (a
+ * Canadian number under the United States, while Canada is not open) is not
+ * a number of the chip's country: refused, as the server would refuse it.
+ * The lead form takes it, as it takes a number of any country with "+".
  */
 export const readPhone = (
   text: string,
@@ -296,5 +360,7 @@ export const readPhone = (
     return { value: text, abroad: false };
   }
   const e164 = toE164(text, country);
-  return e164 ? { value: e164, abroad: true } : { problem: 'invalid' };
+  if (!e164) return { problem: 'invalid' };
+  if (phoneCountryOf(e164) !== country && !options.anyPlus) return { problem: 'invalid' };
+  return { value: e164, abroad: true };
 };

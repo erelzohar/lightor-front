@@ -242,7 +242,8 @@
   "phone": {
     "country": {
       "IL": "Israel",
-      "US": "Estados Unidos"
+      "US": "Estados Unidos",
+      "CA": "Canadá"
     },
     "chip": "País del número de teléfono: {{country}} (+{{dial}})",
     "validation": {

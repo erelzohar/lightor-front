@@ -710,4 +710,118 @@ describe('booking with a number abroad (LT-677)', () => {
       expect(screen.getByTestId('text-consent')).toHaveTextContent('schedule.form.consentSms');
     });
   });
+
+  /**
+   * LT-760 - Canada shares +1 with the United States. While only the United
+   * States is open a Canadian number is refused in the field, before any
+   * code (the server would refuse it); once Canada is open the chip follows
+   * the number's area code, and the consent line shows for it as for an
+   * American one.
+   */
+  describe('Canada (LT-760)', () => {
+    const TORONTO = '+14165550123';
+
+    it('while only the US is open, a Canadian number under the US chip is refused before any code; New York still passes', async () => {
+      resetPhoneCountriesForTests({ offered: ['IL', 'US'] });
+      renderWidget();
+      await reachDetails();
+      fillDetails('0501234567');
+      choose(chip(), 'US');
+      fireEvent.change(phoneInput(), { target: { value: '4165550123' } });
+      expect(phoneInput().value).toBe('(416) 555-0123');
+      expect(phoneInput().placeholder).toBe('(212) 555-0123');
+      submitDetails();
+      expect(await screen.findByText(`phone.validation.invalid:${example('(212) 555-0123')}`)).toBeTruthy();
+      expect(document.querySelector('iframe')).toBeNull();
+      expect(mocks.sendOtp).not.toHaveBeenCalled();
+
+      // Pasted with +1: the same.
+      fireEvent.change(phoneInput(), { target: { value: '+1 514 555 0123' } });
+      expect(phoneInput().value).toBe('(514) 555-0123');
+      submitDetails();
+      expect(await screen.findByText(`phone.validation.invalid:${example('(212) 555-0123')}`)).toBeTruthy();
+      expect(document.querySelector('iframe')).toBeNull();
+
+      fireEvent.change(phoneInput(), { target: { value: '2125550123' } });
+      submitDetails();
+      const posted = await listenToFrame();
+      await say({ type: 'lt-code-ready' });
+      expect(posted).toHaveBeenCalledWith({ type: 'lt-code-send', phone: '+12125550123', lang: 'en' }, ORIGIN);
+    });
+
+    it('while only the US is open, a Canadian business starts on Israel', async () => {
+      resetPhoneCountriesForTests({ offered: ['IL', 'US'] });
+      renderWidget({ phone: TORONTO });
+      await reachDetails();
+      expect(screen.getByTestId('phone-chip-face').textContent).toBe('+972');
+    });
+
+    describe('with Canada open', () => {
+      beforeEach(() => resetPhoneCountriesForTests({ offered: ['IL', 'US', 'CA'] }));
+
+      it('lists Israel, the United States and Canada, in that order', async () => {
+        renderWidget();
+        await reachDetails();
+        fireEvent.click(chip());
+        const list = document.getElementById(chip().getAttribute('aria-controls') ?? '');
+        const values = [...(list?.querySelectorAll('[role="option"]') ?? [])].map((option) => option.getAttribute('data-value'));
+        expect(values).toEqual(['IL', 'US', 'CA']);
+        expect(list).toHaveTextContent('phone.country.CA');
+      });
+
+      it('a Canadian number typed under the US chip moves the chip to Canada and books in E.164, with the consent line', async () => {
+        mocks.exchangePhoneProof.mockResolvedValue({ ok: true, phoneToken: 'pt_abroad', phone: TORONTO });
+        mocks.createAppointment.mockResolvedValue(booked(TORONTO));
+        renderWidget();
+        await reachDetails();
+        fillDetails('0501234567');
+        choose(chip(), 'US');
+        expect(screen.queryByTestId('text-consent')).not.toBeNull();
+        fireEvent.change(phoneInput(), { target: { value: '4165550123' } });
+        expect(phoneInput().value).toBe('(416) 555-0123');
+        expect(phoneInput().placeholder).toBe('(416) 555-0123');
+        expect(screen.getByTestId('text-consent')).toHaveTextContent('schedule.form.consentSms');
+
+        submitDetails();
+        const posted = await listenToFrame();
+        await say({ type: 'lt-code-ready' });
+        expect(posted).toHaveBeenCalledWith({ type: 'lt-code-send', phone: TORONTO, lang: 'en' }, ORIGIN);
+        await say({ type: 'lt-code-sent' });
+        await enterOtp();
+        await waitFor(() => expect(messages(posted, 'lt-code-confirm')).toHaveLength(1));
+        await say({ type: 'lt-code-verified', idToken: 'proof-1' });
+        expect(await screen.findByText('schedule.success')).toBeTruthy();
+        expect(mocks.createAppointment.mock.calls[0][0]).toMatchObject({ phone: TORONTO });
+        expect(mocks.sendOtp).not.toHaveBeenCalled();
+      });
+
+      it('a number pasted with +1 goes to the chip of its area code', async () => {
+        renderWidget();
+        await reachDetails();
+        fillDetails('+1 (514) 555-0123');
+        expect(phoneInput().value).toBe('(514) 555-0123');
+        expect(phoneInput().placeholder).toBe('(416) 555-0123');
+        fillDetails('+1 (212) 555-0123');
+        expect(phoneInput().placeholder).toBe('(212) 555-0123');
+      });
+
+      it("a Canadian business's form starts on Canada", async () => {
+        renderWidget({ phone: TORONTO });
+        await reachDetails();
+        expect(screen.getByTestId('phone-chip-face').textContent).toBe('+1');
+        expect(phoneInput().placeholder).toBe('(416) 555-0123');
+        fillDetails('5145550199');
+        expect(phoneInput().value).toBe('(514) 555-0199');
+      });
+
+      it('where no text reaches Canada, a Canadian number gets the WhatsApp consent line', async () => {
+        resetPhoneCountriesForTests({ offered: ['IL', 'US', 'CA'], sms: ['IL'] });
+        renderWidget({ phone: TORONTO });
+        await reachDetails();
+        fillDetails('4165550123');
+        expect(screen.getByTestId('text-consent')).toHaveTextContent('schedule.form.consentWhatsapp');
+        expect(screen.queryByText('schedule.form.helper')).toBeNull();
+      });
+    });
+  });
 });
