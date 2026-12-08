@@ -95,6 +95,8 @@ export const PARTS = {
   stats: () => import('../components/blocks/Stats'),
   // LT-758 (round 4): the stats' second look, the figures counting up (Erel's number ticker).
   statsCount: () => import('../components/blocks/StatsCount'),
+  // LT-765: the stats as colour cards, one with the site's picture (Erel's pick, shadcnui-blocks' stats-06).
+  statsCards: () => import('../components/blocks/StatsCards'),
   pullQuote: () => import('../components/blocks/PullQuote'),
   process: () => import('../components/blocks/Process'),
   priceCards: () => import('../components/blocks/PriceCards'),
@@ -354,9 +356,11 @@ export const partsFor = (config: WebsiteConfig | null | undefined, pathname = '/
   if (takesBookings(config.conversion, config.appointmentTypes) && (blocks ? has('schedule') : !!config.components?.schedule)) now.add('schedule');
 
   if (blocks) {
-    // LT-758 (round 4): the stats counting up are their own part, the ruled band the stats' first.
+    // LT-758 (round 4): the stats counting up are their own part, the band the stats' first;
+    // LT-765: the colour cards theirs.
     for (const b of shown) {
       if (b.type === 'stats' && b.variant === 'count') now.add('statsCount');
+      else if (b.type === 'stats' && b.variant === 'cards') now.add('statsCards');
       else if (BLOCK_PARTS[b.type]) now.add(BLOCK_PARTS[b.type]);
     }
   } else {

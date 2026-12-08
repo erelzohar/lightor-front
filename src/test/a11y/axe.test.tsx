@@ -395,6 +395,42 @@ describe.each(['he', 'en', 'ar'])('no WCAG A/AA violation axe can see (%s)', (la
     }
   });
 
+  it("LT-765's colour cards, with the site's picture and without, light and dark, moving and held still", async () => {
+    const items = [{ value: '1,200', label: 'pieces' }, { value: '4.9', label: 'rating' }, { value: 'מעל 200', label: 'workshops' }, { value: '24/7', label: 'online' }];
+    const withPicture = () => fullConfig([{ type: 'stats', variant: 'cards', props: { items } }]);
+    const without = () => {
+      const config = fullConfig([{ type: 'stats', variant: 'cards', props: { items: items.slice(0, 3) } }]);
+      config.components.portfolio.items = [];
+      config.components.hero.heroImageSrc = '';
+      return config;
+    };
+    try {
+      for (const dark of [false, true]) {
+        document.documentElement.classList.toggle('dark', dark);
+        for (const [label, config] of [['cards with a picture', withPicture()], ['cards', without()]] as const) {
+          const { container, unmount } = render(<ComposedPage config={config} jitter={getSiteJitter('axe')} isPreview />);
+          expect(container.querySelectorAll('li.lt-stat-card').length).toBeGreaterThan(2);
+          expect(container.querySelectorAll('[data-count]').length).toBeGreaterThan(1);
+          const name = `${label}${dark ? ' dark' : ''}`;
+          expect([name, ...(await violationsIn(container))]).toEqual([name]);
+          unmount();
+        }
+      }
+      const matchMedia = window.matchMedia;
+      window.matchMedia = ((query: string) => ({ matches: query.includes('reduce'), media: query, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} })) as unknown as typeof window.matchMedia;
+      try {
+        const held = render(<ComposedPage config={withPicture()} jitter={getSiteJitter('axe')} isPreview />);
+        expect(held.container.querySelector('[data-count]')).toBeNull();
+        expect(['cards still', ...(await violationsIn(held.container))]).toEqual(['cards still']);
+        held.unmount();
+      } finally {
+        window.matchMedia = matchMedia;
+      }
+    } finally {
+      document.documentElement.classList.remove('dark');
+    }
+  });
+
   it("LT-758 (round 5)'s before/after pairs, one and three, held still and in the editor's gallery-made one", async () => {
     const pair = (n: number, caption?: string) => ({ before: `https://picsum.photos/seed/b${n}/800/600`, after: `https://picsum.photos/seed/a${n}/800/600`, ...(caption ? { caption } : {}) });
     const configs = () => [

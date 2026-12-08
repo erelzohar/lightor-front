@@ -185,6 +185,18 @@ describe('the design parts (LT-603)', () => {
     expect(partsFor(band, '/').now).not.toContain('statsCount');
   });
 
+  it("LT-765: the colour cards wait for nothing, come only with their look, and the band and the count never load them", async () => {
+    const items = [{ value: '1,200', label: 'pieces' }, { value: '4.9', label: 'rating' }, { value: '24/7', label: 'online' }];
+    const cards = configOf([{ type: 'hero', variant: 'fan', props: { items } }, { type: 'stats', variant: 'cards', props: { items } }]);
+    expect(partsFor(cards, '/').now).toContain('statsCards');
+    expect(partsFor(cards, '/').now).not.toContain('stats');
+    expect(await drawsAtOnce(cards)).toBe(0);
+    expect(document.querySelectorAll('li.lt-stat-card')).toHaveLength(3);
+    for (const variant of [undefined, 'count']) {
+      expect(partsFor(configOf([{ type: 'stats', ...(variant ? { variant } : {}), props: { items } }]), '/').now).not.toContain('statsCards');
+    }
+  });
+
   it('LT-758 (round 5): the before/after pairs wait for nothing, and come only with their block', async () => {
     const pairs = [{ before: 'https://x/b0.jpg', after: 'https://x/a0.jpg' }, { before: 'https://x/b1.jpg', after: 'https://x/a1.jpg' }];
     const config = configOf([{ type: 'hero', variant: 'centered' }, { type: 'beforeAfter', props: { title: 'Ours', pairs } }, { type: 'footer' }]);

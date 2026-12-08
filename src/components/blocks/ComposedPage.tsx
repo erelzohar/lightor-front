@@ -23,6 +23,7 @@ import type { StatItem } from './Stats';
 import type { ProcessStep } from './Process';
 import { part } from '../../designs/parts';
 import { blogSectionLayoutOf, withBlogBlock } from '../../services/blogLooks';
+import { sitePicturesOf } from '../../services/sitePictures';
 import type { AboutLayout, PortfolioLayout, ProductsLayout, TestimonialsLayout, FaqStyle, ContactLayout, FooterLayout, HeroLayout } from '../../models/DesignConfig';
 
 interface ComposedPageProps {
@@ -57,6 +58,8 @@ const Manifesto = part('manifesto', (m) => m.default);
 const Stats = part('stats', (m) => m.default);
 // LT-758 (round 4): the stats' second look, the figures counting up.
 const StatsCount = part('statsCount', (m) => m.default);
+// LT-765: the stats as colour cards.
+const StatsCards = part('statsCards', (m) => m.default);
 const PullQuote = part('pullQuote', (m) => m.default);
 const Process = part('process', (m) => m.default);
 const PriceCards = part('priceCards', (m) => m.default);
@@ -203,11 +206,12 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
       case 'manifesto':
         return typeof p.text === 'string' && p.text.trim() ? <Manifesto text={p.text.trim()} basePath={`blocks.${b.id}.props`} look={v} /> : null;
       case 'stats':
-        // LT-758 (round 4): its look, the ruled band (as it always was) or the figures counting up.
+        // LT-758 (round 4): its look, the band, the figures counting up, or (LT-765) the colour cards, one of
+        // them with the site's own picture (its gallery's first, else its hero's, its products', its services').
         if (!Array.isArray(p.items)) return null;
-        return v === 'count'
-          ? <StatsCount items={p.items as StatItem[]} basePath={`blocks.${b.id}.props`} />
-          : <Stats items={p.items as StatItem[]} basePath={`blocks.${b.id}.props`} />;
+        if (v === 'count') return <StatsCount items={p.items as StatItem[]} basePath={`blocks.${b.id}.props`} />;
+        if (v === 'cards') return <StatsCards items={p.items as StatItem[]} basePath={`blocks.${b.id}.props`} palette={config.pallete} picture={sitePicturesOf(config).pictures[0]} />;
+        return <Stats items={p.items as StatItem[]} basePath={`blocks.${b.id}.props`} />;
       case 'pullQuote':
         return typeof p.text === 'string' && p.text.trim()
           ? <PullQuote text={p.text.trim()} attribution={typeof p.attribution === 'string' ? p.attribution : config.businessName} basePath={`blocks.${b.id}.props`} attributionPath={typeof p.attribution === 'string' ? `blocks.${b.id}.props.attribution` : 'businessName'} />

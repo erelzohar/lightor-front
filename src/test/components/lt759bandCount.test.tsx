@@ -96,11 +96,14 @@ const itemsOf = (values: string[]): StatItem[] => values.map((value, i) => ({ va
 const cells = (root: ParentNode) => [...root.querySelectorAll('section .grid > div')] as HTMLElement[];
 /** The band's own box around a figure (its editor path, its "00" in the editor). */
 const figureOf = (cell: HTMLElement) => cell.querySelector(':scope > div:first-child > span') as HTMLElement;
-/** What a visitor sees of a figure: not the copy read aloud, nor the unseen parts that hold its room. */
+/**
+ * What a visitor sees of a figure: not the copy read aloud, nor the unseen parts that hold its room, nor
+ * (LT-765: the band counts centred) the zeros still to come, which take no room at all.
+ */
 const seenText = (el: Element): string => [...el.childNodes].map((n) => {
   if (n.nodeType === Node.TEXT_NODE) return n.textContent ?? '';
   const e = n as HTMLElement;
-  return e.classList.contains('sr-only') || e.classList.contains('invisible') ? '' : seenText(e);
+  return e.classList.contains('sr-only') || e.classList.contains('invisible') || e.classList.contains('hidden') ? '' : seenText(e);
 }).join('');
 const seenAll = (root: ParentNode) => cells(root).map((c) => seenText(figureOf(c)));
 
@@ -148,7 +151,8 @@ describe('LT-759: the ruled band counts with CountNumber', () => {
     expect(mid[1]).toMatch(/^\d{1,3}(,\d{3})?\+$/);
     expect(mid[1]).not.toBe('1,500+');
     expect(mid[2]).toMatch(/^\d\.\d$/);
-    // Every frame writes as many characters as the figure has (its leading zeros unseen), so nothing moves.
+    // Every frame writes as many characters as the figure has (the zeros still to come taking no room since
+    // LT-765, the count centred under its label); the box keeps the figure's size, so nothing round it moves.
     expect(live().map((t) => t.length)).toEqual(NUMBERS.map((v) => v.length));
     runFrames(4000);
     expect(seenAll(container)).toEqual(NUMBERS);
@@ -163,9 +167,10 @@ describe('LT-759: the ruled band counts with CountNumber', () => {
     const values = ['מעל 200', '١٬٢٠٠', '15 שנים'];
     const { container } = band(itemsOf(values));
     const roots = cells(container).map((c) => figureOf(c).querySelector('[data-count]') as HTMLElement);
-    expect(roots.map((r) => r.getAttribute('dir'))).toEqual(['rtl', 'ltr', 'rtl']);
-    // The band's box keeps its own left to right (the editor's); the count's root sets its own inside it.
-    expect(figureOf(cells(container)[0]).getAttribute('dir')).toBe('ltr');
+    // LT-765: the count's layers carry the figure's own direction; its box and the band's take the page's.
+    expect(roots.map((r) => r.querySelector('[data-count-live]')?.getAttribute('dir'))).toEqual(['rtl', 'ltr', 'rtl']);
+    expect(roots.map((r) => r.hasAttribute('dir'))).toEqual([false, false, false]);
+    expect(figureOf(cells(container)[0]).hasAttribute('dir')).toBe(false);
     seen(true);
     runFrames(1000);
     runFrames(1500);

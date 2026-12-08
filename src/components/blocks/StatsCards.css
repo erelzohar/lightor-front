@@ -1,0 +1,111 @@
+/* LT-765 'cards' (StatsCards.tsx): the stats as colour cards, after shadcnui-blocks' stats-06. The grid's
+   shapes by count, with or without the card that carries the site's picture ('t'); grid areas follow the
+   page's direction, so a Hebrew page draws them mirrored. Each card's colours come from the site's own
+   (statTints.ts) as custom properties: plain colours, no color-mix(). Still: nothing here moves. */
+
+.lt-cards { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .lt-cards { gap: 1rem; } }
+.lt-cards > [data-area="a"] { grid-area: a; }
+.lt-cards > [data-area="b"] { grid-area: b; }
+.lt-cards > [data-area="c"] { grid-area: c; }
+.lt-cards > [data-area="d"] { grid-area: d; }
+.lt-cards > [data-area="t"] { grid-area: t; }
+
+/* One (the editor's first): alone. Two: side by side. */
+.lt-cards[data-shape="1"] { grid-template-areas: "a"; }
+.lt-cards[data-shape="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "a b"; }
+/* Two, one with the picture: one over the other on a phone; from md the picture's card twice as wide beside. */
+.lt-cards[data-shape="2p"] { grid-template-areas: "a" "t"; }
+/* Three: two over one on a phone, a row of three from md. */
+.lt-cards[data-shape="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "a b" "c c"; }
+/* Three, one with the picture: two over it on a phone; from md it stands tall beside the other two. */
+.lt-cards[data-shape="3p"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "a b" "t t"; }
+/* Four: two by two, a row of four from lg. */
+.lt-cards[data-shape="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "a b" "c d"; }
+/* Four, one with the picture: two, then it, then the fourth across; from md it stands tall at the end, the fourth across under the first two. */
+.lt-cards[data-shape="4p"] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "a b" "t t" "d d"; }
+@media (min-width: 768px) {
+  .lt-cards[data-shape="2p"] { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-areas: "a t"; }
+  .lt-cards[data-shape="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "a b c"; }
+  .lt-cards[data-shape="3p"] { grid-template-areas: "a t" "b t"; }
+  .lt-cards[data-shape="4p"] { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "a b t" "d d t"; }
+}
+@media (min-width: 1024px) {
+  .lt-cards[data-shape="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "a b c d"; }
+}
+/* Figures too long for two cards side by side on a phone: one under another. */
+@media (max-width: 639px) {
+  .lt-cards[data-long] { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+  .lt-cards[data-long] > * { grid-area: auto; }
+}
+
+/* A card: its colours, the site's card corners (never a pill), room round its words. */
+.lt-stat-card {
+  --lt-pad: 1.25rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--lt-pad);
+  border: 1px solid var(--lt-c-line);
+  background-color: var(--lt-c-bg);
+}
+@media (min-width: 640px) { .lt-stat-card { --lt-pad: 1.5rem; } }
+.lt-stat-body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.lt-stat-icon { display: block; flex: none; margin-bottom: 1.5rem; color: var(--lt-c-icon); }
+@media (min-width: 640px) { .lt-stat-icon { margin-bottom: 1.75rem; } }
+.lt-stat-words { min-width: 0; max-width: 100%; }
+.lt-stat-ink { color: var(--lt-c-ink); }
+.lt-stat-label { color: var(--lt-c-label); }
+.dark .lt-stat-card { border-color: var(--lt-d-line); background-color: var(--lt-d-bg); }
+.dark .lt-stat-icon { color: var(--lt-d-icon); }
+.dark .lt-stat-ink { color: var(--lt-d-ink); }
+.dark .lt-stat-label { color: var(--lt-d-label); }
+
+/* A card alone across its row lays its icon beside its words. */
+.lt-cards[data-shape="3"] > [data-area="c"] > .lt-stat-body,
+.lt-cards[data-shape="4p"] > [data-area="d"] > .lt-stat-body,
+.lt-cards[data-shape="2p"] > [data-area="a"] > .lt-stat-body { flex-direction: row; align-items: center; }
+.lt-cards[data-shape="3"] > [data-area="c"] .lt-stat-icon,
+.lt-cards[data-shape="4p"] > [data-area="d"] .lt-stat-icon,
+.lt-cards[data-shape="2p"] > [data-area="a"] .lt-stat-icon { margin-bottom: 0; margin-inline-end: 1rem; }
+@media (min-width: 768px) {
+  .lt-cards[data-shape="3"] > [data-area="c"] > .lt-stat-body,
+  .lt-cards[data-shape="2p"] > [data-area="a"] > .lt-stat-body { flex-direction: column; align-items: flex-start; }
+  .lt-cards[data-shape="3"] > [data-area="c"] .lt-stat-icon,
+  .lt-cards[data-shape="2p"] > [data-area="a"] .lt-stat-icon { margin-bottom: 1.75rem; margin-inline-end: 0; }
+}
+@media (max-width: 639px) {
+  .lt-cards[data-long] > * > .lt-stat-body { flex-direction: row; align-items: center; }
+  .lt-cards[data-long] > * .lt-stat-icon { margin-bottom: 0; margin-inline-end: 1rem; }
+}
+
+/* The picture's card: the site's own picture at its foot, edge to edge (the reference's illustration);
+   beside its words when it is one wide card in a row (two cards, from md). The picture fills a box that
+   takes what room the card has: its own size never makes the cards beside it taller. */
+.lt-stat-picture {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 12rem;
+  margin: 1.5rem calc(-1 * var(--lt-pad)) calc(-1 * var(--lt-pad));
+}
+.lt-stat-picture > img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 768px) {
+  .lt-cards[data-shape="3p"] .lt-stat-picture, .lt-cards[data-shape="4p"] .lt-stat-picture { min-height: 9rem; }
+  .lt-cards[data-shape="2p"] > [data-area="t"] { flex-direction: row; align-items: stretch; }
+  .lt-cards[data-shape="2p"] > [data-area="t"] > .lt-stat-body { flex: 1 1 0; justify-content: center; }
+  .lt-cards[data-shape="2p"] .lt-stat-picture {
+    flex: 0 0 50%;
+    min-height: 0;
+    margin: calc(-1 * var(--lt-pad));
+    margin-inline-start: 1.5rem;
+  }
+}
+
+/* High contrast (the accessibility menu): the site's plain surface and text, no tints. */
+html.a11y-contrast .lt-stat-card { background-color: rgb(var(--color-light-surface)) !important; border-color: rgb(var(--color-light-text)) !important; }
+html.a11y-contrast .lt-stat-icon, html.a11y-contrast .lt-stat-ink, html.a11y-contrast .lt-stat-label { color: rgb(var(--color-light-text)) !important; }
+html.a11y-contrast.dark .lt-stat-card, html.a11y-contrast .dark .lt-stat-card { background-color: rgb(var(--color-dark-surface)) !important; border-color: rgb(var(--color-dark-text)) !important; }
+html.a11y-contrast.dark .lt-stat-icon, html.a11y-contrast.dark .lt-stat-ink, html.a11y-contrast.dark .lt-stat-label,
+html.a11y-contrast .dark .lt-stat-icon, html.a11y-contrast .dark .lt-stat-ink, html.a11y-contrast .dark .lt-stat-label { color: rgb(var(--color-dark-text)) !important; }

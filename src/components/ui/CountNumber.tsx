@@ -14,7 +14,17 @@ interface CountNumberProps {
   delay?: number;
   /** The direction of a figure that does not count (the caller's own; a counting one takes its words'). */
   dir?: 'ltr' | 'rtl' | 'auto';
+  /**
+   * LT-765: where the count stands in the figure's box while it counts, so it stays where its words are.
+   * 'end' (as always): its last digit where the figure's last digit will be, the zeros still to come keeping
+   * their room unseen, in the figure's own direction. 'center': in the middle, under a centred label.
+   * 'start': at the side the page's words start from (the right on a Hebrew page), over a label set there.
+   */
+  align?: 'end' | 'center' | 'start';
 }
+
+/** LT-765: the count's place in its box; 'start' is the page's start (the box takes the page's direction). */
+const SELF: Record<NonNullable<CountNumberProps['align']>, string> = { end: 'justify-self-end', center: 'justify-self-center', start: 'justify-self-start' };
 
 /**
  * LT-758 (round 4) 'count', after Magic UI's "Number Ticker" (MIT, (c) Magic UI,
@@ -29,8 +39,12 @@ interface CountNumberProps {
  * figure. Held still (less motion, "stop animations") and in the editor, the
  * figure stands as written; a figure that is not one plain number ("24/7")
  * always does. Screen readers read the figure once, as written.
+ * LT-765: centred or at the start (`align`) the count keeps no room for the
+ * zeros still to come, so what shows sits in the middle of the figure's box, or
+ * at the page's start, the side its label is drawn from; its box is the
+ * figure's all the same, so nothing round it moves.
  */
-const CountNumber: React.FC<CountNumberProps> = ({ value, editPath, className = '', style, delay = 0, dir = 'auto' }) => {
+const CountNumber: React.FC<CountNumberProps> = ({ value, editPath, className = '', style, delay = 0, dir = 'auto', align = 'end' }) => {
   const { editing } = useEdit();
   const ed = useEditAttrs();
   const still = useStill();
@@ -98,15 +112,32 @@ const CountNumber: React.FC<CountNumberProps> = ({ value, editPath, className = 
   if (!counts || !fig) {
     return <span {...ed(editPath)} className={className} style={style} dir={dir}>{value}</span>;
   }
+  const own = fig.rtl ? 'rtl' : 'ltr';
+  if (align === 'end') {
+    return (
+      <span ref={rootRef} className={`inline-grid tabular-nums ${className}`} style={style} dir={own} data-count="">
+        <span className="sr-only">{value}</span>
+        {/* The figure, unseen: the box's size from the start, and for good. */}
+        <span aria-hidden="true" className="invisible [grid-area:1/1]">{value}</span>
+        {/* The count over it, ending where the figure ends. */}
+        <span aria-hidden="true" className="[grid-area:1/1] justify-self-end" data-count-live="">
+          {fig.prefix}
+          <span ref={leadRef} className="invisible" />
+          <span ref={shownRef} />
+          {fig.suffix}
+        </span>
+      </span>
+    );
+  }
+  // LT-765: the box takes the page's direction (its start is the label's), its two layers the figure's own.
   return (
-    <span ref={rootRef} className={`inline-grid tabular-nums ${className}`} style={style} dir={fig.rtl ? 'rtl' : 'ltr'} data-count="">
+    <span ref={rootRef} className={`inline-grid tabular-nums ${className}`} style={style} data-count="" data-count-align={align}>
       <span className="sr-only">{value}</span>
-      {/* The figure, unseen: the box's size from the start, and for good. */}
-      <span aria-hidden="true" className="invisible [grid-area:1/1]">{value}</span>
-      {/* The count over it, ending where the figure ends. */}
-      <span aria-hidden="true" className="[grid-area:1/1] justify-self-end" data-count-live="">
+      <span aria-hidden="true" className="invisible [grid-area:1/1]" dir={own}>{value}</span>
+      {/* The count over it, the zeros still to come taking no room. */}
+      <span aria-hidden="true" className={`[grid-area:1/1] ${SELF[align]}`} dir={own} data-count-live="">
         {fig.prefix}
-        <span ref={leadRef} className="invisible" />
+        <span ref={leadRef} className="hidden" />
         <span ref={shownRef} />
         {fig.suffix}
       </span>
