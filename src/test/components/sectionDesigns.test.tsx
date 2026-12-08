@@ -37,8 +37,9 @@ describe('Stats', () => {
   });
 
   it('shows what the owner wrote, as written', () => {
-    render(<Stats items={[{ value: '500+', label: 'Clients' }, { value: '24/7', label: 'Open' }]} />);
-    expect(screen.getByText('500+')).toBeInTheDocument();
+    const { container } = render(<Stats items={[{ value: '500+', label: 'Clients' }, { value: '24/7', label: 'Open' }]} />);
+    // LT-759: a number counts up as it comes into view (CountNumber), read once as written; the rest stands as written.
+    expect(container.querySelector('[data-count] .sr-only')?.textContent).toBe('500+');
     expect(screen.getByText('24/7')).toBeInTheDocument();
     expect(screen.getByText('Clients')).toBeInTheDocument();
   });

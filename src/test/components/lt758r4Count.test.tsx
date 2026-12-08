@@ -333,10 +333,11 @@ describe("'count': the stats counting up", () => {
     expect(within(proof).getByText('מאז 1998')).toBeTruthy();
   });
 
-  it('the ruled band stays the stats\' first look, as it always was', () => {
+  it('the ruled band stays the stats\' first look (since LT-759 its numbers count the same way)', () => {
     page(stats());
     expect(screen.queryByTestId('stats-count')).toBeNull();
-    expect(document.querySelector('[data-count]')).toBeNull();
+    expect([...document.querySelectorAll('[data-count] .sr-only')].map((n) => n.textContent)).toEqual(['1,200', '4.9']);
+    expect(screen.getByText('24/7')).toBeTruthy();
     expect(screen.getByText('pieces a year')).toBeTruthy();
   });
 
