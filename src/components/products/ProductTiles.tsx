@@ -42,6 +42,8 @@ const CardButton: React.FC<{ product: ProductCard; pages: boolean; cta?: string;
   const { t } = useLanguage();
   const inquireOf = useProductLink(pages, true, choice);
   const link = inquireOf(product);
+  // LT-763: nowhere to lead (no product pages, no form on this page): no button.
+  if (!link.href) return null;
   return (
     <a
       href={link.href}

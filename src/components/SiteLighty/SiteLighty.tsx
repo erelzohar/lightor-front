@@ -66,7 +66,8 @@ const LINK_CLS = 'underline underline-offset-2 font-semibold text-primary-readab
 function Reply({ text, onSection, onPage }: { text: string; onSection: (section: string) => void; onPage: (path: string) => void }) {
   return (
     <>
-      {replyParts(text).map((part, i) =>
+      {/* LT-763: a link to a section that is not on the page stays plain words. */}
+      {replyParts(text, (section) => !!sectionOf(`#${section}`)).map((part, i) =>
         part.kind === 'bold' ? <strong key={i}>{part.text}</strong>
           : part.kind === 'link' ? (
             <button key={i} type="button" onClick={() => onSection(part.section)} className={LINK_CLS}>

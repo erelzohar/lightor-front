@@ -44,6 +44,12 @@ export const takeChoice = (id: string): ProductChoice | undefined => {
 export interface ProductInquiryState {
   inquiry: ProductInquiry | null;
   setInquiry: (inquiry: ProductInquiry | null) => void;
+  /**
+   * LT-763: this page has the contact form an inquiry goes to. Without it a
+   * product's "ask about it" button is not drawn and a tile that would lead to
+   * the form is no link. The site's shell sets it; absent reads as there.
+   */
+  formShown?: boolean;
 }
 
 export const ProductInquiryContext = createContext<ProductInquiryState>({ inquiry: null, setInquiry: () => {} });

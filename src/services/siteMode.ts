@@ -24,22 +24,27 @@ export interface MainCta {
 /**
  * The site's main button — the hero's, the navbar's, the booking band's.
  * `own` is `components.hero.cta`, the owner's text (rendered raw, never
- * translated). Null on a booking site with nothing to book yet: it keeps
- * the plain "Contact us" button it always had.
+ * translated). `onPage` is what the home page really holds (LT-763,
+ * `sectionsOnPage`): the button only ever points at a section that is there.
+ * Null on a booking site with nothing to book yet (it keeps the plain
+ * "Contact us" button it always had, where the contact section is), and on a
+ * leads site with neither products nor a contact section to lead to.
  */
 export const mainCta = (
-  input: { conversion?: Conversion; types?: ReadonlyArray<Named> | null; own?: string | null; products?: number },
+  input: { conversion?: Conversion; types?: ReadonlyArray<Named> | null; own?: string | null; onPage: { contact: boolean; products: boolean } },
   t: (key: string) => string
 ): MainCta | null => {
   const own = input.own?.trim();
   if (takesBookings(input.conversion, input.types)) {
     return { target: 'schedule', href: '#schedule', label: own || t('hero.book') };
   }
+  if (input.conversion !== 'lead') return null;
   // LT-540: a site that shows products leads to them, an inquiry comes from there.
-  if (input.conversion === 'lead' && input.products) {
+  if (input.onPage.products) {
     return { target: 'products', href: '#products', label: own || t('hero.products') };
   }
-  if (input.conversion === 'lead') {
+  // LT-763: the owner removed the contact section: no button at all.
+  if (input.onPage.contact) {
     return { target: 'contact', href: '#contact', label: own || t('hero.contact') };
   }
   return null;

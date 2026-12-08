@@ -1,6 +1,7 @@
 import { Fragment, Suspense, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import type { WebsiteConfig } from '../../models/WebsiteConfig';
 import { takesBookings } from '../../services/siteMode';
+import { sectionsOnPage, shownBlocks } from '../../services/pageSections';
 import { productPictures, productsHavePage } from '../../models/Product';
 import type { Block } from '../../models/Block';
 import type { SiteJitter } from '../../services/seed';
@@ -86,6 +87,8 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
   // LT-167: nothing to book → no schedule and no band pointing at it.
   // LT-199: nor on a leads site, whatever its services.
   const bookable = takesBookings(config.conversion, config.appointmentTypes);
+  // LT-763: what the page really holds; a button or a link only leads there.
+  const onPage = sectionsOnPage(config);
 
   // LT-531: the owner's figures, for a hero with a fact row: its own, else the stats block's.
   const statsBlock = config.blocks.find((b) => b.type === 'stats');
@@ -106,12 +109,12 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
             config={c.hero}
             social={config.social}
             phone={config.contact.phone}
-            isContactVisible={config.blocks.some((x) => x.type === 'contact' && !x.mod?.hidden)}
+            isContactVisible={onPage.contact}
             businessName={config.businessName}
             logo={config.logoImageName}
             appointmentTypes={config.appointmentTypes}
             conversion={config.conversion}
-            products={config.products?.total}
+            products={onPage.products ? config.products?.total : undefined}
             isPreview={isPreview}
             palette={config.pallete}
             design={v ? { ...design, heroLayout: v as HeroLayout } : design}
@@ -170,7 +173,7 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
           : null;
       case 'ledger':
         return (config.appointmentTypes ?? []).some((a) => a?.name)
-          ? <ServicesLedger appointmentTypes={config.appointmentTypes} tone="bg" title={c?.services?.title} currency={config.currency} look={v} bookable={bookable} />
+          ? <ServicesLedger appointmentTypes={config.appointmentTypes} tone="bg" title={c?.services?.title} currency={config.currency} look={v} bookable={bookable} contact={onPage.contact} />
           : null;
       case 'interlude': {
         const image = (typeof p.image === 'string' && p.image) || c?.portfolio?.items?.[1]?.url || c?.hero?.heroImageSrc;
@@ -210,7 +213,7 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
       case 'process':
         return Array.isArray(p.steps) ? <Process steps={p.steps as ProcessStep[]} title={typeof p.title === 'string' ? p.title : undefined} variant={v} basePath={`blocks.${b.id}.props`} /> : null;
       case 'priceCards':
-        return <PriceCards appointmentTypes={config.appointmentTypes ?? []} bookable={bookable} title={c?.services?.title} currency={config.currency} />;
+        return <PriceCards appointmentTypes={config.appointmentTypes ?? []} bookable={bookable} contact={onPage.contact} title={c?.services?.title} currency={config.currency} />;
       case 'hours':
         return <Hours workingDays={config.workingDays ?? []} variant={v} phone={config.contact?.phone} />;
       case 'photoPair': {
@@ -281,8 +284,9 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
             websiteConfig={c}
             layout={(v as FooterLayout) ?? design?.footerLayout}
             city={config.address?.city}
-            blocks={blocks}
+            blocks={shownBlocks(config)}
             productsPage={productsHavePage(config.products)}
+            onPage={onPage}
             phone={config.contact?.phone}
             products={config.products?.total ? { count: config.products.total, names: (config.products.items ?? []).map((item) => item.name) } : undefined}
           />

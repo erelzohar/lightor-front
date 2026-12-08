@@ -277,7 +277,8 @@ describe('the reply as drawn (LT-302)', () => {
 
   it('draws the phone as a call link that reads left to right and never wraps (LT-432)', async () => {
     mocks.ask.mockResolvedValueOnce({ ok: true, reply: 'Write **[here](#contact)** or call 050-8801872.' });
-    render(<SiteLighty businessName="Dana Studio" leadsSite={false} />);
+    // LT-763: the page has its contact section, so the reply's link to it stays a link.
+    render(<><section id="contact" /><SiteLighty businessName="Dana Studio" leadsSite={false} /></>);
     openChat();
     ask('How do I order?');
 
@@ -287,6 +288,30 @@ describe('the reply as drawn (LT-302)', () => {
     expect(call.className).toContain('whitespace-nowrap');
     expect(screen.getByRole('button', { name: 'here' })).toBeTruthy();
     expect(screen.queryByText(/\(#contact\)/)).toBeNull();
+  });
+
+  it('draws a link to a section the page does not have as plain words, bold kept (LT-763)', async () => {
+    mocks.ask.mockResolvedValueOnce({ ok: true, reply: 'Write **[here](#contact)** or see [the prices](#services).' });
+    render(<SiteLighty businessName="Dana Studio" leadsSite />);
+    openChat();
+    ask('How do I order?');
+
+    const here = await screen.findByText('here');
+    expect(here.tagName).toBe('STRONG');
+    expect(screen.getByText(/the prices/).tagName).not.toBe('BUTTON');
+    expect(screen.queryByRole('button', { name: 'here' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'the prices' })).toBeNull();
+  });
+
+  it('keeps a reply link only to the sections the page has (LT-763)', () => {
+    const shown = (section: string) => section === 'products';
+    expect(replyParts('**[Write](#contact)** or [see](#products) or [ask](#faq)', shown)).toEqual([
+      { kind: 'bold', text: 'Write' },
+      { kind: 'text', text: ' or ' },
+      { kind: 'link', text: 'see', section: 'products' },
+      { kind: 'text', text: ' or ' },
+      { kind: 'text', text: 'ask' },
+    ]);
   });
 });
 

@@ -174,7 +174,7 @@ const ProductPage: React.FC<Props> = ({ slug, businessName, logo, phone, currenc
   const { t, language } = useLanguage();
   const { go } = useSiteNav();
   const { hash } = useLocation();
-  const { setInquiry } = useProductInquiry();
+  const { setInquiry, formShown = true } = useProductInquiry();
   const [loaded, setLoaded] = useState<Loaded | null | 'missing'>(() => fromInline(slug) ?? (drafts ? fromDrafts(slug, drafts) ?? 'missing' : fromCard(slug)));
   const [copied, setCopied] = useState(false);
   // LT-588: the colour and size the visitor picks here (or brought from the card).
@@ -408,7 +408,8 @@ const ProductPage: React.FC<Props> = ({ slug, businessName, logo, phone, currenc
       </div>
     </article>
     {contact}
-    {shape === 'gallery' && productAction(product) === 'inquire' && (
+    {/* LT-763: no form on the page, no button leading to it. */}
+    {shape === 'gallery' && productAction(product) === 'inquire' && formShown && (
       // Between the corner buttons (accessibility, Lighty), above the phone's own bar.
       <div
         aria-hidden={!handy}

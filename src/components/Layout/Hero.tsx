@@ -131,7 +131,7 @@ interface HeroProps {
   appointmentTypes?: AppointmentType[];
   /** LT-199: a leads site's main button goes to the contact form. */
   conversion?: Conversion;
-  /** LT-540: how many products the site shows: a leads site's main button leads to them. */
+  /** LT-540: how many products the site shows: a leads site's main button leads to them. LT-763: absent when the page draws none. */
   products?: number;
   isPreview?: boolean;
   palette?: Palette;
@@ -450,8 +450,9 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
 
   // The site's main button (LT-199): the calendar on a booking site, the
   // contact form on a leads site, in the owner's words when they wrote some.
-  // None on a booking site with nothing to book yet (LT-167).
-  const cta = mainCta({ conversion, types: appointmentTypes, own: config.cta, products }, t);
+  // None on a booking site with nothing to book yet (LT-167), nor (LT-763)
+  // on a leads site with neither products nor a contact section to lead to.
+  const cta = mainCta({ conversion, types: appointmentTypes, own: config.cta, onPage: { contact: isContactVisible, products: !!products } }, t);
   const CtaIcon = cta?.target === 'contact' ? MessageSquare : cta?.target === 'products' ? ShoppingBag : Calendar;
   // LT-531: on a photo an outline or a bare word cannot be read: those go solid.
   const renderBookButton = (fullWidth = false, onPhoto = false) => {

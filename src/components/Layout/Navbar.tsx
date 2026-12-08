@@ -7,12 +7,12 @@ import ImagesService from '../../services/ImagesService';
 import { handleSquareImageError } from '../../utils/imageFallback';
 import { useIsDarkMode } from '../../hooks/useIsDarkMode';
 import { navLinksFromBlocks, sectionTitlesOf } from '../../services/navLinks';
-import { withBlogBlock } from '../../services/blogLooks';
+import { shownBlocks, sectionsOnPage } from '../../services/pageSections';
 import { BLOG_PATH } from '../../models/Post';
 import { showsPrices } from '../../utils/servicesHeading';
 import { scrollToSection, sectionOf } from '../../utils/sections';
 import { linkFrom, useSiteNav } from '../../services/siteNav';
-import { productsHavePage } from '../../models/Product';
+import { productsHavePage, type ProductsSummary } from '../../models/Product';
 import { Conversion, mainCta, takesBookings } from '../../services/siteMode';
 import { Calendar, MessageSquare } from 'lucide-react';
 import { useEdit, editAttrs } from '../../services/editMode';
@@ -45,7 +45,7 @@ interface WebsiteConfig {
     portfolio: { visible: boolean; title?: string; items?: unknown[] };
     contact: { visible: boolean; title?: string };
     schedule?: { title?: string };
-    faq?: { title?: string };
+    faq?: { title?: string; items?: unknown[] };
     /** LT-199: the site's main button text, the owner's words. */
     hero?: { cta?: string };
   };
@@ -58,6 +58,8 @@ interface WebsiteConfig {
   blocks?: { type: string; id: string; variant?: string; mod?: { hidden?: boolean } }[];
   /** LT-167: nothing bookable → no "Book" link or button. */
   appointmentTypes?: { name?: string | null; durationMS?: string | number | null }[];
+  /** LT-540: the products the site shows; LT-763: no products to show, no products link or button. */
+  products?: ProductsSummary;
   /** LT-199: a leads site's button goes to the contact form. */
   conversion?: Conversion;
   /** LT-758 (round 6): what the "open now" pill reads: the hours and their exceptions, the zone, the phone's clock. */
@@ -176,9 +178,10 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
   const { language } = useLanguage();
   const bookable = takesBookings(websiteConfig.conversion, websiteConfig.appointmentTypes);
   // LT-168: a link reads as the heading it scrolls to; the generic label only when a section has none.
+  // LT-763: a link only to a section that is really drawn (no products to show, no products link).
   const titles = sectionTitlesOf(websiteConfig.components);
   const menuItems = websiteConfig.blocks?.length
-    ? navLinksFromBlocks(withBlogBlock(websiteConfig.blocks, !!(websiteConfig as { blog?: unknown }).blog).filter((b) => !b.mod?.hidden && (bookable || b.type !== 'schedule')), titles, { priced: showsPrices(websiteConfig.appointmentTypes), productsPage: productsHavePage(websiteConfig.products) }).map((l) => ({
+    ? navLinksFromBlocks(shownBlocks(websiteConfig), titles, { priced: showsPrices(websiteConfig.appointmentTypes), productsPage: productsHavePage(websiteConfig.products) }).map((l) => ({
       href: linkFrom(l.href, siteNav.atHome),
       label: l.title ?? t(l.key, { defaultValue: language === 'he' ? l.fallbackHe : l.fallbackEn }),
       visible: true,
@@ -255,7 +258,7 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
   // legacy bar. The legacy three below are untouched.
   // The site's main button (LT-199), as the hero draws it.
   const cta = mainCta(
-    { conversion: websiteConfig.conversion, types: websiteConfig.appointmentTypes, own: websiteConfig.components.hero?.cta, products: websiteConfig.products?.total },
+    { conversion: websiteConfig.conversion, types: websiteConfig.appointmentTypes, own: websiteConfig.components.hero?.cta, onPage: sectionsOnPage(websiteConfig) },
     t
   );
   const themeButton = (

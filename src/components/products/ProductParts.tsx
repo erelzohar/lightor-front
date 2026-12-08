@@ -28,16 +28,18 @@ export const INQUIRE_HASH = '#inquire';
 /**
  * Where a product's tile leads: its own page, or on a site whose products have
  * none, the contact form with the product already chosen. `inquire` opens the
- * page at its form.
+ * page at its form. LT-763: with neither (no pages, no form on this page) the
+ * href is absent: the tile is no link.
  */
 export const useProductLink = (pages: boolean, inquire = false, choice?: ProductChoice) => {
   const { go } = useSiteNav();
-  const { setInquiry } = useProductInquiry();
-  return (product: ProductCard) => {
-    const href = pages ? `${productPath(product)}${inquire ? INQUIRE_HASH : ''}` : '#contact';
+  const { setInquiry, formShown = true } = useProductInquiry();
+  return (product: ProductCard): { href: string | undefined; onClick: (e: React.MouseEvent) => void } => {
+    const href = pages ? `${productPath(product)}${inquire ? INQUIRE_HASH : ''}` : formShown ? '#contact' : undefined;
     return {
       href,
       onClick: (e: React.MouseEvent) => {
+        if (!href) return;
         if (pages) { followLink(e, href, go); return; }
         e.preventDefault();
         // LT-588: with the colour and size the visitor picked on the card.
@@ -76,14 +78,15 @@ export const SoldOut: React.FC<{ className?: string }> = ({ className = '' }) =>
  */
 export const ProductActions: React.FC<{ product: ProductCard; phone?: string; label?: string; className?: string; choice?: ProductChoice }> = ({ product, phone, label, className = '', choice }) => {
   const { t } = useLanguage();
-  const { setInquiry } = useProductInquiry();
+  const { setInquiry, formShown = true } = useProductInquiry();
   // LT-588: the colour and size the visitor picked go with the inquiry and the WhatsApp words.
   const picked = choiceText(choice);
   const wa = whatsAppHref(phone, t('products.whatsappText', { name: picked ? `${product.name} (${picked})` : product.name }));
   const action = productAction(product);
   return (
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>
-      {action === 'inquire' && (
+      {/* LT-763: no form on this page, no button leading to it. */}
+      {action === 'inquire' && formShown && (
         <a
           href="#contact"
           onClick={(e) => {

@@ -29,6 +29,8 @@ interface ServicesLedgerProps {
   look?: string;
   /** LT-538: without a calendar on the page, a row with a link leads to the contact form. */
   bookable?: boolean;
+  /** LT-763: the contact section is on the page; without it (and no calendar) a row has no link. */
+  contact?: boolean;
 }
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -56,13 +58,15 @@ const LEGACY_VARIANTS = {
 // LT-109: the canvas price ledger — numbered rows with dotted leaders,
 // display type, built from the business's REAL services. Rendered only when
 // the servicesLayout token asks for it and priced services exist.
-const ServicesLedger: React.FC<ServicesLedgerProps> = ({ appointmentTypes, tone, header, headerScale, reveal, title, currency, look = 'ledger', bookable = true }) => {
+const ServicesLedger: React.FC<ServicesLedgerProps> = ({ appointmentTypes, tone, header, headerScale, reveal, title, currency, look = 'ledger', bookable = true, contact = true }) => {
   const ed = useEditAttrs();
   const { t, language } = useLanguage();
   const { container: containerVariants, item } = revealVariants(reveal, LEGACY_VARIANTS);
   const itemVariants = item as Variants;
   const rows = appointmentTypes.filter((a) => a?.name);
   if (!rows.length) return null;
+  // LT-763: a row's "book" link only where it leads somewhere: the calendar, else the contact form.
+  const bookHref = bookable ? '#schedule' : contact ? '#contact' : null;
   const displayFont = language === 'he' || language === 'ar' ? 'var(--font-heading-rtl)' : 'var(--font-heading)';
   const name = (service: AppointmentType, cls: string) => <h3 {...ed(servicePath(service._id, 'name'))} className={cls}>{service.name}</h3>;
   const price = (item: AppointmentType, cls: string) => (
@@ -113,7 +117,7 @@ const ServicesLedger: React.FC<ServicesLedgerProps> = ({ appointmentTypes, tone,
                 {duration(item, 'text-sm text-light-text/70 dark:text-dark-text/70')}
               </div>
               {price(item, 'text-lg font-semibold text-light-text dark:text-dark-text')}
-              <a href={bookable ? '#schedule' : '#contact'} className="text-sm font-semibold underline underline-offset-4 text-primary-readable dark:text-primary-dark-readable" aria-label={`${t('hero.book')}: ${item.name}`}>{t('hero.book')}</a>
+              {bookHref && <a href={bookHref} className="text-sm font-semibold underline underline-offset-4 text-primary-readable dark:text-primary-dark-readable" aria-label={`${t('hero.book')}: ${item.name}`}>{t('hero.book')}</a>}
             </motion.div>
           ))}
         </div>

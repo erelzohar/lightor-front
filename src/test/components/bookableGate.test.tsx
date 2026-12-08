@@ -42,6 +42,8 @@ const navConfig = (appointmentTypes: { name?: string }[], blocks?: { type: strin
     navbar: { visible: true, darkMode: false, languageSwitcher: false },
     about: { visible: true },
     portfolio: { visible: true },
+    // LT-763: the calendar's section exists, so a composed page draws its block.
+    schedule: {},
     contact: { visible: true },
   },
   design: { navbarStyle: 'floating' as const },
@@ -52,6 +54,7 @@ const navConfig = (appointmentTypes: { name?: string }[], blocks?: { type: strin
 const renderFooter = (appointmentsType: AppointmentType[]) =>
   render(
     <Footer
+      onPage={{ contact: true, products: false }}
       config={{ visible: true, description: 'd' } as never}
       social={{ instagram: '', facebook: '', tiktok: '' } as never}
       businessName="Zohar Sweets"

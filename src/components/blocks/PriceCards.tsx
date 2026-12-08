@@ -17,6 +17,8 @@ interface Props {
   title?: string;
   /** LT-199: without a calendar on the page a card leads to the contact form. */
   bookable?: boolean;
+  /** LT-763: the contact section is on the page; without it (and no calendar) a card is no link. */
+  contact?: boolean;
   /** LT-395: the business's currency; absent reads as shekels. */
   currency?: string;
 }
@@ -27,12 +29,14 @@ const minutes = (ms: string | number | undefined): number | null => {
 };
 
 /** LT-136: services as cards with duration and price; the first is highlighted. */
-const PriceCards: React.FC<Props> = ({ appointmentTypes, tone = 'bg', title, bookable = true, currency }) => {
+const PriceCards: React.FC<Props> = ({ appointmentTypes, tone = 'bg', title, bookable = true, contact = true, currency }) => {
   const { t, language } = useLanguage();
   const ed = useEditAttrs();
   const rows = (appointmentTypes ?? []).filter((a) => a?.name).slice(0, 6);
   if (!rows.length) return null;
   const heading = servicesHeading(title, rows, t, language);
+  // LT-763: a card leads to the calendar, else the contact form; with neither on the page it is no link (an <a> without href).
+  const href = bookable ? '#schedule' : contact ? '#contact' : undefined;
   return (
     <section id="services" className={`section-y ${TONE_BG[tone]} transition-colors duration-300`} aria-label={heading}>
       <div className="container mx-auto px-4">
@@ -46,7 +50,7 @@ const PriceCards: React.FC<Props> = ({ appointmentTypes, tone = 'bg', title, boo
             return (
               <motion.a
                 key={a._id ?? i}
-                href={bookable ? '#schedule' : '#contact'}
+                href={href}
                 className={`block rounded-design-card p-7 transition-transform hover:-translate-y-1 ${featured ? 'bg-primary dark:bg-primary-dark text-on-primary dark:text-on-primary-dark shadow-card' : 'card-design'}`}
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}

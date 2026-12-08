@@ -197,9 +197,9 @@ describe('models (LT-199)', () => {
 
   it('the main button: calendar, form, or none', () => {
     const t = (k: string) => k;
-    expect(mainCta({ conversion: 'book', types: [HAIRCUT], own: '' }, t)).toEqual({ target: 'schedule', href: '#schedule', label: 'hero.book' });
-    expect(mainCta({ conversion: 'lead', types: [HAIRCUT], own: 'Get a quote' }, t)).toEqual({ target: 'contact', href: '#contact', label: 'Get a quote' });
-    expect(mainCta({ conversion: 'book', types: [KITCHEN], own: 'Book now' }, t)).toBeNull();
+    expect(mainCta({ conversion: 'book', types: [HAIRCUT], own: '', onPage: { contact: true, products: false } }, t)).toEqual({ target: 'schedule', href: '#schedule', label: 'hero.book' });
+    expect(mainCta({ conversion: 'lead', types: [HAIRCUT], own: 'Get a quote', onPage: { contact: true, products: false } }, t)).toEqual({ target: 'contact', href: '#contact', label: 'Get a quote' });
+    expect(mainCta({ conversion: 'book', types: [KITCHEN], own: 'Book now', onPage: { contact: true, products: false } }, t)).toBeNull();
   });
 });
 

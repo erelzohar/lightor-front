@@ -23,8 +23,9 @@ import ShortManageLink from './components/ShortManageLink';
 import Loading from './components/Loading';
 import SectionDivider, { type SectionTone } from './components/SectionDivider';
 import { mainCta, takesBookings } from './services/siteMode';
+import { sectionsOnPage, shownBlocks } from './services/pageSections';
 import { linkFrom } from './services/siteNav';
-import { blogLooksOf, blogSectionLayoutOf, withBlogBlock } from './services/blogLooks';
+import { blogLooksOf, blogSectionLayoutOf } from './services/blogLooks';
 import { parsePost, previewPostsOf, type Post } from './models/Post';
 import { sitePageOf } from './services/sitePages';
 import { SiteNavContext } from './services/siteNav';
@@ -157,13 +158,16 @@ function MainContent() {
   useEffect(() => { pathRef.current = location.pathname; }, [location.pathname]);
   // LT-540: the product the visitor is asking about, for the contact form.
   const [inquiry, setInquiry] = useState<ProductInquiry | null>(null);
-  const inquiryState = useMemo(() => ({ inquiry, setInquiry }), [inquiry]);
   // A new address opens at its top; the back button keeps the browser's place.
   useEffect(() => {
     if (navigationType === 'PUSH' && !location.hash) window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
   const [config, setConfig] = useState<WebsiteConfig | null>(null);
+  // LT-763: whether this page has the contact form a product's inquiry goes to: a product's page
+  // draws the contact section under the product, the home page holds it or not (`sectionsOnPage`).
+  const formShown = !config || (page.kind === 'product' ? !!config.components?.contact : sectionsOnPage(config).contact);
+  const inquiryState = useMemo(() => ({ inquiry, setInquiry, formShown }), [inquiry, formShown]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isPreview, setIsPreview] = useState<boolean>(false);
   // LT-610: the dashboard's post before it is published, drawn at its address in the preview only.
@@ -526,6 +530,8 @@ function MainContent() {
   const showSection = (visible: boolean | undefined) => !!visible || editing;
   // LT-167: nothing to book → no schedule, no booking band. LT-199: nor on a leads site.
   const bookable = takesBookings(config.conversion, config.appointmentTypes);
+  // LT-763: what the home page really holds; a button or a link only leads there.
+  const onPage = sectionsOnPage(config);
   // Vibe sites (LT-093+) opt into every seeded page-level variation; legacy
   // presets and unpresetted sites never reorder or restyle.
   const isVibeSite = (config.design?.sectionHeader ?? 'centered') !== 'centered'
@@ -538,11 +544,12 @@ function MainContent() {
           config={config.components.hero}
           social={config.social}
           phone={config.contact.phone}
-          isContactVisible={config.components?.contact?.visible ?? false}
+          isContactVisible={onPage.contact}
           businessName={config.businessName}
           logo={config.logoImageName}
           appointmentTypes={config.appointmentTypes}
           conversion={config.conversion}
+          products={onPage.products ? config.products?.total : undefined}
           isPreview={isPreview}
           palette={config.pallete}
           design={config.design}
@@ -579,7 +586,7 @@ function MainContent() {
     const tone = flow.length && flow[flow.length - 1].tone === 'bg' ? 'surface' as const : 'bg' as const;
     flow.push({
       key: 'services', tone,
-      node: <ServicesLedger appointmentTypes={config.appointmentTypes} tone={tone} title={config.components?.services?.title} currency={config.currency} />
+      node: <ServicesLedger appointmentTypes={config.appointmentTypes} tone={tone} title={config.components?.services?.title} currency={config.currency} bookable={bookable} contact={onPage.contact} />
     });
   }
 
@@ -744,9 +751,10 @@ function MainContent() {
               layout={blogLooksOf(config.design).post}
               blogTitle={config.components?.blog?.title}
               cta={(() => {
-                const main = mainCta({ conversion: config.conversion, types: config.appointmentTypes, own: config.components?.hero?.cta, products: config.products?.total }, t);
-                // A booking site with nothing to book yet keeps the way to get in touch (as its hero does).
-                return main ? { href: linkFrom(main.href, false), label: main.label } : { href: '/#contact', label: t('hero.contact') };
+                const main = mainCta({ conversion: config.conversion, types: config.appointmentTypes, own: config.components?.hero?.cta, onPage }, t);
+                // A booking site with nothing to book yet keeps the way to get in touch (as its hero does),
+                // where the home page has it (LT-763); else no button.
+                return main ? { href: linkFrom(main.href, false), label: main.label } : onPage.contact ? { href: '/#contact', label: t('hero.contact') } : null;
               })()}
             />
           ) : page.kind === 'product' ? (
@@ -804,8 +812,9 @@ function MainContent() {
               websiteConfig={config.components}
               layout={(config.blocks?.find((b) => b.type === 'footer')?.variant as FooterLayout | undefined) ?? config.design?.footerLayout}
               city={config.address?.city}
-              blocks={withBlogBlock(config.blocks ?? [], !!config.blog)}
+              blocks={shownBlocks(config)}
               productsPage={productsHavePage(config.products)}
+              onPage={onPage}
               phone={config.contact?.phone}
               products={config.products?.total ? { count: config.products.total, names: (config.products.items ?? []).map((item) => item.name) } : undefined}
             />
@@ -1009,6 +1018,7 @@ function MainContent() {
             city={config.address?.city}
             phone={config.contact?.phone}
             products={config.products?.total ? { count: config.products.total, names: (config.products.items ?? []).map((item) => item.name) } : undefined}
+            onPage={onPage}
           />
         </ErrorBoundary>
         </EditSection>

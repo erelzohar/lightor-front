@@ -17,9 +17,10 @@ const HAIRCUT = AppointmentType.fromJSON({ _id: 's1', name: 'Haircut', price: '8
 const components = (titles: Partial<Record<'about' | 'portfolio' | 'schedule' | 'faq' | 'contact', string>>) => ({
   navbar: { visible: true, darkMode: false, languageSwitcher: false },
   about: { visible: true, title: titles.about },
-  portfolio: { visible: true, title: titles.portfolio },
+  // LT-763: a gallery and questions to show, or their sections are not drawn (and have no link).
+  portfolio: { visible: true, title: titles.portfolio, items: [{ url: 'a.jpg' }] },
   schedule: { title: titles.schedule },
-  faq: { title: titles.faq },
+  faq: { title: titles.faq, items: [{ question: 'q', answer: 'a' }] },
   contact: { visible: true, title: titles.contact },
 });
 const BLOCKS = ['hero', 'intro', 'gallery', 'schedule', 'faq', 'contact'].map((type, i) => ({ id: `b${i}`, type }));
@@ -69,6 +70,7 @@ describe('nav labels follow the section titles', () => {
   it('footer quick links: same rule', () => {
     const { container } = render(
       <Footer
+        onPage={{ contact: true, products: false }}
         config={{ description: 'd' }}
         social={{ instagram: '', facebook: '', tiktok: '' } as never}
         businessName="Z"
@@ -88,6 +90,7 @@ describe('nav labels follow the section titles', () => {
     const blocks = [...BLOCKS.map((b) => (b.type === 'intro' ? { ...b, mod: { hidden: true } } : b)).filter((b) => b.type !== 'gallery')];
     const { container } = render(
       <Footer
+        onPage={{ contact: true, products: false }}
         config={{ description: 'd' }}
         social={{ instagram: '', facebook: '', tiktok: '' } as never}
         businessName="Z"
@@ -110,6 +113,7 @@ describe('nav labels follow the section titles', () => {
     for (const layout of ['columns', 'minimal', 'line', 'ticker'] as const) {
       const { getAllByRole, unmount } = render(
         <Footer
+          onPage={{ contact: true, products: false }}
           config={{ description: 'd' }}
           social={{ instagram: '', facebook: '', tiktok: '' } as never}
           businessName="Z"

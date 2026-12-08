@@ -34,11 +34,14 @@ const PHONE = /(?:\+972[\s-]?|0)(?:5\d|7\d|[23489])(?:[\s-]?\d){7}(?!\d)/g;
 /** A section link's words, with any bold the model put inside them dropped. */
 const linkText = (text: string): string => text.replace(/\*\*/g, '');
 
-/** A link the widget follows (a known section, a products page), else its words as `kind`. */
-const linkPart = (label: string, href: string, kind: 'text' | 'bold'): ReplyPart => {
+/** LT-763: whether a section is on the page now; a link to one that is not stays plain words. */
+export type SectionShown = (section: string) => boolean;
+
+/** A link the widget follows (a known section on the page, a products page), else its words as `kind`. */
+const linkPart = (label: string, href: string, kind: 'text' | 'bold', shown: SectionShown): ReplyPart => {
   if (href.startsWith('/')) return { kind: 'page', text: linkText(label), path: href };
   const section = href.slice(1);
-  return SECTIONS.has(section) ? { kind: 'link', text: linkText(label), section } : { kind, text: linkText(label) };
+  return SECTIONS.has(section) && shown(section) ? { kind: 'link', text: linkText(label), section } : { kind, text: linkText(label) };
 };
 
 /** Phone numbers in a run of text or bold become call links; the rest stays as it was. */
@@ -58,27 +61,27 @@ const withPhones = (text: string, kind: 'text' | 'bold'): ReplyPart[] => {
 };
 
 /** A bold run: a section link inside it stays a link. */
-const boldParts = (inner: string): ReplyPart[] => {
+const boldParts = (inner: string, shown: SectionShown): ReplyPart[] => {
   const parts: ReplyPart[] = [];
   let last = 0;
   for (const m of inner.matchAll(LINK)) {
     const at = m.index ?? 0;
     if (at > last) parts.push(...withPhones(inner.slice(last, at), 'bold'));
-    parts.push(linkPart(m[1], m[2], 'bold'));
+    parts.push(linkPart(m[1], m[2], 'bold', shown));
     last = at + m[0].length;
   }
   if (last < inner.length) parts.push(...withPhones(inner.slice(last), 'bold'));
   return parts;
 };
 
-export const replyParts = (reply: string): ReplyPart[] => {
+export const replyParts = (reply: string, shown: SectionShown = () => true): ReplyPart[] => {
   const parts: ReplyPart[] = [];
   let last = 0;
   for (const m of reply.matchAll(MARKUP)) {
     const at = m.index ?? 0;
     if (at > last) parts.push(...withPhones(reply.slice(last, at), 'text'));
-    if (m[1] !== undefined) parts.push(...boldParts(m[1]));
-    else parts.push(linkPart(m[2], m[3], 'text'));
+    if (m[1] !== undefined) parts.push(...boldParts(m[1], shown));
+    else parts.push(linkPart(m[2], m[3], 'text', shown));
     last = at + m[0].length;
   }
   if (last < reply.length) parts.push(...withPhones(reply.slice(last), 'text'));

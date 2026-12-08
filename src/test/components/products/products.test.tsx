@@ -180,13 +180,13 @@ describe('the section', () => {
 describe('the site around them', () => {
   it('sends a leads site\'s main button to the products', () => {
     const t = (k: string) => k;
-    expect(mainCta({ conversion: 'lead', products: 3 }, t)).toMatchObject({ target: 'products', href: '#products' });
-    expect(mainCta({ conversion: 'lead' }, t)).toMatchObject({ target: 'contact' });
+    expect(mainCta({ conversion: 'lead', onPage: { contact: true, products: true } }, t)).toMatchObject({ target: 'products', href: '#products' });
+    expect(mainCta({ conversion: 'lead', onPage: { contact: true, products: false } }, t)).toMatchObject({ target: 'contact' });
   });
 
   it('keeps a booking site\'s main button on the calendar', () => {
     const t = (k: string) => k;
-    expect(mainCta({ conversion: 'book', products: 3, types: [{ name: 'Cut', durationMS: 1800000 }] }, t)).toMatchObject({ target: 'schedule' });
+    expect(mainCta({ conversion: 'book', onPage: { contact: true, products: true }, types: [{ name: 'Cut', durationMS: 1800000 }] }, t)).toMatchObject({ target: 'schedule' });
   });
 
   it('names the products in the menu, by section or by their own page', () => {

@@ -52,7 +52,7 @@ const WallItem: React.FC<{ product: ProductCard; pages: boolean; currency?: stri
 
   const price = productPrice(product.price, currency);
   const onClick = (e: React.MouseEvent) => {
-    if (!pages) { link.onClick(e); return; }
+    if (!pages || !link.href) { link.onClick(e); return; }
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
     liftTo(picture.current, product.slug, link.href, go, still);

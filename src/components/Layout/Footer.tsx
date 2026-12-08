@@ -17,6 +17,7 @@ import EditText from '../EditText';
 import MarqueeStrip from '../MarqueeStrip';
 import { handleSquareImageError } from '../../utils/imageFallback';
 import { navLinksFromBlocks, sectionTitlesOf } from '../../services/navLinks';
+import type { PageSections } from '../../services/pageSections';
 import { showsPrices } from '../../utils/servicesHeading';
 import { telHref, whatsAppHref } from '../../utils/phone';
 import { safeHttpUrl, openExternal } from '../../utils/safeUrl';
@@ -57,14 +58,17 @@ interface FooterProps {
   /**
    * LT-252: a composed page — the quick links follow its blocks, as the
    * navbar's do (LT-137); the section flags say nothing about what is drawn.
+   * LT-763: the blocks really drawn (`shownBlocks`), so no link leads to a section that is not there.
    */
   blocks?: { type: string; id: string; mod?: { hidden?: boolean } }[];
   /** LT-540: the menu's products link leads to their own page. */
   productsPage?: boolean;
   /** LT-744: the business's phone (the curtain's WhatsApp and call pills). */
   phone?: string | null;
-  /** LT-744: the products the site shows (a leads site's main action, the curtain's strip without services). */
+  /** LT-744: the products the site shows (the curtain's strip without services). */
   products?: { count: number; names: string[] };
+  /** LT-763: what the home page really holds (`sectionsOnPage`): the main action and the contact pill only lead there. */
+  onPage: PageSections;
 }
 
 /** WhatsApp's glyph (as the hero's). */
@@ -74,7 +78,7 @@ const WhatsAppIcon = () => (
   </svg>
 );
 
-const Footer: React.FC<FooterProps> = ({ config, social, businessName, logoImageName, appointmentsType, conversion, websiteConfig, layout = 'columns', city, blocks, productsPage = false, phone, products }) => {
+const Footer: React.FC<FooterProps> = ({ config, social, businessName, logoImageName, appointmentsType, conversion, websiteConfig, layout = 'columns', city, blocks, productsPage = false, phone, products, onPage }) => {
   const siteNav = useSiteNav();
   const { editing } = useEdit();
   const { t, language } = useLanguage();
@@ -282,15 +286,13 @@ const Footer: React.FC<FooterProps> = ({ config, social, businessName, logoImage
   if (layout === 'curtain') {
     // LT-744: the site's own actions as the curtain's pills, the main one first: book, ask or see the products,
     // then contact (unless that is the main one), WhatsApp on a mobile number, a call on any.
-    const cta = mainCta({ conversion, types: appointmentsType, own: websiteConfig.hero?.cta, products: products?.count }, t);
+    const cta = mainCta({ conversion, types: appointmentsType, own: websiteConfig.hero?.cta, onPage }, t);
     const kind = cta?.target === 'schedule' ? 'book' : cta?.target === 'products' ? 'products' : cta ? 'lead' : 'visit';
     const MainIcon = cta?.target === 'schedule' ? Calendar : cta?.target === 'products' ? ShoppingBag : MessageSquare;
     const go = (href: string) => (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
       if (href.startsWith('/')) followLink(e, href, siteNav.go);
     };
-    const contactShown = blocks?.length
-      ? blocks.some((b) => b.type === 'contact' && !b.mod?.hidden)
-      : websiteConfig.contact?.visible !== false;
+    const contactShown = onPage.contact;
     const icon = (C: React.ComponentType<{ className?: string }>) => <C className="h-5 w-5 shrink-0" aria-hidden="true" />;
     const actions: CurtainAction[] = [];
     if (cta) {

@@ -80,18 +80,27 @@ describe('the curtain footer (LT-744)', () => {
     const { unmount } = page(footer());
     expect(within(screen.getByTestId('footer-curtain')).getByRole('heading', { level: 2 }).textContent).toBe('להזמנת סדנה');
     unmount();
-    page(footer({ conversion: 'lead' }, { hero: { ...RAW_AI_RESPONSE_SHAPE.components.hero, cta: '' } }));
+    // LT-763: a leads site's main action is the contact form where the page has it.
+    const lead = page(footer({ conversion: 'lead' }, { hero: { ...RAW_AI_RESPONSE_SHAPE.components.hero, cta: '' } }, [{ id: 'c', type: 'contact' }]));
     const root = screen.getByTestId('footer-curtain');
     expect(within(root).getByRole('heading', { level: 2 }).textContent).toBe('footer.curtain_lead');
     // A leads site's main action is the contact form: no second contact pill.
     expect(within(root).getAllByRole('link', { name: 'hero.contact' })).toHaveLength(1);
+    lead.unmount();
+    // LT-763: the owner removed the contact section: no action leads to it.
+    const bare = page(footer({ conversion: 'lead' }, { hero: { ...RAW_AI_RESPONSE_SHAPE.components.hero, cta: '' } }));
+    const plain = screen.getByTestId('footer-curtain');
+    expect(within(plain).getByRole('heading', { level: 2 }).textContent).toBe('footer.curtain_visit');
+    expect(within(plain).queryByRole('link', { name: 'hero.contact' })).toBeNull();
+    expect(bare.container.querySelector('a[href="#contact"]')).toBeNull();
   });
 
   it('rolls the services, else the products, else the highlights, on its strip', () => {
     const { container, unmount } = page(footer());
     expect(container.querySelector('.lt-curtain-band')?.textContent).toContain('סדנת אובניים');
     unmount();
-    const products = page(footer({ appointmentTypes: [], conversion: 'lead', products: { total: 2, pages: true, items: [{ id: 'p1', slug: 'p1', name: 'ספל', images: [] }, { id: 'p2', slug: 'p2', name: 'קערה', images: [] }] } }));
+    // LT-763: the products' pill only where the page shows them.
+    const products = page(footer({ appointmentTypes: [], conversion: 'lead', products: { total: 2, pages: true, items: [{ id: 'p1', slug: 'p1', name: 'ספל', images: [] }, { id: 'p2', slug: 'p2', name: 'קערה', images: [] }] } }, {}, [{ id: 'pr', type: 'products' }]));
     expect(products.container.querySelector('.lt-curtain-band')?.textContent).toContain('ספל');
     expect(within(screen.getByTestId('footer-curtain')).getAllByRole('listitem')[0].textContent).toBe('hero.products');
     products.unmount();
