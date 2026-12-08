@@ -13,7 +13,7 @@ import {
   Texture,
   WebGLRenderer,
 } from 'three';
-import type { AnimationAction, Material } from 'three';
+import type { AnimationAction, Material, WebGLRenderTarget } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -99,10 +99,21 @@ export default function SiteLighty3D({ talking = false, dragging = false, greet 
     host.appendChild(canvas);
 
     const scene = new Scene();
-    const pmrem = new PMREMGenerator(renderer);
-    const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envMap;
-    pmrem.dispose();
+    // His only light: a room environment, rendered on the GPU (the scene has
+    // no lamps), the room it is rendered from let go once it is. LT-761: a
+    // lost context takes it along and three.js cannot render it again by
+    // itself (he came back a black silhouette): it is made anew when the
+    // context comes back.
+    let env: WebGLRenderTarget | null = null;
+    const light = () => {
+      const pmrem = new PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      env = pmrem.fromScene(room, 0.04);
+      scene.environment = env.texture;
+      pmrem.dispose();
+      room.dispose();
+    };
+    light();
 
     const camera = new PerspectiveCamera(FOV, 1, 0.1, 20);
     // The frame loop is on. Off (not loaded yet, or resting, LT-761), a resize draws the pose once.
@@ -122,9 +133,19 @@ export default function SiteLighty3D({ talking = false, dragging = false, greet 
     const ro = new ResizeObserver(fit);
     ro.observe(host);
     fit();
-    // LT-761: a context lost and given back (a phone that put the page away)
-    // comes back blank; resting, he is drawn again once.
-    const onRestored = () => { if (!running) renderer.render(scene, camera); };
+    // LT-761: a context lost (a phone that put the page away) and given back
+    // comes back blank. His light is let go as it is lost, while three.js can
+    // still forget it without touching the new context; made again when it is
+    // back, and resting, he is drawn once.
+    const onLost = () => {
+      env?.dispose();
+      env = null;
+    };
+    const onRestored = () => {
+      light();
+      if (!running) renderer.render(scene, camera);
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
 
     let disposed = false;
@@ -225,6 +246,7 @@ export default function SiteLighty3D({ talking = false, dragging = false, greet 
       ctlRef.current = null;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       mixer?.stopAllAction();
       scene.traverse((obj) => {
@@ -236,7 +258,7 @@ export default function SiteLighty3D({ talking = false, dragging = false, greet 
           m.dispose();
         }
       });
-      envMap.dispose();
+      env?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

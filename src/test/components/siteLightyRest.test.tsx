@@ -22,6 +22,9 @@ const world = vi.hoisted(() => ({
   bones: [] as Array<{ position: { x: number; y: number; z: number } }>,
   loads: [] as Array<() => void>,
   resizes: [] as Array<() => void>,
+  // His light (part 2): each room environment rendered for him, and each room it was rendered from.
+  envs: [] as Array<{ texture: unknown; dispose: ReturnType<typeof vi.fn> }>,
+  rooms: [] as Array<{ dispose: ReturnType<typeof vi.fn> }>,
 }));
 
 vi.mock('three', async (importOriginal) => {
@@ -39,12 +42,18 @@ vi.mock('three', async (importOriginal) => {
     constructor() { world.renderers.push(this); }
   }
   class FakePMREM {
-    fromScene() { return { texture: new three.Texture() }; }
+    fromScene() {
+      const env = { texture: new three.Texture(), dispose: vi.fn() };
+      world.envs.push(env);
+      return env;
+    }
     dispose() {}
   }
   return { ...three, WebGLRenderer: FakeRenderer, PMREMGenerator: FakePMREM };
 });
-vi.mock('three/examples/jsm/environments/RoomEnvironment.js', () => ({ RoomEnvironment: class {} }));
+vi.mock('three/examples/jsm/environments/RoomEnvironment.js', () => ({
+  RoomEnvironment: class { dispose = vi.fn(); constructor() { world.rooms.push(this); } },
+}));
 vi.mock('three/examples/jsm/libs/meshopt_decoder.module.js', () => ({ MeshoptDecoder: {} }));
 // The model: one bone. Idle sways it along x and stands it back at 0 where the
 // clip loops; the wave lifts it along z; the drag pushes it along y.
@@ -116,6 +125,8 @@ beforeEach(() => {
   world.bones.length = 0;
   world.loads.length = 0;
   world.resizes.length = 0;
+  world.envs.length = 0;
+  world.rooms.length = 0;
   pending = new Map();
   asked = 0;
   vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { asked += 1; pending.set(++seq, cb); return seq; });
@@ -269,6 +280,56 @@ describe("the corner button's Lighty rests (LT-761)", () => {
     act(() => { canvas.dispatchEvent(new Event('webglcontextrestored')); });
     expect(world.renderers[0].render.mock.calls.length).toBe(drawn + 1);
     expect(pending.size).toBe(0);
+  });
+
+  const lose = () => act(() => { world.renderers[0].domElement.dispatchEvent(new Event('webglcontextlost')); });
+  const giveBack = () => act(() => { world.renderers[0].domElement.dispatchEvent(new Event('webglcontextrestored')); });
+
+  it('a context lost and given back makes his light again (no black silhouette): the old one let go as it is lost, and at rest he is drawn once with the new', async () => {
+    render(<SiteLighty3D rests />);
+    await loaded();
+    run(4.2);
+    expect(pending.size).toBe(0);
+    expect(world.envs).toHaveLength(1);
+    const drawn = world.renderers[0].render.mock.calls.length;
+    lose();
+    expect(world.envs[0].dispose).toHaveBeenCalledTimes(1);
+    expect(world.envs).toHaveLength(1);
+    giveBack();
+    expect(world.envs).toHaveLength(2);
+    expect(world.envs[0].dispose).toHaveBeenCalledTimes(1); // not again, on the context that came back
+    expect(world.envs[1].dispose).not.toHaveBeenCalled();
+    expect(world.renderers[0].render.mock.calls.length).toBe(drawn + 1);
+    const [scene] = world.renderers[0].render.mock.calls[drawn] as [{ environment: unknown }];
+    expect(scene.environment).toBe(world.envs[1].texture);
+    expect(pending.size).toBe(0);
+  });
+
+  it("the chat's Lighty gets his light made again too, and his next frame draws with it", async () => {
+    render(<SiteLighty3D greet />);
+    await loaded();
+    run(1);
+    lose();
+    giveBack();
+    expect(world.envs).toHaveLength(2);
+    expect(world.envs[0].dispose).toHaveBeenCalledTimes(1);
+    run(0.1);
+    const calls = world.renderers[0].render.mock.calls as Array<[{ environment: unknown }]>;
+    expect(calls[calls.length - 1][0].environment).toBe(world.envs[1].texture);
+  });
+
+  it('over many losses only the newest light is kept, each room it came from let go, and the last goes when he leaves', async () => {
+    const { unmount } = render(<SiteLighty3D rests />);
+    await loaded();
+    run(4.2);
+    for (let i = 0; i < 5; i++) { lose(); giveBack(); }
+    expect(world.envs).toHaveLength(6);
+    expect(world.envs.slice(0, 5).every((env) => env.dispose.mock.calls.length === 1)).toBe(true);
+    expect(world.envs[5].dispose).not.toHaveBeenCalled();
+    expect(world.rooms).toHaveLength(6);
+    expect(world.rooms.every((room) => room.dispose.mock.calls.length === 1)).toBe(true);
+    unmount();
+    expect(world.envs[5].dispose).toHaveBeenCalledTimes(1);
   });
 
   it('lets his WebGL context go when he leaves while resting', async () => {

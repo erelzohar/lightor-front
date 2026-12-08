@@ -321,6 +321,15 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
     if (still || ownBackdrop) return;
 
     let cancelled = false;
+    // LT-761: where the hero was at the observer's last word (null before its first).
+    let onScreen: boolean | null = null;
+    // LT-445: scrolled away, its loop stops altogether. Vanta only skips the
+    // drawing off screen and still measures the hero on every frame.
+    const sleep = (vanta: { req: number; prevNow: number }) => {
+      window.cancelAnimationFrame(vanta.req);
+      vanta.req = 0;
+      vanta.prevNow = 0;
+    };
 
     // No WebGL (crawlers, blocklisted GPUs) makes three.js throw; the section's
     // bg-light-bg/dark-bg colour is the fallback, so fail silently. The same
@@ -328,7 +337,7 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
     loadVantaDeps(bgType).then(() => VANTA_IMPORTERS[bgType]()).then((mod) => {
       if (cancelled || !vantaRef.current) return;
       try {
-        vantaInstanceRef.current = mod.default({
+        const vanta = mod.default({
           el: vantaRef.current,
           mouseControls: true,
           touchControls: true,
@@ -343,23 +352,26 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
           // the effect's options, which carried scaleMobile: 1.
           scaleMobile: Math.max(1, (window.devicePixelRatio || 1) / (SOFT_VANTA.has(bgType) ? 1 : 2)),
         });
+        vantaInstanceRef.current = vanta;
+        // LT-761: Vanta starts its own loop as it is made. Its scripts come
+        // from a CDN and can answer after the visitor scrolled past the hero,
+        // and the observer speaks only when that changes: it waits for the hero.
+        if (onScreen === false && vanta && typeof vanta.animationLoop === 'function') sleep(vanta);
       } catch {
         vantaInstanceRef.current = null;
       }
     }).catch(() => {});
 
-    // LT-445: scrolled away, its loop stops altogether. Vanta only skips the
-    // drawing off screen and still measures the hero on every frame.
     const host = vantaRef.current;
-    const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry]) => {
+    const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((entries) => {
+      // The last word counts: a busy page can hand over an out and an in at once.
+      onScreen = entries[entries.length - 1].isIntersecting;
       const vanta = vantaInstanceRef.current;
       if (!vanta || typeof vanta.animationLoop !== 'function') return;
-      if (entry.isIntersecting) {
+      if (onScreen) {
         if (!vanta.req) vanta.animationLoop();
       } else {
-        window.cancelAnimationFrame(vanta.req);
-        vanta.req = 0;
-        vanta.prevNow = 0;
+        sleep(vanta);
       }
     }) : null;
     io?.observe(host);
