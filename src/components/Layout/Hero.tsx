@@ -27,6 +27,7 @@ import type { HeroStat } from './heroes/AeroHero';
 import { FLOATING_MAX, FLOATING_MIN, fanPictures } from './heroes/fan';
 import { OWN_DECORS, PATTERN_DECORS } from './heroes/decors';
 import { headlineFor, headlineMotionOf, splitWords } from './heroes/headline';
+import { mainButtonStyle } from './heroes/buttons';
 import type { PatternKind } from './heroes/backdrop';
 import { part } from '../../designs/parts';
 import GradientButton from '../ui/GradientButton';
@@ -213,7 +214,6 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
     ? radiusClassMap[design.borderRadius]
     : (config.bordersType ?? 'round') === 'round' ? 'rounded-full' : 'rounded-2xl';
   const imgRadius = btnRadius;
-  const buttonStyle = design?.buttonStyle ?? 'gradient';
   const rawHeroLayout = design?.heroLayout ?? 'image-right';
   // LT-113: the two poster compositions are one template family — half the
   // sites of a poster vibe open on the split (image) fold, half on the
@@ -242,6 +242,10 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
     : bigPhoto && cutout ? 'split'
     : fewPictures ? (cutout ? 'split' : 'fullbleed')
     : posterLayout;
+  // LT-768 (Erel 2026-12-08): the main button as this opening draws it (heroes/buttons.ts): an outline or a
+  // bare word on a photo cannot be read (LT-531), so those openings draw the solid one. Read from the opening
+  // drawn after the fallbacks above: a parallax with no picture stands on its words and keeps an outline.
+  const buttonStyle = mainButtonStyle(heroLayout, design?.buttonStyle ?? 'gradient');
   const full = FULL_HEROES.has(heroLayout);
   const rtl = language === 'he' || language === 'ar';
   const decor = design?.decor ?? 'none';
@@ -468,8 +472,8 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
   // on a leads site with neither products nor a contact section to lead to.
   const cta = mainCta({ conversion, types: appointmentTypes, own: config.cta, onPage: { schedule: isScheduleVisible, contact: isContactVisible, products: !!products } }, t);
   const CtaIcon = cta?.target === 'contact' ? MessageSquare : cta?.target === 'products' ? ShoppingBag : Calendar;
-  // LT-531: on a photo an outline or a bare word cannot be read: those go solid.
-  const renderBookButton = (fullWidth = false, onPhoto = false) => {
+  // In the style this opening draws (`buttonStyle` above: on a photo an outline or a bare word is the solid one).
+  const renderBookButton = (fullWidth = false) => {
     if (!cta) return null;
     const w = fullWidth ? 'w-full' : '';
 
@@ -505,7 +509,7 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
       );
     }
 
-    if (buttonStyle === 'solid' || (onPhoto && (buttonStyle === 'outline' || buttonStyle === 'ghost'))) {
+    if (buttonStyle === 'solid') {
       return (
         <motion.a
           href={cta.href}
@@ -641,15 +645,15 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
 
   const renderContent = () => {
     // ── LT-531: the heroes in their own files ─────────────────────────────
+    // LT-768: one set for every opening; those whose buttons stand on a photo draw them solid by `buttonStyle`.
     const buttons = <>{renderBookButton(false)}{renderContactButton(false)}</>;
-    const photoButtons = <>{renderBookButton(false, true)}{renderContactButton(false)}</>;
     // LT-758: the title's words and its rotating line, for each hero to place (none given: as it always drew them).
     const own = { titleText: words.title, subtitleText: words.subtitle, rotateLine: rotateLine() };
     if (heroLayout === 'parallax') {
-      return <ParallaxHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} belowTone={belowTone} flip={decorStart} {...own} />;
+      return <ParallaxHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center')} belowTone={belowTone} flip={decorStart} {...own} />;
     }
     if (heroLayout === 'expand') {
-      return <ExpandHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} rtl={rtl} {...own} />;
+      return <ExpandHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center')} rtl={rtl} {...own} />;
     }
     if (heroLayout === 'slant') {
       return <SlantHero config={config} alt={businessName || ''} businessName={businessName} logo={logo} actions={buttons} phone={phone} email={email} address={address} rtl={rtl} noTrack={noTrack} {...own} />;
@@ -660,9 +664,9 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
       return <MeshHero config={config} businessName={businessName} logo={logo} palette={palette} dark={isDarkMode} still={still || editing} actions={buttons} social={renderSocialRow('')} noTrack={noTrack} titleText={meshWords.title} rotateLine={own.rotateLine} />;
     }
     if (heroLayout === 'pendulum') {
-      // LT-744: the buttons stand over both faces, so each keeps a fill of its own (an outline or a bare word goes solid).
+      // LT-744: the buttons stand over both faces, so each keeps a fill of its own (an outline or a bare word goes solid, heroes/buttons.ts).
       // Its swing is the design (as mesh's field): animLevel does not hold it, only less motion and the editor do.
-      return <PendulumHero config={config} businessName={businessName} logo={logo} actions={photoButtons} still={still || editing} rtl={rtl} noTrack={noTrack} latin={!rtl} label={t('hero.pendulum_swing')} />;
+      return <PendulumHero config={config} businessName={businessName} logo={logo} actions={buttons} still={still || editing} rtl={rtl} noTrack={noTrack} latin={!rtl} label={t('hero.pendulum_swing')} />;
     }
     if (heroLayout === 'floating') {
       // LT-758: the words stand on the page's own colours, so the owner's buttons as they are.
@@ -675,10 +679,11 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
     }
     if (heroLayout === 'fan') {
       // LT-667: the site's own pictures, the hero's in the middle; the gallery's (else the products'), then the services'.
-      // Its main button is always solid, as in Erel's reference (a bare word beside the outlined contact button read as the lesser one).
+      // Its main button is never an outline or a bare word (heroes/buttons.ts), as in Erel's reference: a bare word beside
+      // the outlined contact button read as the lesser one.
       const pictures = fanPictures(config.heroImageSrc, thumbs, thumbsOfProducts ? undefined : 'components.portfolio.items', (appointmentTypes ?? []).map((type) => type.image));
       // LT-758: its title keeps its own colours and entrance; only the rotating line goes under it (headline.ts).
-      return <FanHero config={config} alt={businessName || ''} actions={photoButtons} social={renderSocialRow('justify-center')} pictures={pictures} stats={stats} statsPath={statsPath} countStats={countStats} stamp={decor === 'stamp' ? stampText : undefined} compact={(design?.sectionWidth ?? 'contained') !== 'wide'} cutout={cutout} rtl={rtl} noTrack={noTrack} still={still || editing || animLevel === 'none'} pace={animLevel === 'minimal' ? 0.25 : 1} rotateLine={own.rotateLine} />;
+      return <FanHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center')} pictures={pictures} stats={stats} statsPath={statsPath} countStats={countStats} stamp={decor === 'stamp' ? stampText : undefined} compact={(design?.sectionWidth ?? 'contained') !== 'wide'} cutout={cutout} rtl={rtl} noTrack={noTrack} still={still || editing || animLevel === 'none'} pace={animLevel === 'minimal' ? 0.25 : 1} rotateLine={own.rotateLine} />;
     }
     if (heroLayout === 'collage') {
       return <CollageHero config={config} alt={businessName || ''} actions={buttons} social={renderSocialRow('justify-center lg:justify-start')} thumbs={thumbs} thumbsPath={thumbsOfProducts ? undefined : 'components.portfolio.items'} stats={stats} statsPath={statsPath} countStats={countStats} item={itemVariants} container={containerVariants} {...own} />;

@@ -9,6 +9,7 @@ import { Social } from '../../../models/Social';
 import { EditContext } from '../../../services/editMode';
 import { metalTint } from '../../../components/Layout/heroes/MetalRibbons';
 import { clamp } from '../../../components/Layout/heroes/common';
+import { PHOTO_BUTTON_HEROES, SOLID_ON_PHOTO, mainButtonStyle } from '../../../components/Layout/heroes/buttons';
 
 let still = false;
 let cutout = false;
@@ -90,7 +91,56 @@ describe('a hero that is one big photo', () => {
 
   it('turns an outline button solid on the photo', () => {
     render(hero('parallax', { design: DesignConfig.fromJSON({ heroLayout: 'parallax', buttonStyle: 'outline' }) }));
-    expect(screen.getByRole('link', { name: 'קביעת תור' }).className).toContain('bg-primary');
+    // The class itself: the outline's own `hover:bg-primary/10` holds the same letters.
+    expect(screen.getByRole('link', { name: 'קביעת תור' }).classList.contains('bg-primary')).toBe(true);
+  });
+});
+
+// LT-768 (Erel 2026-12-08): the editor offered an outline and a bare word on the openings that draw
+// them solid, and the pick changed nothing. Those openings are one declared list, which the editor
+// mirrors (lightor-dashboard src/utils/editorOptions.ts, OWN_BUTTON_HEROES).
+describe('the openings that keep their main button solid (LT-768)', () => {
+  it('draw an outline or a bare word as the solid button, every other style as it is', () => {
+    expect([...PHOTO_BUTTON_HEROES].sort()).toEqual(['expand', 'fan', 'parallax', 'pendulum']);
+    expect(SOLID_ON_PHOTO).toEqual(['outline', 'ghost']);
+    for (const layout of PHOTO_BUTTON_HEROES) {
+      expect(mainButtonStyle(layout, 'outline')).toBe('solid');
+      expect(mainButtonStyle(layout, 'ghost')).toBe('solid');
+      for (const style of ['solid', 'gradient', 'splash', 'arrow', 'shimmer', 'pulse'] as const) expect(mainButtonStyle(layout, style)).toBe(style);
+    }
+    expect(mainButtonStyle('centered', 'outline')).toBe('outline');
+    expect(mainButtonStyle('aero', 'ghost')).toBe('ghost');
+    expect(mainButtonStyle('fullbleed', 'outline')).toBe('outline');
+  });
+
+  // Every opening the site draws: a Record over the type, so a new one that is missing here fails tsc.
+  const OPENINGS: Record<HeroLayout, true> = {
+    'image-right': true, centered: true, split: true, 'text-first': true, 'poster-split': true, 'poster-statement': true, fullbleed: true,
+    parallax: true, expand: true, aero: true, collage: true, slant: true, mesh: true, fan: true, pendulum: true, floating: true,
+  };
+  const layouts = Object.keys(OPENINGS) as HeroLayout[];
+
+  // Each is drawn as itself, never a fallback: a picture (the photo openings stand on their words without
+  // one), no round logo (they would fall to the split), and the hero's picture with two of the gallery (the
+  // floating pictures need three, else they are the full picture).
+  it.each(layouts)('%s: the outline main button is the solid one exactly when the opening is on the list', (layout) => {
+    render(hero(layout, { design: DesignConfig.fromJSON({ heroLayout: layout, buttonStyle: 'outline' }), thumbs: ['a.jpg', 'b.jpg'] }));
+    // The one whose fallback would draw the same outline: proof it is itself.
+    if (layout === 'floating') expect(screen.getByTestId('hero-floating')).toBeInTheDocument();
+    const solid = PHOTO_BUTTON_HEROES.has(layout);
+    // image-right draws the button twice (beside the picture on a computer, under it on a phone).
+    const main = screen.getAllByRole('link', { name: 'קביעת תור' });
+    for (const link of main) {
+      expect({ layout, solid: link.classList.contains('bg-primary'), outline: link.classList.contains('border-primary-readable') })
+        .toEqual({ layout, solid, outline: !solid });
+    }
+  });
+
+  it('reads the opening drawn after its fallbacks: a parallax with no picture stands on its words and keeps the outline', () => {
+    render(hero('parallax', { design: DesignConfig.fromJSON({ heroLayout: 'parallax', buttonStyle: 'outline' }), config: config({ heroImageSrc: '' }) as HeroConfig }));
+    const main = screen.getByRole('link', { name: 'קביעת תור' });
+    expect(main.classList.contains('bg-primary')).toBe(false);
+    expect(main.classList.contains('border-primary-readable')).toBe(true);
   });
 });
 
