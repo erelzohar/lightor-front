@@ -380,9 +380,21 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, is
     }) : null;
     io?.observe(host);
 
+    // LT-764: Vanta sizes its canvas from the hero once, and again only on a
+    // window `resize`. A framed site whose frame changes size (the signup's
+    // phone screen goes from the drawn phone to the whole screen) gets none,
+    // so a strip of the page showed beside the canvas; a turned phone the
+    // same. The observer fires only when the hero's box changes.
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+      const vanta = vantaInstanceRef.current;
+      if (vanta && typeof vanta.resize === 'function') vanta.resize();
+    }) : null;
+    ro?.observe(host);
+
     return () => {
       cancelled = true;
       io?.disconnect();
+      ro?.disconnect();
       if (vantaInstanceRef.current) {
         vantaInstanceRef.current.destroy();
         vantaInstanceRef.current = null;
