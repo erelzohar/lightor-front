@@ -84,7 +84,7 @@ describe('owner social links on the site', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     render(
       <Footer
-        onPage={{ contact: true, products: false }}
+        onPage={{ schedule: true, contact: true, products: false }}
         config={{ description: 'd' }}
         social={{ instagram: EVIL, facebook: 'https://facebook.com/dana', tiktok: null, x: null } as never}
         businessName="Z"

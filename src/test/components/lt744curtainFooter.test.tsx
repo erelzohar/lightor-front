@@ -29,6 +29,9 @@ vi.mock('../../contexts/LanguageContext', () => ({
 }));
 vi.mock('@marsidev/react-turnstile', () => ({ Turnstile: (): null => null }));
 vi.mock('../../services/AuthService', () => ({ default: { handshake: vi.fn().mockResolvedValue(true) } }));
+vi.mock('../../services/AppointmentService', () => ({
+  default: { getInstance: () => ({ getCalendar: vi.fn().mockResolvedValue({ busy: [], classes: [] }), getAvailability: vi.fn() }) },
+}));
 
 const FEATURES = [
   { icon: 'Star', title: 'Fresh', description: 'Every morning' },
@@ -65,8 +68,9 @@ beforeEach(() => {
 });
 
 describe('the curtain footer (LT-744)', () => {
+  // LT-763: the calendar's section is on the page, so a booking site's main action is to book.
   const footer = (over: Record<string, unknown> = {}, components: Record<string, unknown> = {}, blocks: unknown[] = []) =>
-    configOf([...blocks, { id: 'ft', type: 'footer', variant: 'curtain' }], over, components);
+    configOf([{ id: 'sc', type: 'schedule' }, ...blocks, { id: 'ft', type: 'footer', variant: 'curtain' }], over, components);
 
   it('carries the site\'s own actions: book first, then contact, WhatsApp and a call', () => {
     page(footer({}, {}, [{ id: 'c', type: 'contact' }]));

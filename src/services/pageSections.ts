@@ -8,6 +8,8 @@ import { takesBookings, type Conversion } from './siteMode';
  * resolver for every component, never re-derived inline.
  */
 export interface PageSections {
+  /** The calendar's section is on the home page (a booking site with something to book, the section not removed). */
+  schedule: boolean;
   /** The contact section (its form) is on the home page. */
   contact: boolean;
   /** The products section is on the home page (at least one product to show). */
@@ -76,9 +78,15 @@ export const shownBlocks = <T extends BlockLike>(config: ConfigLike & { blocks?:
 export const sectionsOnPage = (config: ConfigLike): PageSections => {
   if (config.blocks?.length) {
     const shown = shownBlocks(config);
-    return { contact: shown.some((b) => b.type === 'contact'), products: shown.some((b) => b.type === 'products') };
+    return {
+      schedule: shown.some((b) => b.type === 'schedule'),
+      contact: shown.some((b) => b.type === 'contact'),
+      products: shown.some((b) => b.type === 'products'),
+    };
   }
   return {
+    // A page from before blocks draws its calendar whenever there is something to book.
+    schedule: !!config.components?.schedule && takesBookings(config.conversion, config.appointmentTypes),
     contact: !!config.components?.contact?.visible,
     // LT-540: a page from before blocks shows its products where the gallery stands.
     products: !!config.products?.total && (config.products.items?.length ?? 0) > 0,

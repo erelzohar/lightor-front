@@ -70,7 +70,7 @@ describe('nav labels follow the section titles', () => {
   it('footer quick links: same rule', () => {
     const { container } = render(
       <Footer
-        onPage={{ contact: true, products: false }}
+        onPage={{ schedule: true, contact: true, products: false }}
         config={{ description: 'd' }}
         social={{ instagram: '', facebook: '', tiktok: '' } as never}
         businessName="Z"
@@ -90,7 +90,7 @@ describe('nav labels follow the section titles', () => {
     const blocks = [...BLOCKS.map((b) => (b.type === 'intro' ? { ...b, mod: { hidden: true } } : b)).filter((b) => b.type !== 'gallery')];
     const { container } = render(
       <Footer
-        onPage={{ contact: true, products: false }}
+        onPage={{ schedule: true, contact: true, products: false }}
         config={{ description: 'd' }}
         social={{ instagram: '', facebook: '', tiktok: '' } as never}
         businessName="Z"
@@ -113,7 +113,7 @@ describe('nav labels follow the section titles', () => {
     for (const layout of ['columns', 'minimal', 'line', 'ticker'] as const) {
       const { getAllByRole, unmount } = render(
         <Footer
-          onPage={{ contact: true, products: false }}
+          onPage={{ schedule: true, contact: true, products: false }}
           config={{ description: 'd' }}
           social={{ instagram: '', facebook: '', tiktok: '' } as never}
           businessName="Z"

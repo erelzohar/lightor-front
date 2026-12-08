@@ -110,6 +110,7 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
             social={config.social}
             phone={config.contact.phone}
             isContactVisible={onPage.contact}
+            isScheduleVisible={onPage.schedule}
             businessName={config.businessName}
             logo={config.logoImageName}
             appointmentTypes={config.appointmentTypes}
@@ -173,7 +174,7 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
           : null;
       case 'ledger':
         return (config.appointmentTypes ?? []).some((a) => a?.name)
-          ? <ServicesLedger appointmentTypes={config.appointmentTypes} tone="bg" title={c?.services?.title} currency={config.currency} look={v} bookable={bookable} contact={onPage.contact} />
+          ? <ServicesLedger appointmentTypes={config.appointmentTypes} tone="bg" title={c?.services?.title} currency={config.currency} look={v} bookable={onPage.schedule} contact={onPage.contact} />
           : null;
       case 'interlude': {
         const image = (typeof p.image === 'string' && p.image) || c?.portfolio?.items?.[1]?.url || c?.hero?.heroImageSrc;
@@ -190,7 +191,8 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
         const chips = v === 'chips' ? (config.appointmentTypes ?? []).map((a) => a?.name).filter((n): n is string => !!n) : undefined;
         const bandLook = v === 'chips' || v === 'plain' ? undefined : v;
         const statementPath = typeof p.text === 'string' && p.text ? `blocks.${b.id}.props.text` : 'components.schedule.description';
-        return statement && bookable ? <BookingBand statement={statement} statementPath={statementPath} chips={chips} label={c?.hero?.cta} look={bandLook} /> : null;
+        // LT-763: the band only leads to the calendar; without its section on the page, no band.
+        return statement && onPage.schedule ? <BookingBand statement={statement} statementPath={statementPath} chips={chips} label={c?.hero?.cta} look={bandLook} /> : null;
       }
       // LT-136 — the fourteen phase-3 blocks.
       case 'ticker':
@@ -213,7 +215,7 @@ const ComposedPage: React.FC<ComposedPageProps> = ({ config, jitter, isPreview, 
       case 'process':
         return Array.isArray(p.steps) ? <Process steps={p.steps as ProcessStep[]} title={typeof p.title === 'string' ? p.title : undefined} variant={v} basePath={`blocks.${b.id}.props`} /> : null;
       case 'priceCards':
-        return <PriceCards appointmentTypes={config.appointmentTypes ?? []} bookable={bookable} contact={onPage.contact} title={c?.services?.title} currency={config.currency} />;
+        return <PriceCards appointmentTypes={config.appointmentTypes ?? []} bookable={onPage.schedule} contact={onPage.contact} title={c?.services?.title} currency={config.currency} />;
       case 'hours':
         return <Hours workingDays={config.workingDays ?? []} variant={v} phone={config.contact?.phone} />;
       case 'photoPair': {

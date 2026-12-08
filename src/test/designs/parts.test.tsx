@@ -223,7 +223,8 @@ describe('the design parts (LT-603)', () => {
   });
 
   it.each([['arrow', 'arrow-button'], ['shimmer', 'shimmer-button'], ['pulse', 'pulse-button']])("LT-758: the main button as %s waits for nothing, and comes only with its style", async (buttonStyle, testId) => {
-    const config = configOf([{ type: 'hero', variant: 'split' }]);
+    // LT-763: a main button only leads to a section on the page: here the contact one (no calendar on this page).
+    const config = configOf([{ type: 'hero', variant: 'split' }, { type: 'contact' }]);
     config.design.buttonStyle = buttonStyle as typeof config.design.buttonStyle;
     expect(partsFor(config, '/').now).toContain('heroButtons');
     expect(await drawsAtOnce(config)).toBe(0);

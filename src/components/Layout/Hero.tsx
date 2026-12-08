@@ -123,6 +123,8 @@ interface HeroProps {
   social: Social;
   phone: string | null;
   isContactVisible: boolean;
+  /** LT-763: the calendar's section is on the page (`sectionsOnPage`); absent reads as there. */
+  isScheduleVisible?: boolean;
   /** LT-174: last-resort text for the stamp decor. */
   businessName?: string;
   /** LT-496: the site's logo (logoImageName), the heritage hero's mark. */
@@ -186,7 +188,7 @@ const radiusClassMap: Record<BorderRadius, string> = {
   full: 'rounded-full',
 };
 
-const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, appointmentTypes, conversion, products, isPreview, palette, design, jitter, businessName, logo, thumbs = [], thumbsOfProducts = false, stats = [], statsPath, belowTone, email, address, headlineItems = [], countStats = false }) => {
+const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, isScheduleVisible = true, appointmentTypes, conversion, products, isPreview, palette, design, jitter, businessName, logo, thumbs = [], thumbsOfProducts = false, stats = [], statsPath, belowTone, email, address, headlineItems = [], countStats = false }) => {
   // LT-496: the heritage mark's logo failed to load: the ornament stands instead.
   const [markFailed, setMarkFailed] = useState(false);
   const ed = useEditAttrs();
@@ -452,7 +454,7 @@ const Hero: React.FC<HeroProps> = ({ config, social, phone, isContactVisible, ap
   // contact form on a leads site, in the owner's words when they wrote some.
   // None on a booking site with nothing to book yet (LT-167), nor (LT-763)
   // on a leads site with neither products nor a contact section to lead to.
-  const cta = mainCta({ conversion, types: appointmentTypes, own: config.cta, onPage: { contact: isContactVisible, products: !!products } }, t);
+  const cta = mainCta({ conversion, types: appointmentTypes, own: config.cta, onPage: { schedule: isScheduleVisible, contact: isContactVisible, products: !!products } }, t);
   const CtaIcon = cta?.target === 'contact' ? MessageSquare : cta?.target === 'products' ? ShoppingBag : Calendar;
   // LT-531: on a photo an outline or a bare word cannot be read: those go solid.
   const renderBookButton = (fullWidth = false, onPhoto = false) => {

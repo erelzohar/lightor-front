@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import ComposedPage from '../../components/blocks/ComposedPage';
 import Navbar from '../../components/Layout/Navbar';
 import Hero from '../../components/Layout/Hero';
@@ -69,16 +69,16 @@ const hrefs = (root: ParentNode, section: string): Element[] =>
 
 describe('the resolver (LT-763)', () => {
   it('reads a composed page by the blocks it really draws', () => {
-    expect(sectionsOnPage(site({ blocks: NO_CONTACT }))).toEqual({ contact: false, products: false });
-    expect(sectionsOnPage(site({ blocks: NO_CONTACT, products: [PRODUCT] }))).toEqual({ contact: false, products: true });
-    expect(sectionsOnPage(site({ blocks: [...NO_CONTACT, { id: 'b6', type: 'contact' }] }))).toEqual({ contact: true, products: false });
+    expect(sectionsOnPage(site({ blocks: NO_CONTACT }))).toEqual({ schedule: false, contact: false, products: false });
+    expect(sectionsOnPage(site({ blocks: NO_CONTACT, products: [PRODUCT] }))).toEqual({ schedule: false, contact: false, products: true });
+    expect(sectionsOnPage(site({ blocks: [...NO_CONTACT, { id: 'b6', type: 'contact' }] }))).toEqual({ schedule: false, contact: true, products: false });
     // A hidden contact block is not on the page.
     expect(sectionsOnPage(site({ blocks: [...NO_CONTACT, { id: 'b6', type: 'contact', mod: { hidden: true } }] })).contact).toBe(false);
   });
 
   it('reads a page from before blocks by its section flags', () => {
-    expect(sectionsOnPage(site({ contactVisible: false }))).toEqual({ contact: false, products: false });
-    expect(sectionsOnPage(site({ contactVisible: true, products: [PRODUCT] }))).toEqual({ contact: true, products: true });
+    expect(sectionsOnPage(site({ contactVisible: false }))).toEqual({ schedule: false, contact: false, products: false });
+    expect(sectionsOnPage(site({ contactVisible: true, products: [PRODUCT] }))).toEqual({ schedule: false, contact: true, products: true });
   });
 
   it('counts an empty gallery, empty questions and no products as not drawn', () => {
@@ -93,11 +93,11 @@ describe('the resolver (LT-763)', () => {
 
 describe('the main button (LT-763)', () => {
   it('only leads to a section that is on the page', () => {
-    expect(mainCta({ conversion: 'lead', onPage: { contact: false, products: false } }, t)).toBeNull();
-    expect(mainCta({ conversion: 'lead', onPage: { contact: false, products: true } }, t)).toMatchObject({ target: 'products', href: '#products' });
-    expect(mainCta({ conversion: 'lead', onPage: { contact: true, products: false } }, t)).toMatchObject({ target: 'contact', href: '#contact' });
-    expect(mainCta({ conversion: 'book', types: [{ name: 'Cut', durationMS: 1800000 }], onPage: { contact: false, products: false } }, t)).toMatchObject({ target: 'schedule' });
-    expect(mainCta({ conversion: 'book', types: [], onPage: { contact: true, products: false } }, t)).toBeNull();
+    expect(mainCta({ conversion: 'lead', onPage: { schedule: true, contact: false, products: false } }, t)).toBeNull();
+    expect(mainCta({ conversion: 'lead', onPage: { schedule: true, contact: false, products: true } }, t)).toMatchObject({ target: 'products', href: '#products' });
+    expect(mainCta({ conversion: 'lead', onPage: { schedule: true, contact: true, products: false } }, t)).toMatchObject({ target: 'contact', href: '#contact' });
+    expect(mainCta({ conversion: 'book', types: [{ name: 'Cut', durationMS: 1800000 }], onPage: { schedule: true, contact: false, products: false } }, t)).toMatchObject({ target: 'schedule' });
+    expect(mainCta({ conversion: 'book', types: [], onPage: { schedule: true, contact: true, products: false } }, t)).toBeNull();
   });
 });
 
@@ -191,5 +191,85 @@ describe('a leads site without a contact section (LT-763)', () => {
       </ProductInquiryContext.Provider>
     );
     expect(screen.getByText('Ask about it').closest('a')).toHaveAttribute('href', '#contact');
+  });
+});
+
+describe('a booking site without its calendar section (LT-763)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('IntersectionObserver', NoopObserver);
+    vi.stubGlobal('ResizeObserver', NoopObserver);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const HAIRCUT = { _id: 's2', name: 'Haircut', price: '80', durationMS: 1800000 };
+  const booking = (blocks: unknown[], footer = 'columns') => WebsiteConfig.fromJSON({
+    ...RAW_AI_RESPONSE_SHAPE,
+    conversion: 'book',
+    appointmentTypes: [HAIRCUT],
+    blocks: [
+      { id: 'h', type: 'hero', variant: 'centered' },
+      { id: 'p', type: 'priceCards' },
+      { id: 'bb', type: 'bookingBand', props: { text: 'Come in for a trim' } },
+      ...blocks,
+      { id: 'f', type: 'footer', variant: footer },
+    ],
+    design: { ...(RAW_AI_RESPONSE_SHAPE as { design?: object }).design, buttonStyle: 'solid', navbarStyle: 'minimal' },
+    components: { ...RAW_AI_RESPONSE_SHAPE.components, hero: { ...RAW_AI_RESPONSE_SHAPE.components.hero, cta: 'Book a trim' } },
+  });
+  const CONTACT = [{ id: 'c', type: 'contact' }];
+
+  it('reads the calendar off the page', () => {
+    expect(sectionsOnPage(booking(CONTACT))).toEqual({ schedule: false, contact: true, products: false });
+    expect(sectionsOnPage(booking([{ id: 's', type: 'schedule' }, ...CONTACT])).schedule).toBe(true);
+    expect(sectionsOnPage(booking([{ id: 's', type: 'schedule', mod: { hidden: true } }])).schedule).toBe(false);
+    // A page from before blocks: its calendar is there whenever there is something to book.
+    const legacy = WebsiteConfig.fromJSON({ ...RAW_AI_RESPONSE_SHAPE, conversion: 'book' });
+    expect(sectionsOnPage(legacy).schedule).toBe(true);
+    expect(mainCta({ conversion: 'book', types: [HAIRCUT], own: 'Book a trim', onPage: { schedule: false, contact: true, products: false } }, t))
+      .toEqual({ target: 'contact', href: '#contact', label: 'hero.contact' });
+    expect(mainCta({ conversion: 'book', types: [HAIRCUT], own: 'Book a trim', onPage: { schedule: false, contact: false, products: false } }, t)).toBeNull();
+  });
+
+  it('with the contact section: the main button leads there, labelled as a contact button; no band, no link to the calendar', () => {
+    const config = booking(CONTACT);
+    const { container } = render(<ComposedPage config={config} jitter={getSiteJitter('lt763')} isPreview={false} />);
+    expect(hrefs(container, 'schedule')).toHaveLength(0);
+    expect(screen.queryByText('Book a trim')).toBeNull();
+    expect(screen.queryByText('Come in for a trim')).toBeNull();
+    expect(screen.getByRole('link', { name: 'hero.contact' })).toHaveAttribute('href', '#contact');
+    // A service's card leads to the form.
+    expect(within(container.querySelector('[id="services"]') as HTMLElement).getByText('Haircut').closest('a')).toHaveAttribute('href', '#contact');
+  });
+
+  it('the navbar too', () => {
+    const { container } = render(<Navbar websiteConfig={booking(CONTACT)} />);
+    expect(hrefs(container, 'schedule')).toHaveLength(0);
+    expect(screen.queryByText('Book a trim')).toBeNull();
+    expect(screen.getAllByText('hero.contact')[0].closest('a')).toHaveAttribute('href', '#contact');
+  });
+
+  it('with neither the calendar nor the contact section: no main button, no link to either (hero, navbar, footer)', async () => {
+    const config = booking([], 'curtain');
+    const page = render(<ComposedPage config={config} jitter={getSiteJitter('lt763')} isPreview={false} />);
+    await screen.findByTestId('footer-curtain');
+    for (const section of ['schedule', 'contact']) expect(hrefs(page.container, section)).toHaveLength(0);
+    expect(screen.queryByText('Book a trim')).toBeNull();
+    expect(screen.queryByText('hero.contact')).toBeNull();
+    expect(screen.queryByText('hero.book')).toBeNull();
+    expect(within(page.container.querySelector('[id="services"]') as HTMLElement).getByText('Haircut').closest('a')?.hasAttribute('href')).toBe(false);
+    page.unmount();
+    const nav = render(<Navbar websiteConfig={config} />);
+    for (const section of ['schedule', 'contact']) expect(hrefs(nav.container, section)).toHaveLength(0);
+    expect(screen.queryByText('Book a trim')).toBeNull();
+  });
+
+  it('a booking site with its calendar keeps its button on the calendar, in the owner\'s words', () => {
+    const config = booking([{ id: 's', type: 'schedule' }, ...CONTACT]);
+    const { container } = render(<Navbar websiteConfig={config} />);
+    expect(screen.getAllByText('Book a trim')[0].closest('a')).toHaveAttribute('href', '#schedule');
+    expect(hrefs(container, 'schedule').length).toBeGreaterThan(0);
+    const types = [AppointmentType.fromJSON(HAIRCUT)];
+    render(<PriceCards appointmentTypes={types} bookable contact />);
+    expect(screen.getByText('Haircut').closest('a')).toHaveAttribute('href', '#schedule');
   });
 });

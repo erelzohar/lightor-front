@@ -134,7 +134,7 @@ const Footer: React.FC<FooterProps> = ({ config, social, businessName, logoImage
       { href: linkFrom('#about', siteNav.atHome), label: titles.about ?? t('nav.about'), visible: websiteConfig?.about?.visible },
       // An empty gallery is not drawn (LT-320), so no link to it.
       { href: linkFrom('#portfolio', siteNav.atHome), label: titles.portfolio ?? t('nav.portfolio'), visible: websiteConfig?.portfolio?.items?.length === 0 ? false : websiteConfig?.portfolio?.visible },
-      { href: linkFrom('#schedule', siteNav.atHome), label: titles.schedule ?? t('nav.schedule'), visible: bookable },
+      { href: linkFrom('#schedule', siteNav.atHome), label: titles.schedule ?? t('nav.schedule'), visible: onPage.schedule },
       { href: linkFrom('#contact', siteNav.atHome), label: titles.contact ?? t('nav.contact'), visible: websiteConfig?.contact?.visible }
     ].filter(item => item.visible === undefined || item.visible);
 
@@ -318,7 +318,8 @@ const Footer: React.FC<FooterProps> = ({ config, social, businessName, logoImage
         <FooterCurtain
           businessName={businessName}
           marquee={marqueeOf(appointmentsType.map((a) => a?.name), products?.names ?? [], (websiteConfig.about?.features ?? []).map((f) => f?.title))}
-          line={own || t(`footer.curtain_${kind}`)}
+          // LT-763: the owner's words only while the main action is the one they wrote them for.
+          line={(own && cta?.label === own ? own : '') || t(`footer.curtain_${kind}`)}
           linePath="components.hero.cta"
           actions={actions}
           links={links}

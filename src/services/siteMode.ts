@@ -28,15 +28,20 @@ export interface MainCta {
  * `sectionsOnPage`): the button only ever points at a section that is there.
  * Null on a booking site with nothing to book yet (it keeps the plain
  * "Contact us" button it always had, where the contact section is), and on a
- * leads site with neither products nor a contact section to lead to.
+ * leads site with neither products nor a contact section to lead to. A
+ * booking site whose owner removed the calendar's section leads to the contact
+ * section instead (labelled as such), else has none.
  */
 export const mainCta = (
-  input: { conversion?: Conversion; types?: ReadonlyArray<Named> | null; own?: string | null; onPage: { contact: boolean; products: boolean } },
+  input: { conversion?: Conversion; types?: ReadonlyArray<Named> | null; own?: string | null; onPage: { schedule: boolean; contact: boolean; products: boolean } },
   t: (key: string) => string
 ): MainCta | null => {
   const own = input.own?.trim();
   if (takesBookings(input.conversion, input.types)) {
-    return { target: 'schedule', href: '#schedule', label: own || t('hero.book') };
+    if (input.onPage.schedule) return { target: 'schedule', href: '#schedule', label: own || t('hero.book') };
+    // LT-763: the owner removed the calendar's section: the way to get in touch, in its own
+    // words (the owner's were written for booking), else no button.
+    return input.onPage.contact ? { target: 'contact', href: '#contact', label: t('hero.contact') } : null;
   }
   if (input.conversion !== 'lead') return null;
   // LT-540: a site that shows products leads to them, an inquiry comes from there.

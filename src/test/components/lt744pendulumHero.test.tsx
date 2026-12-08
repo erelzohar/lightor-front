@@ -29,6 +29,9 @@ vi.mock('../../contexts/LanguageContext', () => ({
 }));
 vi.mock('@marsidev/react-turnstile', () => ({ Turnstile: (): null => null }));
 vi.mock('../../services/AuthService', () => ({ default: { handshake: vi.fn().mockResolvedValue(true) } }));
+vi.mock('../../services/AppointmentService', () => ({
+  default: { getInstance: () => ({ getCalendar: vi.fn().mockResolvedValue({ busy: [], classes: [] }), getAvailability: vi.fn() }) },
+}));
 
 const FEATURES = [
   { icon: 'Star', title: 'Fresh', description: 'Every morning' },
@@ -87,7 +90,8 @@ describe('the pendulum hero (LT-744)', () => {
   });
 
   it('draws the site\'s own buttons once, over both faces, each with a fill of its own', () => {
-    page(configOf([{ id: 'h', type: 'hero', variant: 'pendulum' }, { id: 'c', type: 'contact' }], { design: { heroLayout: 'pendulum', buttonStyle: 'outline' } }));
+    // LT-763: the calendar's section is on the page, so the main button books.
+    page(configOf([{ id: 'h', type: 'hero', variant: 'pendulum' }, { id: 's', type: 'schedule' }, { id: 'c', type: 'contact' }], { design: { heroLayout: 'pendulum', buttonStyle: 'outline' } }));
     const main = screen.getAllByRole('link', { name: 'להזמנת סדנה' });
     expect(main).toHaveLength(1);
     expect(main[0].className).toContain('bg-primary');

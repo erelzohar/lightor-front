@@ -13,7 +13,7 @@ import { showsPrices } from '../../utils/servicesHeading';
 import { scrollToSection, sectionOf } from '../../utils/sections';
 import { linkFrom, useSiteNav } from '../../services/siteNav';
 import { productsHavePage, type ProductsSummary } from '../../models/Product';
-import { Conversion, mainCta, takesBookings } from '../../services/siteMode';
+import { Conversion, mainCta } from '../../services/siteMode';
 import { Calendar, MessageSquare } from 'lucide-react';
 import { useEdit, editAttrs } from '../../services/editMode';
 import EditText from '../EditText';
@@ -176,7 +176,6 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
   };
 
   const { language } = useLanguage();
-  const bookable = takesBookings(websiteConfig.conversion, websiteConfig.appointmentTypes);
   // LT-168: a link reads as the heading it scrolls to; the generic label only when a section has none.
   // LT-763: a link only to a section that is really drawn (no products to show, no products link).
   const titles = sectionTitlesOf(websiteConfig.components);
@@ -190,7 +189,7 @@ const Navbar: React.FC<NavbarProps> = ({ websiteConfig, isPreview }) => {
       { href: linkFrom('#about', siteNav.atHome), label: titles.about ?? t('nav.about'), visible: websiteConfig.components.about.visible },
       // An empty gallery is not drawn (LT-320), so no link to it.
       { href: linkFrom('#portfolio', siteNav.atHome), label: titles.portfolio ?? t('nav.portfolio'), visible: websiteConfig.components.portfolio.visible && websiteConfig.components.portfolio.items?.length !== 0 },
-      { href: linkFrom('#schedule', siteNav.atHome), label: titles.schedule ?? t('nav.schedule'), visible: bookable },
+      { href: linkFrom('#schedule', siteNav.atHome), label: titles.schedule ?? t('nav.schedule'), visible: sectionsOnPage(websiteConfig).schedule },
       // LT-610: the blog's own page, on a site that has one.
       { href: BLOG_PATH, label: titles.blog ?? t('nav.blog'), visible: !!(websiteConfig as { blog?: unknown }).blog },
       { href: linkFrom('#contact', siteNav.atHome), label: titles.contact ?? t('nav.contact'), visible: websiteConfig.components.contact.visible }

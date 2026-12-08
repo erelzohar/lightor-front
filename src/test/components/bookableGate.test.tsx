@@ -1,3 +1,4 @@
+import { takesBookings } from '../../services/siteMode';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 import ComposedPage from '../../components/blocks/ComposedPage';
@@ -54,7 +55,8 @@ const navConfig = (appointmentTypes: { name?: string }[], blocks?: { type: strin
 const renderFooter = (appointmentsType: AppointmentType[]) =>
   render(
     <Footer
-      onPage={{ contact: true, products: false }}
+      // The calendar is on the page whenever there is something to book (a page from before blocks).
+      onPage={{ schedule: takesBookings(undefined, appointmentsType), contact: true, products: false }}
       config={{ visible: true, description: 'd' } as never}
       social={{ instagram: '', facebook: '', tiktok: '' } as never}
       businessName="Zohar Sweets"

@@ -545,6 +545,7 @@ function MainContent() {
           social={config.social}
           phone={config.contact.phone}
           isContactVisible={onPage.contact}
+          isScheduleVisible={onPage.schedule}
           businessName={config.businessName}
           logo={config.logoImageName}
           appointmentTypes={config.appointmentTypes}
@@ -586,7 +587,7 @@ function MainContent() {
     const tone = flow.length && flow[flow.length - 1].tone === 'bg' ? 'surface' as const : 'bg' as const;
     flow.push({
       key: 'services', tone,
-      node: <ServicesLedger appointmentTypes={config.appointmentTypes} tone={tone} title={config.components?.services?.title} currency={config.currency} bookable={bookable} contact={onPage.contact} />
+      node: <ServicesLedger appointmentTypes={config.appointmentTypes} tone={tone} title={config.components?.services?.title} currency={config.currency} bookable={onPage.schedule} contact={onPage.contact} />
     });
   }
 
@@ -905,7 +906,8 @@ function MainContent() {
         // announced the widget beneath it, on every site alike. Only with a
         // real statement to show — an empty band heading is worse than no
         // band.
-        if (config.design?.bookingBand === 'band' && bookable && config.components?.schedule?.description?.trim()) {
+        // LT-763: the band only leads to the calendar, so only beside it.
+        if (config.design?.bookingBand === 'band' && onPage.schedule && config.components?.schedule?.description?.trim()) {
           const slot = pickBandSlot(ordered.map((e) => e.key), jitter.bandSlot);
           if (slot !== null) {
             ordered.splice(slot, 0, {
