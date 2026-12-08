@@ -4,7 +4,8 @@
 // the owner wrote it ("15+", "1,200", "4.9", "מעל 200"), and write any value
 // between zero and it the same way - the same digits (Latin, Arabic-Indic or
 // Persian), the same thousands mark and decimal mark, the same text around it.
-// A figure that is not one plain number ("24/7", "1-2", "3.5/5") is not counted.
+// A figure that is not one plain number ("24/7", "1-2", "3.5/5") is not counted,
+// nor a year ("1998", "מאז 1998"): a year counting up from zero reads as nonsense.
 
 /** One figure's number, and how it is written. */
 export interface Figure {
@@ -46,6 +47,16 @@ const RTL_LETTER = /[֐-׿؀-ٟٮ-ۯۺ-ۿיִ-﷿ﹰ-﻿]/;
 
 const valueOf = (digits: string, zero: number): number =>
   [...digits].reduce((n, ch) => n * 10 + ((ch.codePointAt(0) ?? zero) - zero), 0);
+
+/**
+ * A year, which stands as written: a bare four-digit whole number from 1900 to
+ * 2100 (no thousands mark, no decimals) that ends its figure. Words may come
+ * before it ("מאז 1998", "since 2024"); anything after it - a sign or a word -
+ * makes it a quantity, which counts: "2000+", "2000 לקוחות". Thousands written
+ * with their mark ("1,998") count too.
+ */
+export const isYear = (digits: number, value: number, group: string, point: string, suffix: string): boolean =>
+  digits === 4 && !group && !point && value >= 1900 && value <= 2100 && !suffix.trim();
 
 /**
  * The number in a figure, or null when it is not one plain number: none, two
@@ -124,6 +135,7 @@ export function parseFigure(raw: string): Figure | null {
   if (whole.length > 15) return null;
   const value = valueOf(whole, zero) + (decimals ? valueOf(decimals, zero) / 10 ** decimals.length : 0);
   if (!(value > 0)) return null;
+  if (isYear(whole.length, value, group, point, suffix)) return null;
   return {
     prefix,
     suffix,

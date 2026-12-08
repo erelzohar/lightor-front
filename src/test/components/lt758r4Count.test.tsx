@@ -6,7 +6,7 @@ import { getSiteJitter } from '../../services/seed';
 import { EditContext } from '../../services/editMode';
 import { RAW_AI_RESPONSE_SHAPE } from '../fixtures/rawAiConfig';
 import { sourceText } from '../helpers/sourceText';
-import { COUNT_MS, countAt, easeCount, parseFigure, writeFigure } from '../../components/blocks/count';
+import { COUNT_MS, countAt, easeCount, isYear, parseFigure, writeFigure } from '../../components/blocks/count';
 
 /**
  * LT-758 (round 4, Erel's pick; free: it moves once, as it comes into view):
@@ -141,6 +141,25 @@ describe('a figure, read as the owner wrote it', () => {
     expect(parseFigure('+500 לקוחות')).toMatchObject({ prefix: '+', suffix: ' לקוחות', value: 500, rtl: true });
     expect(parseFigure('أكثر من 300')).toMatchObject({ prefix: 'أكثر من ', value: 300, rtl: true });
     expect(parseFigure('15+')?.rtl).toBe(false);
+  });
+
+  it('leaves a year as written: a bare four-digit 1900 to 2100 ending its figure, words before it or not', () => {
+    for (const raw of ['1998', 'מאז 1998', '2024', 'since 2024', 'Est. 1900', '2100', '١٩٩٨', 'מאז 1998 ']) {
+      expect({ raw, figure: parseFigure(raw) }).toEqual({ raw, figure: null });
+    }
+    expect(isYear(4, 1998, '', '', '')).toBe(true);
+    expect(isYear(4, 1998, ',', '', '')).toBe(false);
+  });
+
+  it('counts a quantity that only looks like a year: a sign or a word after it, a thousands mark, or out of range', () => {
+    // "2000+": the plus makes it a quantity (two thousand and more), not the year 2000.
+    expect(parseFigure('2000+')).toMatchObject({ value: 2000, suffix: '+', intDigits: 4, group: '' });
+    expect(parseFigure('2000 לקוחות')).toMatchObject({ value: 2000, suffix: ' לקוחות' });
+    expect(parseFigure('1,998')).toMatchObject({ value: 1998, group: ',' });
+    expect(parseFigure('1899')).toMatchObject({ value: 1899 });
+    expect(parseFigure('2101')).toMatchObject({ value: 2101 });
+    expect(parseFigure('1,200')).toMatchObject({ value: 1200 });
+    expect(parseFigure('15+')).toMatchObject({ value: 15 });
   });
 
   it('leaves anything that is not one plain number alone', () => {
@@ -297,6 +316,21 @@ describe("'count': the stats counting up", () => {
     expect(root.querySelector('[data-count]')).toBeNull();
     expect(root.querySelector('[data-lt-edit="blocks.s.props.items.0.value"]')?.textContent).toBe('1,200');
     expect(root.querySelector('[data-lt-edit="blocks.s.props.items.1.label"]')?.textContent).toBe('rating');
+  });
+
+  it('a year among the figures stands as written in the section and in the hero\'s row; "2000+" counts', () => {
+    const items = [{ value: 'מאז 1998', label: 'founded' }, { value: '2000+', label: 'pieces' }];
+    page(configOf([
+      { id: 'h', type: 'hero', variant: 'fan', props: { items } },
+      { id: 's', type: 'stats', variant: 'count', props: { items } },
+    ]));
+    const section = screen.getByTestId('stats-count');
+    expect(section.querySelectorAll('li')[0].querySelector('[data-count]')).toBeNull();
+    expect(within(section.querySelectorAll('li')[0] as HTMLElement).getByText('מאז 1998')).toBeTruthy();
+    expect(section.querySelectorAll('li')[1].querySelector('[data-count] .sr-only')?.textContent).toBe('2000+');
+    const proof = screen.getByTestId('fan-proof');
+    expect(proof.querySelectorAll('[data-count]')).toHaveLength(1);
+    expect(within(proof).getByText('מאז 1998')).toBeTruthy();
   });
 
   it('the ruled band stays the stats\' first look, as it always was', () => {
