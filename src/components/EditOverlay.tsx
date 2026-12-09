@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { boxOf, elementForSection, elementsForPath, pickAtPoint, selectMessage, type EditTarget, type SiteToEditor } from '../services/editMode';
+import { elementForSection, elementsForPath, type EditTarget, type SiteToEditor } from '../services/editMode';
+import { boxOf, pickAtPoint, selectMessage } from '../services/editPick';
 
 const boxesFor = (target: EditTarget | null): DOMRect[] => {
   if (!target) return [];

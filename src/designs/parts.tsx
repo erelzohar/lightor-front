@@ -111,6 +111,8 @@ export const PARTS = {
   // Pages and windows a visitor reaches by a link or a tap.
   manage: () => import('../components/ManageAppointment'),
   contactModal: () => import('../components/ContactModalView'),
+  // LT-764: the site editor's layer over the page, drawn only while the editor is on.
+  editOverlay: () => import('../components/EditOverlay'),
 } as const;
 
 export type PartKey = keyof typeof PARTS;

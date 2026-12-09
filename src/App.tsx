@@ -50,11 +50,9 @@ import { useTheme } from './hooks/useTheme';
 import { useSectionDeepLinks } from './hooks/useSectionDeepLinks';
 import { reportClientError } from './services/ErrorReportingService';
 import EditSection from './components/EditSection';
-import EditOverlay from './components/EditOverlay';
 import { EditContext, elementForSection, elementsForPath, type EditTarget, type EditorToSite, type LayoutBlock, type SiteToEditor } from './services/editMode';
 import { legacyLayout } from './services/legacyLayout';
 import { scrollToSection } from './utils/sections';
-import { reportHandScrolling } from './services/handScroll';
 import { awaitsPreviewData } from './services/previewMode';
 import { countsHere, noteVisit } from './services/visits';
 import { outsideHostConfig, siteNameNow } from './services/site';
@@ -63,7 +61,7 @@ import AccessibilityStatement from './components/a11y/AccessibilityStatement';
 import { setA11yMenuEnabled } from './services/a11yPrefs';
 import { withoutPaidDesigns } from './services/paidDesigns';
 import { useStill } from './hooks/useA11yPrefs';
-import { part, partLoaded, partsFor, preloadParts } from './designs/parts';
+import { optionalPart, part, partLoaded, partsFor, preloadParts } from './designs/parts';
 import { SiteCountryContext } from './utils/siteFormats';
 import { siteCountry } from './utils/phone';
 
@@ -82,6 +80,9 @@ const Interlude = part('interlude', (m) => m.default);
 const BlogSection = part('blogSection', (m) => m.default);
 const BlogPage = part('blogPage', (m) => m.default);
 const PostPage = part('postPage', (m) => m.default);
+// LT-764: the editor's layer over the page; only a site the editor drives
+// fetches it (drawn only while editing).
+const EditOverlay = optionalPart('editOverlay', (m) => m.default);
 
 /** The parts a config draws here, then the config (LT-603): nothing pops in late. */
 const withParts = (config: WebsiteConfig, apply: () => void): void => {
@@ -449,8 +450,18 @@ function MainContent() {
   // LT-764 (2026-12-08): reported all the while it goes on (throttled, the
   // glide after the finger included), so the signup's phone screen can hide
   // its floating buttons while the visitor scrolls. Hands only, so the site's
-  // own scrolling to a section does not count. Nothing when not framed.
-  useEffect(() => reportHandScrolling(window, () => postToEditor({ type: 'LT_USER_SCROLL' }, null)), []);
+  // own scrolling to a section does not count. Nothing when not framed: the
+  // listener's file is fetched only by a framed site (LT-764, the main
+  // script's budget).
+  useEffect(() => {
+    if (window.self === window.top) return;
+    let stop: (() => void) | null = null;
+    let gone = false;
+    void import('./services/handScroll').then(({ reportHandScrolling }) => {
+      if (!gone) stop = reportHandScrolling(window, () => postToEditor({ type: 'LT_USER_SCROLL' }, null));
+    }).catch(() => undefined);
+    return () => { gone = true; stop?.(); };
+  }, []);
 
   useTheme(config, isPreview);
   // LT-603: once the page shows, the parts a visitor is likely to reach next

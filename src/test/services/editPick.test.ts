@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { boxOf, pickAtPoint } from '../../services/editMode';
+import { boxOf, pickAtPoint } from '../../services/editPick';
 
 /**
  * LT-289 — the site editor's outline and pick, on the navbar: the closed
