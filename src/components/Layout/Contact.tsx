@@ -67,7 +67,8 @@ interface ContactProps {
    * reaches nobody.
    */
   leadsOpen?: boolean;
-  /** LT-199: on a leads site every layout carries the form — it is the conversion. */
+  /** LT-199: on a leads site every layout carries the form — it is the conversion. Since LT-769
+   *  every layout carries it on every site, so Contact no longer reads this. */
   conversion?: Conversion;
   /** LT-591: the picture behind the 'bubbles' layout (the gallery's first, else the hero's). */
   picture?: string;
@@ -187,7 +188,7 @@ const MaterialInput = ({
   );
 };
 
-const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays, isPreview, layout = 'split', header, headerScale, reveal, tone, leadFields = NO_LEAD_FIELDS, leadsOpen = true, conversion = 'book', picture}) => {
+const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays, isPreview, layout = 'split', header, headerScale, reveal, tone, leadFields = NO_LEAD_FIELDS, leadsOpen = true, picture}) => {
   const { editing } = useEdit();
   const still = useStill();
   // 'split' = info column beside the form; 'stacked' = one narrow centered
@@ -448,6 +449,9 @@ const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays
     : [];
 
   const hasPhone = !!contact.phone?.trim();
+  // LT-769: a wizard draft has no mail either; then no mail line, card or empty mailto: link.
+  const mail = contact.mail?.trim() ?? '';
+  const hasMail = !!mail;
   const contactInfo = [
     // Location card only when there is an address to point at.
     ...(fullAddress ? [{
@@ -467,14 +471,14 @@ const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays
       isLink: false,
       color: 'bg-primary/10 text-primary dark:bg-primary-dark/10 dark:text-primary-dark'
     }] : []),
-    {
+    ...(hasMail ? [{
       icon: Mail,
       title: t('about.email'),
-      content: contact.mail,
-      action: `mailto:${contact.mail}`,
+      content: mail,
+      action: `mailto:${mail}`,
       isLink: true,
       color: 'bg-primary/10 text-primary dark:bg-primary-dark/10 dark:text-primary-dark'
-    }
+    }] : [])
   ];
 
   const { container: containerVariants, item: itemVariants } = revealVariants(reveal, {
@@ -512,7 +516,8 @@ const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays
   const waHref = whatsAppHref(contact.phone);
   const mapsHref = fullAddress ? googleMapsHref(fullAddress) : undefined;
   const hours = formatWorkingHours();
-  const plainLines = (cls = '', opts: { skipPhone?: boolean } = {}) => (
+  // LT-769: nothing at all (no empty box and its margin) when the site has none of these.
+  const plainLines = (cls = '', opts: { skipPhone?: boolean } = {}) => (!fullAddress && !(hasPhone && !opts.skipPhone) && !hasMail && hours.length === 0) ? null : (
     <div className={`space-y-1 text-lg leading-loose ${cls}`}>
       {fullAddress && (
         <>
@@ -527,7 +532,7 @@ const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays
           <span dir="ltr">{phoneText}</span>
         </button>
       )}
-      <a href={`mailto:${contact.mail}`} className="block hover:underline">{contact.mail}</a>
+      {hasMail && <a href={`mailto:${mail}`} className="block hover:underline">{mail}</a>}
       {hours.length > 0 && (
         <div className="pt-4 opacity-80">
           {hours.map((schedule, i) => <div key={i}>{`${schedule.day}: ${schedule.hours}`}</div>)}
@@ -774,6 +779,10 @@ const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays
   }
 
   if (layout === 'statement') {
+    const statementLine: [string, React.ReactNode][] = [];
+    if (hasMail) statementLine.push(['mail', <a href={`mailto:${mail}`} className="hover:underline">{mail}</a>]);
+    if (hasPhone) statementLine.push(['phone', <button type="button" onClick={() => handleContactClick('phone', phoneTel)} className="hover:underline"><span dir="ltr">{phoneText}</span></button>]);
+    if (fullAddress) statementLine.push(['address', <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="hover:underline">{fullAddress}</a>]);
     return (
       <>
         <section id="contact" aria-labelledby="contact-title" className="section-y bg-light-text text-light-bg dark:bg-dark-text dark:text-dark-bg transition-colors duration-300">
@@ -784,28 +793,25 @@ const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays
             <h2 {...editAttrs(editing, 'components.contact.title')} id="contact-title" className="font-bold leading-none mt-4" style={{ fontFamily: displayFont, fontSize: 'clamp(3rem, 9vw, 7rem)' }}>
               {config.title}
             </h2>
-            <div className="mt-10 flex flex-wrap items-baseline gap-x-4 gap-y-2 text-lg opacity-90">
-              <a href={`mailto:${contact.mail}`} className="hover:underline">{contact.mail}</a>
-              {hasPhone && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <button type="button" onClick={() => handleContactClick('phone', phoneTel)} className="hover:underline"><span dir="ltr">{phoneText}</span></button>
-                </>
-              )}
-              {fullAddress && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="hover:underline">{fullAddress}</a>
-                </>
-              )}
-            </div>
-            {/* This layout has no form of its own; a leads site's contact
-                section is its conversion, so it gets one (LT-199). */}
-            {conversion === 'lead' && (
-              <div className="mt-12 max-w-2xl bg-light-surface dark:bg-dark-surface text-light-text dark:text-dark-text rounded-design-card shadow-card">
-                {formOrButtons}
+            {/* LT-769 (Erel 2026-12-10): each piece of the line only when the site has it,
+                a dot only between two of them, and no line at all when there is none
+                (a wizard draft has no phone, mail or address). */}
+            {statementLine.length > 0 && (
+              <div className="mt-10 flex flex-wrap items-baseline gap-x-4 gap-y-2 text-lg opacity-90">
+                {statementLine.map(([key, node], i) => (
+                  <React.Fragment key={key}>
+                    {i > 0 && <span aria-hidden="true">·</span>}
+                    {node}
+                  </React.Fragment>
+                ))}
               </div>
             )}
+            {/* LT-199 gave a leads site the form here. LT-769 (Erel 2026-12-10): every
+                site gets it, as in every other layout; on a booking site whose draft has
+                no phone, mail or address the section showed only its title. */}
+            <div className="mt-12 max-w-2xl bg-light-surface dark:bg-dark-surface text-light-text dark:text-dark-text rounded-design-card shadow-card">
+              {formOrButtons}
+            </div>
           </div>
         </section>
         {modal}
@@ -819,6 +825,7 @@ const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays
   // The bubbles are CSS on the compositor, asleep while off screen, none when still or editing.
   if (layout === 'bubbles') {
     const backdrop = picture ? ImagesService.getInstance().getImage(picture) : '';
+    const bubbleLines = plainLines('text-base leading-relaxed text-light-text/80 dark:text-dark-text/80');
     return (
       <>
         <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden bg-light-text text-white transition-colors duration-300 dark:bg-dark-bg" data-testid="contact-bubbles">
@@ -831,8 +838,8 @@ const Contact: React.FC<ContactProps> = ({ config, address, contact, workingDays
               {config.description && <p {...editAttrs(editing, 'components.contact.description')} className="mt-4 max-w-md text-lg opacity-90">{config.description}</p>}
             </div>
             <div className="rounded-design-card border border-white/20 bg-light-bg/[0.96] p-6 text-light-text shadow-xl dark:bg-dark-surface/[0.96] dark:text-dark-text md:p-8">
-              {plainLines('text-base leading-relaxed text-light-text/80 dark:text-dark-text/80')}
-              <hr className="my-6 border-light-text/15 dark:border-dark-text/15" />
+              {bubbleLines}
+              {bubbleLines && <hr className="my-6 border-light-text/15 dark:border-dark-text/15" />}
               {formOrButtons}
             </div>
           </div>

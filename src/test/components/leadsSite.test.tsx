@@ -122,7 +122,9 @@ describe('leads site page (LT-199)', () => {
     expect(container.querySelectorAll('a[href="#schedule"]')).toHaveLength(0);
   });
 
-  it("a leads site's statement contact layout carries the form; a booking site's does not", () => {
+  // LT-769 (Erel 2026-12-10): a booking site's statement layout used to have no form (asserted
+  // here as null); it was the bug, a wizard draft's contact showed only its title. Both carry it now.
+  it("the statement contact layout carries the form on a leads site and on a booking site", () => {
     const leads = render(
       <Contact config={new ContactConfig(true, 'Talk to us', '')} contact={{ phone: '050-1234567', mail: 'a@b.co' }}
         workingDays={Array(7).fill(null)} layout="statement" conversion="lead" />
@@ -133,7 +135,7 @@ describe('leads site page (LT-199)', () => {
       <Contact config={new ContactConfig(true, 'Talk to us', '')} contact={{ phone: '050-1234567', mail: 'a@b.co' }}
         workingDays={Array(7).fill(null)} layout="statement" />
     );
-    expect(booking.container.querySelector('form')).toBeNull();
+    expect(booking.container.querySelector('form')).not.toBeNull();
   });
 });
 

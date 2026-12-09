@@ -63,8 +63,9 @@ export type AboutLayout = 'cards' | 'split' | 'band' | 'manifesto' | 'wall' | 't
 // 'cascade' (electric, square photos on a slanted line).
 export type PortfolioLayout = 'grid' | 'masonry' | 'filmstrip' | 'polaroid' | 'flash' | 'bento' | 'scroller' | 'spotlight' | 'carousel' | 'clothesline' | 'curve' | 'cascade';
 // LT-124: the canvas lower halves — 'poster' (giant phone, ruled columns),
-// 'editorial' (plain lines beside the form), 'statement' (inverted block, no
-// form), 'band' (primary-painted with a card form), 'cards' (form + info
+// 'editorial' (plain lines beside the form), 'statement' (inverted block, the
+// form in a card under it on every site since LT-769 (Erel 2026-12-10); before,
+// only a leads site's had one), 'band' (primary-painted with a card form), 'cards' (form + info
 // cards with a map tile). 'split'/'stacked' are the legacy pair.
 // LT-540: how a site lays out its products. 'well' calm tiles, 'swap' a second
 // picture on hover, 'bento' mixed sizes, 'list' names beside prices (a menu),
